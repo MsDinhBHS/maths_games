@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warp Lanes · Chapter 7 Graph transformations</title>
+<meta name="claude:search" content="A space-themed maths game for Chapter 7 Graph transformations, Year 11 Mathematics Advanced. Eight missions cover translations (7A), reflections (7B), dilations (7C) and combined transformations (7D): players track points, pick equations and stack moves to steer a starship onto a target lane, then face a timed boss round. Neon graph lanes on a starfield, with stars and a score report.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#05081a;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#e8ecff;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;border-radius:10px;background:#070b22}
+#bg{position:absolute;inset:0}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;background:linear-gradient(#0d1438ee,#0d143800);z-index:5}
+#top .logo{font-weight:800;letter-spacing:2px;font-size:20px;color:#7fe7ff;text-shadow:0 0 12px #2bd0ff88}
+#top .sub{font-size:14px;color:#9aa6d6}
+#top .grow{flex:1}
+#top .score{font-size:18px;font-weight:700;color:#ffd166;min-width:150px;text-align:right}
+.tbtn{background:#18214f;border:1px solid #33408a;color:#dfe6ff;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+.tbtn:hover{background:#222d66}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#8590b8;display:flex;align-items:center;padding:0 20px;z-index:5;background:#05081acc}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+/* title */
+#title .box{position:absolute;left:190px;top:80px;width:900px;text-align:center}
+#title h1{font-size:76px;letter-spacing:6px;color:#7fe7ff;text-shadow:0 0 28px #2bd0ffaa}
+#title h2{font-size:24px;color:#ffd166;margin-top:8px;font-weight:600}
+#title p{font-size:20px;line-height:1.55;color:#c9d2f5;margin:30px auto 0;max-width:780px}
+.big{display:inline-block;margin-top:36px;font-size:24px;font-weight:700;padding:16px 46px;border-radius:40px;border:0;cursor:pointer;color:#06102c;background:linear-gradient(90deg,#7fe7ff,#ffd166);box-shadow:0 0 26px #7fe7ff66}
+.big:hover{filter:brightness(1.08)}
+/* map */
+#map h3{position:absolute;left:0;top:22px;width:1280px;text-align:center;font-size:30px;color:#dfe6ff}
+#map .hint{position:absolute;left:0;top:66px;width:1280px;text-align:center;font-size:17px;color:#9aa6d6}
+.planet{position:absolute;width:190px;text-align:center;cursor:pointer}
+.planet .orb{width:96px;height:96px;border-radius:50%;margin:0 auto;box-shadow:0 0 30px var(--g);background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 40%,#0008 100%);transition:transform .2s;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#fff;text-shadow:0 2px 6px #000}
+.planet:hover .orb{transform:scale(1.08)}
+.planet .nm{margin-top:8px;font-size:19px;font-weight:700}
+.planet .sc{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#06102c;background:var(--c);border-radius:6px;padding:1px 7px}
+.planet .ds{margin-top:4px;font-size:14px;color:#aab4dd;line-height:1.35}
+.planet .st{margin-top:6px;font-size:22px;letter-spacing:3px;color:#ffd166}
+#map .rep{position:absolute;left:540px;top:640px;width:200px}
+/* play */
+#gfx{position:absolute;left:20px;top:14px;width:760px;height:570px;border-radius:10px;border:1px solid #2a3570;background:#060a1f}
+#readout{position:absolute;left:20px;top:594px;width:760px;height:110px;border-radius:10px;border:1px solid #2a3570;background:#0b1233;padding:12px 16px;font-size:18px;line-height:1.5;color:#cfd8ff;overflow:hidden}
+#readout b{color:#7fe7ff}
+#readout .t{color:#ffb36b}
+#panel{position:absolute;left:800px;top:14px;width:460px;height:690px;border-radius:10px;border:1px solid #2a3570;background:#0b1233;padding:16px 18px;overflow-y:auto}
+#panel h4{font-size:15px;color:#9aa6d6;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+#panel .tag{float:right;font-size:13px;color:#ffd166;border:1px solid #6b5a2a;border-radius:6px;padding:2px 7px;text-transform:none;letter-spacing:0}
+#panel .q{font-size:20px;line-height:1.5;margin:10px 0 12px}
+#panel .q .eq{color:#7fe7ff;font-weight:700;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans{display:flex;align-items:center;gap:8px;font-size:20px;margin:6px 0}
+.ans input{width:120px;font-size:20px;padding:8px 10px;border-radius:8px;border:1px solid #44509a;background:#060a1f;color:#fff}
+.btn{font-size:17px;font-weight:700;padding:10px 18px;border-radius:9px;border:0;cursor:pointer;background:#2bd0ff;color:#04102c}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:#2a356f;color:#e8ecff}
+.btn.warn{background:#ffb36b}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.fb{margin-top:12px;font-size:17px;line-height:1.5;padding:10px 12px;border-radius:8px;display:none}
+.fb.on{display:block}
+.fb.good{background:#0f3b2c;border:1px solid #2fbf7f;color:#cbffe6}
+.fb.bad{background:#40161d;border:1px solid #d9536a;color:#ffd9df}
+.fb.info{background:#14204d;border:1px solid #3d4fa3;color:#dfe6ff}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 12px}
+.card{font-size:15px;text-align:left;padding:7px 10px;border-radius:9px;border:1px solid #3d4fa3;background:#141d47;color:#e8ecff;cursor:pointer;line-height:1.25}
+.card:hover{background:#1d2862}
+.card .ic{display:inline-block;width:22px;color:#7fe7ff;font-weight:800}
+.seq{min-height:60px;border:1px dashed #44509a;border-radius:10px;padding:6px;margin:6px 0 10px}
+.seq .empty{color:#7782b0;font-size:15px;padding:12px}
+.si{display:flex;align-items:center;gap:5px;background:#17225a;border:1px solid #3d4fa3;border-radius:8px;padding:4px 7px;margin:3px 0;font-size:14px;white-space:nowrap}
+.si .n{color:#ffd166;font-weight:800;width:18px}
+.si .tx{flex:1}
+.si button{background:#26306d;border:1px solid #44509a;color:#fff;border-radius:6px;min-width:28px;height:28px;font-size:14px;cursor:pointer}
+.si .v{display:inline-block;min-width:36px;text-align:center;font-weight:700;color:#7fe7ff}
+.opt{display:block;width:100%;text-align:left;font-size:18px;padding:11px 14px;margin:7px 0;border-radius:9px;border:1px solid #3d4fa3;background:#141d47;color:#e8ecff;cursor:pointer}
+.opt:hover{background:#1d2862}
+.opt.right{background:#0f3b2c;border-color:#2fbf7f}
+.opt.wrong{background:#40161d;border-color:#d9536a}
+.prog{font-size:14px;color:#9aa6d6;margin-top:2px}
+/* report */
+#report .box{position:absolute;left:240px;top:8px;width:800px;padding:18px 34px;border-radius:14px;background:#0b1233ee;border:1px solid #2a3570}
+#report h3{font-size:32px;color:#7fe7ff}
+#report table{width:100%;border-collapse:collapse;margin-top:14px;font-size:18px}
+#report td,#report th{padding:5px 6px;border-bottom:1px solid #26306a;text-align:left}
+#report .rank{font-size:24px;color:#ffd166;margin-top:14px}
+#report .rev{margin-top:8px;font-size:15px;color:#c9d2f5;line-height:1.45;max-height:120px;overflow-y:auto}
+.banner{position:absolute;left:20px;top:14px;width:760px;height:570px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<canvas id="bg" width="1280" height="800"></canvas>
+<div id="top">
+  <div class="logo">WARP LANES</div><div class="sub">Chapter 7 Graph transformations</div>
+  <div class="grow"></div>
+  <div class="score" id="score">Score 0</div>
+  <button class="tbtn" id="snd" aria-pressed="false">Sound: off</button>
+  <button class="tbtn" id="tomap">☰ Star map</button>
+</div>
+
+<div class="screen on" id="title"><div class="box">
+  <h1>WARP LANES</h1>
+  <h2>Year 11 Mathematics Advanced · Chapter 7 Graph transformations</h2>
+  <p>You are the navigator of the starship <b>Kestrel</b>. Every warp lane is the graph of a function.
+  The ship's computer moves a lane with <b>translations</b>, <b>reflections</b> and <b>dilations</b>,
+  but only in the order you give them. Learn each move in 7A, 7B and 7C, then combine them in 7D.</p>
+  <button class="big" id="start">Start mission ▶</button>
+</div></div>
+
+<div class="screen" id="map">
+  <h3>Star map</h3>
+  <div class="hint">Eight missions: 7A, 7B and 7C first, then five missions for 7D. Play them in order for the best results.</div>
+  <div id="planets"></div>
+  <div class="rep"><button class="btn alt" style="width:200px" id="torep">Mission report</button></div>
+</div>
+
+<div class="screen" id="play">
+  <canvas id="gfx" width="760" height="570"></canvas>
+  <div class="banner" id="banner"></div>
+  <div id="readout"></div>
+  <div id="panel"></div>
+</div>
+
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from 11 Concept Mathematics Advanced</div>
+</div></div>
+
+<script>
+"use strict";
+/* ================= rationals ================= */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}
+class R{constructor(n,d=1){if(d<0){n=-n;d=-d}const g=gcd(n,d);this.n=n/g;this.d=d/g}
+  add(o){o=q(o);return new R(this.n*o.d+o.n*this.d,this.d*o.d)}
+  sub(o){return this.add(q(o).neg())}
+  mul(o){o=q(o);return new R(this.n*o.n,this.d*o.d)}
+  div(o){o=q(o);return new R(this.n*o.d,this.d*o.n)}
+  neg(){return new R(-this.n,this.d)}
+  eq(o){o=q(o);return this.n===o.n&&this.d===o.d}
+  get v(){return this.n/this.d}
+  toString(){return(this.n<0?"−":"")+Math.abs(this.n)+(this.d===1?"":"/"+this.d)}}
+function q(x,d){if(x instanceof R)return x;if(typeof x==="string"){const m=x.split("/");return new R(+m[0],m[1]?+m[1]:1)}return new R(x,d||1)}
+const M="−";
+function parseAns(s){
+  s=String(s).trim().replace(/[−–—]/g,"-").replace(/\s+/g,"");
+  if(/^[-+]?\d+(\.\d+)?$/.test(s))return parseFloat(s);
+  let m=s.match(/^([-+]?\d+(?:\.\d+)?)\/([-+]?\d+(?:\.\d+)?)$/);
+  if(m&&parseFloat(m[2])!==0)return parseFloat(m[1])/parseFloat(m[2]);
+  m=s.match(/^\(?([-+]?\d+)\)?\/\(?([-+]?\d+)\)?$/);
+  if(m&&+m[2]!==0)return +m[1]/+m[2];
+  return NaN}
+function close(a,b){return Math.abs(a-b)<1e-9}
+
+/* ================= transformations ================= */
+// lane y = a f(b(x - h)) + k
+const ID=()=>({a:q(1),b:q(1),h:q(0),k:q(0)});
+function step(P,c){let{a,b,h,k}=P;const v=c.v;
+  switch(c.t){case"R":h=h.add(v);break;case"L":h=h.sub(v);break;case"U":k=k.add(v);break;case"D":k=k.sub(v);break;
+  case"RX":a=a.neg();k=k.neg();break;case"RY":b=b.neg();h=h.neg();break;
+  case"DV":a=a.mul(v);k=k.mul(v);break;case"DH":b=b.div(v);h=h.mul(v);break}
+  return{a,b,h,k}}
+const params=seq=>seq.reduce(step,ID());
+function stepPt(p,c){const x=p[0],y=p[1],v=c.v?c.v.v:0;
+  switch(c.t){case"R":return[x+v,y];case"L":return[x-v,y];case"U":return[x,y+v];case"D":return[x,y-v];
+  case"RX":return[x,-y];case"RY":return[-x,y];case"DV":return[x,y*v];case"DH":return[x*v,y]}}
+function lin(a,b,n){const o=[];for(let i=0;i<=n;i++)o.push(a+(b-a)*i/n);return o}
+const BASES={
+  sq:{f:u=>u*u,label:"f(x) = x²",key:"vertex",us:[lin(-12,12,480)]},
+  abs:{f:Math.abs,label:"f(x) = |x|",key:"vertex",us:[lin(-14,14,400)]},
+  cube:{f:u=>u*u*u,label:"f(x) = x³",key:"point of inflection",us:[lin(-5,5,400)]},
+  x5:{f:u=>u**5,label:"f(x) = x⁵",key:"point of inflection",us:[lin(-2.6,2.6,400)]},
+  sqrt:{f:u=>u<0?NaN:Math.sqrt(u),label:"f(x) = √x",key:"starting point",us:[lin(0,9,300).map(t=>t*t)]},
+  recip:{f:u=>u===0?NaN:1/u,label:"f(x) = 1/x",key:"centre (where the asymptotes meet)",
+    us:[lin(0,1,300).map(t=>-60*Math.pow(1/3600,t)),lin(0,1,300).map(t=>(1/60)*Math.pow(3600,t))]},
+  gen:{f:u=>0.2*u*u*u+0.5*u*u-u+1,label:"f",key:"point",us:[lin(-6,6,200)]},
+  ln:{f:u=>u>0?Math.log(u):NaN,label:"f(x) = ln x",key:"reference point",us:[lin(0,1,400).map(t=>Math.exp(-8+11*t))]},
+  exp:{f:u=>Math.pow(2,u),label:"f(x) = 2ˣ",key:"origin",us:[lin(-14,6,400)]},
+  sin:{f:Math.sin,label:"f(x) = sin x",key:"point (0, 0)",us:[lin(-30,30,1500)]}
+};
+function baseBr(b){const B=BASES[b];return B.us.map(us=>us.map(u=>[u,B.f(u)]))}
+function evalLane(base,P,x){return P.a.v*BASES[base].f(P.b.v*(x-P.h.v))+P.k.v}
+function sameLane(base,P1,P2){let bad=0;
+  for(let i=0;i<=400;i++){const x=-8+16*i/400+1e-7;const y1=evalLane(base,P1,x),y2=evalLane(base,P2,x);
+    const n1=!isFinite(y1),n2=!isFinite(y2);if(n1!==n2){bad++;continue}if(n1)continue;
+    if(Math.abs(y1)>80&&Math.abs(y2)>80)continue;if(Math.abs(y1-y2)>1e-6*(1+Math.abs(y1)))bad++}
+  return bad<=2}
+const C=(t,v)=>({t,v:v===undefined?null:q(v)});
+const DIL=["1/3","1/2","2","3"].map(s=>q(s));
+function cardText(c){const v=c.v?String(c.v):"";
+  return{R:"Translate right "+v,L:"Translate left "+v,U:"Translate up "+v,D:"Translate down "+v,
+    RX:"Reflect in the x-axis",RY:"Reflect in the y-axis",DV:"Dilate vertically by factor "+v,DH:"Dilate horizontally by factor "+v}[c.t]}
+const ICON={R:"→",L:"←",U:"↑",D:"↓",RX:"⇅",RY:"⇄",DV:"↕",DH:"↔"};
+
+/* ================= formatting ================= */
+function fInside(b,h){
+  const hs=h.n===0?"x":(h.v>0?"x "+M+" "+h:"x + "+h.neg());
+  const par=h.n===0?"x":"("+hs+")";
+  if(b.eq(1))return hs;
+  if(b.eq(-1))return h.n===0?M+"x":fLin(b,b.mul(h).neg());
+  if(b.d===1&&h.d!==1&&b.mul(h).d===1)return fLin(b,b.mul(h).neg());
+  const s=b.n<0?M:"",bn=Math.abs(b.n);
+  if(b.d===1)return s+bn+par;
+  if(bn===1)return s+par+"/"+b.d;
+  return s+bn+par+"/"+b.d}
+function fLane(P,name="f"){
+  const F=name+"("+fInside(P.b,P.h)+")";let s;const a=P.a,an=Math.abs(a.n),sg=a.n<0?M:"";
+  if(a.eq(1))s=F;else if(a.eq(-1))s=M+F;else if(a.d===1)s=sg+an+F;else if(an===1)s=sg+F+"/"+a.d;else s=sg+an+F+"/"+a.d;
+  if(P.k.n!==0)s+=(P.k.v>0?" + "+P.k:" "+M+" "+P.k.neg());
+  return"y = "+s}
+function fLin(p,c){p=q(p);c=q(c);let s;const pn=Math.abs(p.n),sg=p.n<0?M:"";
+  if(p.eq(1))s="x";else if(p.eq(-1))s=M+"x";else if(p.d===1)s=sg+pn+"x";else if(pn===1)s=sg+"x/"+p.d;else s=sg+pn+"x/"+p.d;
+  if(c.n!==0)s+=c.v>0?" + "+c:" "+M+" "+c.neg();return s}
+
+/* ================= state, sound ================= */
+const NL=8,BOSSL=7;const S={total:0,lv:Array.from({length:NL},()=>({score:0,max:0,res:{}})),boss:0,sound:false};
+let MAXES=[0,0,0,900,1000,1200,960,0];
+function save(){try{localStorage.setItem("warplanes7",JSON.stringify({lv:S.lv,boss:S.boss}))}catch(e){}}
+function fixLv(lv){const out=Array.from({length:NL},()=>({score:0,max:0,res:{}}));(lv||[]).forEach((l,i)=>{if(i<NL&&l&&typeof l.score==="number")out[i]=l});return out}
+function load(){try{let o=JSON.parse(localStorage.getItem("warplanes7")||"null");
+  if(!o){const old=JSON.parse(localStorage.getItem("warplanes7D")||"null");if(old&&old.lv)o={lv:[null,null,null,...old.lv.slice(0,4)],boss:old.boss||0}}
+  if(o){S.lv=fixLv(o.lv);S.boss=o.boss||0}}catch(e){}}
+function total(){return S.lv.slice(0,BOSSL).reduce((s,l)=>s+l.score,0)+S.boss}
+function updScore(){document.getElementById("score").textContent="Score "+total()}
+let AC=null;
+function tone(f,dur,type,vol,when,slide){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+const SFX={click:()=>tone(700,.05,"square",.04),add:()=>tone(520,.09,"triangle",.1),
+  step:()=>tone(220,.45,"sawtooth",.035,0,660),good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,"triangle",.11,i*.08)),
+  bad:()=>tone(170,.32,"square",.07,0,90),dock:()=>[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.26,"triangle",.1,i*.07)),
+  hit:()=>tone(90,.4,"sawtooth",.1,0,40)};
+
+/* ================= background ================= */
+const bg=document.getElementById("bg"),bx=bg.getContext("2d");
+const STARS=Array.from({length:220},(_,i)=>({x:Math.random()*1280,y:Math.random()*800,r:Math.random()*1.4+.3,p:Math.random()*6.3,s:.2+Math.random()*.6}));
+function drawBg(t){const g=bx.createLinearGradient(0,0,1280,800);g.addColorStop(0,"#070b22");g.addColorStop(1,"#120a2e");bx.fillStyle=g;bx.fillRect(0,0,1280,800);
+  const n=bx.createRadialGradient(980,180,10,980,180,420);n.addColorStop(0,"#3a1f7a55");n.addColorStop(1,"#3a1f7a00");bx.fillStyle=n;bx.fillRect(0,0,1280,800);
+  const n2=bx.createRadialGradient(230,640,10,230,640,380);n2.addColorStop(0,"#0f6a8a44");n2.addColorStop(1,"#0f6a8a00");bx.fillStyle=n2;bx.fillRect(0,0,1280,800);
+  for(const s of STARS){const a=.45+.55*Math.sin(t*.0015*s.s*3+s.p);bx.globalAlpha=Math.max(.1,a);bx.fillStyle="#fff";bx.beginPath();bx.arc(s.x,s.y,s.r,0,6.3);bx.fill()}bx.globalAlpha=1}
+
+/* ================= graph drawing ================= */
+const gc=document.getElementById("gfx"),g=gc.getContext("2d");const W=760,H=570;
+const X=x=>(x+8)/16*W,Y=y=>H-(y+6)/12*H;
+function grid(){g.fillStyle="#060a1f";g.fillRect(0,0,W,H);
+  for(const s of STARS.slice(0,70)){g.fillStyle="#ffffff33";g.fillRect(s.x*0.59,s.y*0.71,1.2,1.2)}
+  g.lineWidth=1;for(let x=-8;x<=8;x++){g.strokeStyle=x%2?"#1a2550":"#23306a";g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),H);g.stroke()}
+  for(let y=-6;y<=6;y++){g.strokeStyle=y%2?"#1a2550":"#23306a";g.beginPath();g.moveTo(0,Y(y));g.lineTo(W,Y(y));g.stroke()}
+  g.strokeStyle="#8fa0e0";g.lineWidth=2;g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.moveTo(X(0),0);g.lineTo(X(0),H);g.stroke();
+  g.fillStyle="#9aa6d6";g.font="14px Arial";g.textAlign="center";
+  for(let x=-6;x<=6;x+=2)if(x)g.fillText(String(x).replace("-",M),X(x),Y(0)+18);
+  g.textAlign="right";for(let y=-4;y<=4;y+=2)if(y)g.fillText(String(y).replace("-",M),X(0)-7,Y(y)+5);
+  g.font="italic 17px Arial";g.textAlign="left";g.fillStyle="#cfd8ff";g.fillText("x",W-16,Y(0)-8);g.fillText("y",X(0)+8,16)}
+function curve(br,col,w,dash,glow){g.save();g.strokeStyle=col;g.lineWidth=w;g.lineJoin="round";g.setLineDash(dash||[]);
+  if(glow){g.shadowColor=col;g.shadowBlur=glow}
+  for(const b of br){g.beginPath();let pen=false;for(const p of b){const ok=isFinite(p[1])&&Math.abs(p[1])<40&&Math.abs(p[0])<40;
+    if(!ok){pen=false;continue}const px=X(p[0]),py=Y(p[1]);if(pen)g.lineTo(px,py);else{g.moveTo(px,py);pen=true}}g.stroke()}
+  g.restore()}
+function ship(x,y,ang,sc,t){g.save();g.translate(X(x),Y(y));g.rotate(ang||0);g.scale(sc||1,sc||1);
+  const fl=6+3*Math.sin((t||0)*.03);g.fillStyle="#ffb36b";g.beginPath();g.moveTo(-14,-5);g.lineTo(-14-fl,0);g.lineTo(-14,5);g.fill();
+  g.fillStyle="#e8ecff";g.strokeStyle="#7fe7ff";g.lineWidth=2;g.shadowColor="#7fe7ff";g.shadowBlur=14;
+  g.beginPath();g.moveTo(16,0);g.lineTo(-12,-10);g.lineTo(-7,0);g.lineTo(-12,10);g.closePath();g.fill();g.stroke();
+  g.shadowBlur=0;g.fillStyle="#2bd0ff";g.beginPath();g.arc(3,0,3.5,0,6.3);g.fill();g.restore()}
+function label(txt,x,y,col,al){g.font="bold 16px Arial";g.textAlign=al||"left";g.fillStyle=col;g.fillText(txt,x,y)}
+const lerpBr=(A,B,t)=>A.map((b,i)=>b.map((p,j)=>[p[0]+(B[i][j][0]-p[0])*t,p[1]+(B[i][j][1]-p[1])*t]));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const tween=(ms,fn)=>new Promise(res=>{const t0=performance.now();function f(now){const t=Math.min(1,(now-t0)/ms);fn(t);if(t<1)requestAnimationFrame(f);else res()}requestAnimationFrame(f)});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let SC={type:"none"};const PARTS=[];
+function burst(x,y,col){for(let i=0;i<60;i++){const a=Math.random()*6.3,s=1+Math.random()*4;PARTS.push({x:X(x),y:Y(y),vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:60+Math.random()*40,c:col||(i%2?"#ffd166":"#7fe7ff")})}}
+function drawParts(){for(let i=PARTS.length-1;i>=0;i--){const p=PARTS[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.l--;g.globalAlpha=Math.max(0,p.l/100);g.fillStyle=p.c;g.fillRect(p.x,p.y,3,3);if(p.l<=0)PARTS.splice(i,1)}g.globalAlpha=1}
+
+function frame(t){drawBg(t);
+  if(document.getElementById("play").classList.contains("on")){
+    if(SC.type==="dock"){grid();
+      curve(SC.baseBr,"#8a93b8",2,[6,6]);
+      if(SC.showTarget)curve(SC.targetBr,"#ffb36b",5,[14,9],16);
+      if(SC.cur)curve(SC.cur,"#2bd0ff",3.5,null,12);
+      if(SC.mine)curve(SC.mine,"#2bd0ff",3,null,8);
+      const k=SC.fly||SC.key;if(k)ship(k[0],k[1],k[2]||0,1,t);
+      g.font="15px Arial";g.textAlign="left";g.fillStyle="#8a93b8";g.fillText("- - "+(SC.startLbl||"start lane  y = f(x)"),12,22);
+      if(SC.showTarget){g.fillStyle="#ffb36b";g.fillText("- - docking lane",12,42)}
+      g.fillStyle="#2bd0ff";g.fillText(SC.startLbl?"—— new lane":"—— your lane",12,SC.showTarget?62:42);
+      if(SC.stepTxt){g.font="bold 18px Arial";g.textAlign="right";g.fillStyle="#ffd166";g.fillText(SC.stepTxt,W-14,26)}
+    }else if(SC.type==="order"){grid();curve(SC.baseBr,"#8a93b8",2,[6,6]);
+      if(SC.A)curve(SC.A,"#2bd0ff",4,null,12);if(SC.B)curve(SC.B,"#ff6fae",3,[10,6],10);
+      g.font="15px Arial";g.textAlign="left";g.fillStyle="#8a93b8";g.fillText("- - start lane  y = √x",12,22);
+      if(SC.A){g.fillStyle="#2bd0ff";g.fillText("—— "+SC.la,12,44);g.fillStyle="#ff6fae";g.fillText("- - "+SC.lb,12,66)}
+      if(SC.same){g.font="bold 22px Arial";g.textAlign="right";g.fillStyle="#2fdf9f";g.fillText("Same lane!",W-14,30)}
+      else if(SC.same===false){g.font="bold 22px Arial";g.textAlign="right";g.fillStyle="#ffb36b";g.fillText("Different lanes!",W-14,30)}
+    }else if(SC.type==="beacon")drawBeacon(t);
+    else if(SC.type==="boss")drawBoss(t);
+    drawParts()}
+  requestAnimationFrame(frame)}
+
+/* ===== level 1 art ===== */
+function drawBeacon(t){g.fillStyle="#060a1f";g.fillRect(0,0,W,H);for(const s of STARS.slice(0,90)){g.fillStyle="#ffffff44";g.fillRect(s.x*0.59,s.y*0.71,1.3,1.3)}
+  const it=SC.it;// left mini plot
+  g.save();g.translate(40,90);g.strokeStyle="#2a3570";g.lineWidth=1;g.strokeRect(0,0,300,300);
+  g.strokeStyle="#8fa0e0";g.beginPath();g.moveTo(0,200);g.lineTo(300,200);g.moveTo(80,0);g.lineTo(80,300);g.stroke();
+  g.strokeStyle="#8a93b8";g.lineWidth=3;g.beginPath();for(let i=0;i<=300;i++){const u=i/300*6-1.3;const y=200-(28*Math.sin(u*1.3)+14*u+20);i?g.lineTo(i,y):g.moveTo(i,y)}g.stroke();
+  const bxp=200,byp=200-(28*Math.sin(((bxp/300)*6-1.3)*1.3)+14*((bxp/300)*6-1.3)+20);
+  const pul=6+3*Math.sin(t*.006);g.fillStyle="#ffd166";g.shadowColor="#ffd166";g.shadowBlur=18;g.beginPath();g.arc(bxp,byp,pul,0,6.3);g.fill();g.shadowBlur=0;
+  g.font="bold 20px Arial";g.fillStyle="#ffd166";g.textAlign="center";g.fillText(it.P,bxp,byp-20);
+  g.font="16px Arial";g.fillStyle="#9aa6d6";g.fillText("lane  y = f(x)",150,330);g.restore();
+  // arrow
+  g.strokeStyle="#7fe7ff";g.lineWidth=4;g.beginPath();g.moveTo(370,240);g.lineTo(440,240);g.stroke();g.fillStyle="#7fe7ff";g.beginPath();g.moveTo(452,240);g.lineTo(436,230);g.lineTo(436,250);g.fill();
+  g.textAlign="center";g.font="bold 24px Arial";g.fillStyle="#7fe7ff";g.fillText(it.lane,600,200);
+  g.font="16px Arial";g.fillStyle="#9aa6d6";g.fillText("new lane",600,228);
+  g.font="bold 34px Arial";g.fillStyle=SC.solved?"#2fdf9f":"#ffd166";g.fillText(SC.pp,600,300);
+  g.font="15px Arial";g.fillStyle="#9aa6d6";g.textAlign="left";
+  g.fillText("Outside changes act on y as written. Inside changes: set the inside equal to the old x.",30,520)}
+
+/* ================= DOM helpers ================= */
+const $=id=>document.getElementById(id);
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id);const bn=document.getElementById("banner");if(bn)bn.innerHTML=""}
+function el(html){const d=document.createElement("div");d.innerHTML=html;return d}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{f.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}
+const panel=()=>$("panel");
+function readout(h){$("readout").innerHTML=h}
+function record(L,i,score,status,tag,txt){const lv=S.lv[L];const old=lv.res[i];if(old&&old.score>=score)return;lv.res[i]={score,status,tag,txt};
+  lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0);save();updScore()}
+
+/* ================= LEVEL DATA ================= */
+const L1=[
+ {tag:"Book Q13(a)",P:"P(a, 2)",lane:"y = 2f(x) − 1",ask:"y",y:q(3),txt:"P has y-coordinate 2 on y = f(x). Find its y-coordinate on the new lane.",work:"Vertical changes act on y directly: y = 2(2) − 1 = 3."},
+ {tag:"Book Q16(a)",P:"P(4, b)",lane:"y = f(2x − 1)",ask:"x",x:q("5/2"),txt:"P has x-coordinate 4 on y = f(x). Find its x-coordinate on the new lane.",work:"Set the inside equal to the old x: 2x − 1 = 4, so x = 5/2."},
+ {tag:"Book Q14(c)",P:"P(a, 6)",lane:"y = (f(x) − 1)/3",ask:"y",y:q("5/3"),txt:"P has y-coordinate 6 on y = f(x). Find its y-coordinate on the new lane.",work:"y = (6 − 1)/3 = 5/3."},
+ {tag:"Book Q16(c)",P:"P(4, b)",lane:"y = f(−2x + 1)",ask:"x",x:q("-3/2"),txt:"P has x-coordinate 4. Find its x-coordinate on the new lane.",work:"−2x + 1 = 4, so −2x = 3 and x = −3/2."},
+ {tag:"Book Q19(b)",P:"P(−4, b)",lane:"y = f((2 − x)/3)",ask:"x",x:q(14),txt:"P has x-coordinate −4. Find its x-coordinate on the new lane.",work:"(2 − x)/3 = −4, so 2 − x = −12 and x = 14."},
+ {tag:"Book Q20(a)",P:"P(10, b)",lane:"y = f((2x + 1)/3)",ask:"x",x:q("29/2"),txt:"P has x-coordinate 10. Find its x-coordinate on the new lane.",work:"(2x + 1)/3 = 10, so 2x + 1 = 30 and x = 29/2."},
+ {tag:"New",P:"P(2, 5)",lane:"y = −f(x + 3) + 4",ask:"xy",x:q(-1),y:q(-1),txt:"P(2, 5) is on y = f(x). Find both coordinates of P on the new lane.",work:"Inside: x + 3 = 2, so x = −1. Outside: y = −5 + 4 = −1. So P′(−1, −1)."},
+ {tag:"Book Q30(a)",P:"P(12, 6)",lane:"y = 2f((x + 1)/2) + 1",ask:"xy",x:q(23),y:q(13),txt:"P(12, 6) is on y = f(x). Find both coordinates of P on the new lane.",work:"(x + 1)/2 = 12, so x = 23. y = 2(6) + 1 = 13. So P′(23, 13)."},
+ {tag:"Book Q30(b)",P:"P(12, 6)",lane:"y = 2 − f(2 − x)",ask:"xy",x:q(-10),y:q(-4),txt:"P(12, 6) is on y = f(x). Find both coordinates of P on the new lane.",work:"2 − x = 12, so x = −10. y = 2 − 6 = −4. So P′(−10, −4)."}];
+const DEMO={DH:C("DH",2),U:C("U",2),R:C("R",2),DV:C("DV",2),RX:C("RX"),RY:C("RY")};
+const L2=[
+ {tag:"Book Q1",A:"DH",B:"U",m:false,why:"They act on different coordinates: the dilation changes x and the translation changes y, so neither affects the other."},
+ {tag:"Book Q2",A:"DH",B:"R",m:true,why:"Both act on x. Dilate then translate: the start moves to x = 2. Translate then dilate: the shift is stretched too, so the start lands at x = 4."},
+ {tag:"Book Q3",A:"DV",B:"RX",m:false,why:"Both multiply y: ×2 then ×(−1) is the same as ×(−1) then ×2."},
+ {tag:"Book Q4",A:"DV",B:"RY",m:false,why:"Different coordinates: the dilation changes y, the reflection changes x."},
+ {tag:"Book Q5",A:"R",B:"RX",m:false,why:"Different coordinates: the translation changes x, the reflection changes y."},
+ {tag:"Book Q6",A:"R",B:"RY",m:true,why:"Both change x. Translate right 2 then reflect: the start ends at x = −2. Reflect then translate right 2: it ends at x = 2."},
+ {tag:"Book Q7",A:"U",B:"RX",m:true,why:"Both change y. Up 2 then reflect: the start ends at y = −2. Reflect then up 2: it ends at y = 2."},
+ {tag:"Book Q8",A:"U",B:"RY",m:false,why:"Different coordinates: the translation changes y, the reflection changes x."},
+ {tag:"New",A:"DV",B:"U",m:true,why:"Both change y. Dilate by 2 then up 2: the start ends at y = 2. Up 2 then dilate by 2: the shift is doubled, so it ends at y = 4."},
+ {tag:"New",A:"DH",B:"RX",m:false,why:"Different coordinates: the dilation changes x, the reflection changes y."}];
+const L3=[
+ {tag:"New",base:"sq",sol:[C("R",2),C("U",1)],fx:x=>(x-2)**2+1},
+ {tag:"New",base:"abs",sol:[C("L",1),C("RX"),C("U",3)],fx:x=>-Math.abs(x+1)+3},
+ {tag:"New",base:"sq",sol:[C("DV",2),C("D",3)],fx:x=>2*x*x-3},
+ {tag:"New",base:"recip",sol:[C("L",2),C("D",1)],fx:x=>1/(x+2)-1},
+ {tag:"Book Q43",base:"x5",sol:[C("R",1),C("DV",3)],fx:x=>3*(x-1)**5},
+ {tag:"Book Q45",base:"sqrt",sol:[C("R",1),C("DV",3),C("U",1)],fx:x=>x<1?NaN:3*Math.sqrt(x-1)+1},
+ {tag:"New",base:"sqrt",sol:[C("RY"),C("R",2)],fx:x=>x>2?NaN:Math.sqrt(2-x)},
+ {tag:"New",base:"sqrt",sol:[C("DH",2),C("RX"),C("U",2)],fx:x=>x<0?NaN:-Math.sqrt(x/2)+2}];
+const L4=[
+ {k:"build",tag:"New",base:"sq",eq:"y = −2f(x − 1) + 3",sol:[C("R",1),C("DV",2),C("RX"),C("U",3)],fx:x=>-2*(x-1)**2+3},
+ {k:"mc",tag:"Book Q11",q:"Bob translates y = f(x) right 1, then dilates it horizontally by factor 1/2. Which lane does he end on?",
+   o:["y = f(2x − 1)","y = f(2x − 2)","y = f(2(x + 1))","y = f(x/2 − 1)"],a:0,
+   why:"Right 1 gives f(x − 1). A horizontal dilation by 1/2 replaces x with 2x: f(2x − 1).",chk:{seq:[C("R",1),C("DH","1/2")]}},
+ {k:"build",tag:"New",base:"sqrt",eq:"y = f(2(x + 3))",sol:[C("DH","1/2"),C("L",3)],fx:x=>x<-3?NaN:Math.sqrt(2*(x+3))},
+ {k:"mc",tag:"Book Q12",q:"Mary wants Bob's lane y = f(2x − 1), but she dilates horizontally by factor 1/2 first, giving f(2x). What must she do next?",
+   o:["Translate right 1/2","Translate right 1","Translate right 2","Translate left 1/2"],a:0,
+   why:"f(2x − 1) = f(2(x − 1/2)), so after f(2x) she translates right 1/2.",chk:{seq:[C("DH","1/2"),C("R","1/2")],eqTo:[C("R",1),C("DH","1/2")]}},
+ {k:"build",tag:"Book Q44",base:"sq",eq:"g(x) = x² + 6x − 1",extra:"Complete the square first: write g in terms of f(x) = x².",sol:[C("L",3),C("D",10)],fx:x=>x*x+6*x-1},
+ {k:"mc",tag:"Book Q6 idea",q:"Which sequence turns y = f(x) into y = f(2 − x)?",
+   o:["Reflect in the y-axis, then translate right 2","Translate right 2, then reflect in the y-axis","Reflect in the y-axis, then translate left 2","Reflect in the x-axis, then translate right 2"],a:0,
+   why:"Reflecting in the y-axis gives f(−x). Translating right 2 replaces x with x − 2: f(−(x − 2)) = f(2 − x).",chk:{seq:[C("RY"),C("R",2)],target:x=>BASES.gen.f(2-x)}},
+ {k:"build",tag:"Book Q55(d)",base:"abs",eq:"y = 3f((x + 2)/3) − 4",sol:[C("DH",3),C("L",2),C("DV",3),C("D",4)],fx:x=>3*Math.abs((x+2)/3)-4},
+ {k:"mc",tag:"Book Q55(d)",q:"y = f(x) is dilated horizontally by factor 3, then translated left 2, dilated vertically by factor 3 and translated down 4. Which equation is it?",
+   o:["y = 3f((x + 2)/3) − 4","y = 3f(x/3 + 2) − 4","y = 3f((x − 2)/3) − 4","y = 3f(3(x + 2)) − 4"],a:0,
+   why:"The dilation comes first, so the shift of 2 is not divided by 3: f((x + 2)/3). Then ×3 and down 4.",chk:{seq:[C("DH",3),C("L",2),C("DV",3),C("D",4)]}}];
+
+/* ================= map ================= */
+const LEVELS=[
+ {nm:"Drift Run",sec:"7A",ds:"Translations: slide the lane",c:"#2bd0ff",x:85,y:96},
+ {nm:"Mirror Gate",sec:"7B",ds:"Reflections and rotations",c:"#9b7bff",x:385,y:96},
+ {nm:"Stretch Field",sec:"7C",ds:"Dilations: stretch the lane",c:"#2fdf9f",x:685,y:96},
+ {nm:"Beacon Tracker",sec:"7D",ds:"Where does a point move to?",c:"#ffd166",x:985,y:96},
+ {nm:"Order Matters?",sec:"7D",ds:"Does swapping two moves change the lane?",c:"#ff6fae",x:85,y:370},
+ {nm:"Dock the Lane",sec:"7D",ds:"Order the moves to match a lane",c:"#5fe3c0",x:385,y:370},
+ {nm:"Code Breaker",sec:"7D",ds:"Equations ⇄ moves",c:"#c49bff",x:685,y:370},
+ {nm:"Meteor Storm",sec:"7A–7D",ds:"Boss level: 3 minutes, 3 shields",c:"#ffb36b",x:985,y:370}];
+function stars(L){if(L===BOSSL){const b=S.boss;return b>=3000?3:b>=1800?2:b>0?1:0}const lv=S.lv[L];return lv.score>=.9*MAXES[L]?3:lv.score>=.6*MAXES[L]?2:lv.score>0?1:0}
+function showMap(){show("map");SC={type:"none"};const P=$("planets");P.innerHTML="";
+  LEVELS.forEach((l,i)=>{const s=stars(i);const d=el(`<div class="planet" style="left:${l.x}px;top:${l.y}px;--c:${l.c};--g:${l.c}88">
+    <div class="orb">${i+1}</div><div class="sc">${l.sec}</div><div class="nm">${l.nm}</div><div class="ds">${l.ds}</div><div class="st">${"★".repeat(s)}${"☆".repeat(3-s)}</div></div>`).firstChild;
+    d.onclick=()=>{SFX.click();startLevel(i)};P.appendChild(d)})}
+function startLevel(i){show("play");$("banner").innerHTML="";[j=>lvM(0,j),j=>lvM(1,j),j=>lvM(2,j),lv1,lv2,lv3,lv4,lv5][i](0)}
+
+/* ================= LEVEL 1 ================= */
+function lv1(i){panel().onkeydown=null;readout(`<b>Mission 4 · Beacon Tracker</b> · beacon ${i+1} of ${L1.length}<br>Type whole numbers, fractions like <b>5/2</b> or <b>−3/2</b>, or exact decimals.`);
+  ptQ(3,i,L1[i],`Beacon ${i+1} of ${L1.length}`,()=>{SFX.click();i+1<L1.length?lv1(i+1):levelEnd(3)})}
+function ptQ(L,i,it,head,next){const nm=it.nm||"P";SC={type:"beacon",it,pp:nm+"′(?, ?)",solved:false};let tries=0;
+  const ins=(it.ask.includes("x")?`<div class="ans">new x = <input id="ax" inputmode="text" autocomplete="off"></div>`:"")+(it.ask.includes("y")?`<div class="ans">new y = <input id="ay" inputmode="text" autocomplete="off"></div>`:"");
+  panel().innerHTML=`<h4>${head} <span class="tag">${it.tag}</span></h4>
+   <div class="q">${it.txt}<br>New lane: <span class="eq">${it.lane}</span></div>${ins}
+   <div class="row" style="margin-top:10px"><button class="btn" id="chk">Check</button><button class="btn alt" id="nxt" style="display:none">Next ▶</button></div>
+   <div class="fb" id="fbk"></div>`;
+  const setPP=()=>{SC.pp=nm+"′("+(it.ask.includes("x")?String(it.x):"a")+", "+(it.ask.includes("y")?String(it.y):"b")+")"};
+  if(it.ask==="x")SC.pp=nm+"′(?, b)";if(it.ask==="y")SC.pp=nm+"′(a, ?)";
+  const first=document.querySelector("#panel input");if(first)first.focus();
+  const done=(pts,status)=>{record(L,i,pts,status,it.tag,it.lane);setPP();SC.solved=true;$("chk").style.display="none";const n=$("nxt");n.style.display="";n.focus();
+    n.onclick=next};
+  $("chk").onclick=()=>{let ok=true,blank=false;
+    if(it.ask.includes("x")){const v=parseAns($("ax").value);if($("ax").value.trim()==="")blank=true;if(!close(v,it.x.v))ok=false}
+    if(it.ask.includes("y")){const v=parseAns($("ay").value);if($("ay").value.trim()==="")blank=true;if(!close(v,it.y.v))ok=false}
+    if(blank){fb("info","Fill in every box first.");return}
+    tries++;
+    if(ok){SFX.good();burst(0,0);fb("good",`<b>Correct!</b> ${it.work}`);done(tries===1?100:50,tries===1?"first":"later")}
+    else if(tries===1){SFX.bad();fb("bad",it.ask.includes("x")?"Not quite. For x, set the <b>inside</b> of f equal to the old x and solve. Try once more.":"Not quite. For y, apply the <b>outside</b> rule to the old y. Try once more.")}
+    else{SFX.bad();fb("info",`The answer is ${it.ask.includes("x")?"x = "+it.x:""}${it.ask==="xy"?", ":""}${it.ask.includes("y")?"y = "+it.y:""}. ${it.work}`);done(0,"missed")}};
+  let lastEnter=0;panel().onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const now=performance.now();if(now-lastEnter<400)return;lastEnter=now;
+    const n=$("nxt");if(n&&n.style.display!=="none")n.click();else $("chk").click()}}
+
+/* ================= MISSIONS 1-3: 7A, 7B, 7C ================= */
+const E=t=>`<span class="eq">${t}</span>`;
+const PALS={T:["R","L","U","D"],TR:["R","L","U","D","RX","RY"],DIL:["DV","DH","RX","RY"]};
+const PALNM={T:"translations",TR:"translations and reflections",DIL:"dilations and reflections"};
+const TF=["True","False"];
+const REFL=["In the y-axis","In the x-axis","A rotation of 180° about the origin"];
+const MX=[
+/* ---- 7A Translations ---- */
+[{k:"mc",tag:"Book Q3",q:`True or false? ${E("y = 1 + x⁵")} is ${E("y = x⁵")} translated up 3.`,o:TF,a:1,fixed:true,
+   why:"1 + x⁵ = x⁵ + 1, so it is a translation up 1, not up 3.",anim:{base:"x5",seq:[C("U",1)],fx:x=>1+x**5},res:"y = x⁵ + 1"},
+ {k:"pt",tag:"Book Q18",nm:"V",P:"V(0, 0)",lane:"y = f(x − 2)",ask:"xy",x:q(2),y:q(0),txt:"y = f(x) is a parabola with vertex V(0, 0). Find the vertex of the new lane.",
+   work:"Inside: x − 2 = 0, so x = 2. Nothing changes outside, so y = 0. The vertex is (2, 0)."},
+ {k:"dock",tag:"Book Q26",base:"sq",pal:"T",q:`Dock on ${E("y = (x + 3)² − 1")}.`,eqTxt:"y = (x + 3)² − 1",sol:[C("L",3),C("D",1)],fx:x=>(x+3)**2-1},
+ {k:"mc",tag:"Book Q5",q:`${E("y = √(2x − 1)")} comes from ${E("y = √(2x)")} by which translation?`,o:["Right 1/2","Right 1","Left 1/2","Right 2"],a:0,
+   why:"Replace x by x − 1/2: √(2(x − 1/2)) = √(2x − 1). So it is right 1/2, and 'right 1' is false.",
+   anim:{base:"sqrt",pre:[C("DH","1/2")],start:"start  y = √(2x)",seq:[C("R","1/2")],fx:x=>Math.sqrt(2*x-1)},res:"y = √(2x − 1)"},
+ {k:"pt",tag:"Book Q22",nm:"F",P:"F(0, 0)",lane:"y = f(x + 3) − 1",ask:"xy",x:q(-3),y:q(-1),txt:"y = f(x) is a cubic with a flat point F(0, 0). Find the flat point of the new lane.",
+   work:"Inside: x + 3 = 0, so x = −3. Outside: y = 0 − 1 = −1. The flat point is (−3, −1)."},
+ {k:"dock",tag:"Book Q27",base:"sqrt",pal:"T",q:`Dock on ${E("y = √(x − 3) + 1")}.`,eqTxt:"y = √(x − 3) + 1",sol:[C("R",3),C("U",1)],fx:x=>x<3?NaN:Math.sqrt(x-3)+1},
+ {k:"mc",tag:"Book Q10",q:`${E("y = ln(4 − 2x)")} comes from ${E("y = ln(−2x)")} by which translation?`,o:["Right 2","Left 2","Right 4","Left 4"],a:0,
+   why:"Replace x by x − 2: ln(−2(x − 2)) = ln(4 − 2x). So it is right 2.",
+   anim:{base:"ln",pre:[C("DH","1/2"),C("RY")],start:"start  y = ln(−2x)",seq:[C("R",2)],fx:x=>Math.log(4-2*x)},res:"y = ln(4 − 2x)"},
+ {k:"pt",tag:"Book Q23",nm:"C",P:"C(0, 0)",lane:"y = f(x − 3) + 2",ask:"xy",x:q(3),y:q(2),txt:"y = f(x) is the semicircle of radius 1 with centre C(0, 0). Find the centre of the new semicircle.",
+   work:"Inside: x − 3 = 0, so x = 3. Outside: y = 0 + 2 = 2. The centre is (3, 2)."},
+ {k:"mc",tag:"Book Q11",q:`The hyperbola ${E("xy = 1")} is translated 1 down and 2 right. Which is its new equation?`,
+   o:["(x − 2)(y + 1) = 1","(x + 2)(y − 1) = 1","(x − 2)(y − 1) = 1","(x + 2)(y + 1) = 1"],a:0,
+   why:"Right 2 replaces x by x − 2. Down 1 replaces y by y + 1. So (x − 2)(y + 1) = 1.",
+   anim:{base:"recip",start:"start  xy = 1",seq:[C("D",1),C("R",2)],fx:x=>1/(x-2)-1},res:"(x − 2)(y + 1) = 1, which is y = 1/(x − 2) − 1"},
+ {k:"pt",tag:"Book Q24",nm:"M",P:"M(1, 2)",lane:"y = f(x − 1) − 2",ask:"xy",x:q(2),y:q(0),txt:"y = f(x) has a minimum turning point M(1, 2). Find the minimum of the new lane.",
+   work:"Inside: x − 1 = 1, so x = 2. Outside: y = 2 − 2 = 0. The minimum is (2, 0)."},
+ {k:"dock",tag:"New",base:"recip",pal:"T",q:`Dock on ${E("y = 1/(x − 2) + 3")}.`,eqTxt:"y = 1/(x − 2) + 3",sol:[C("R",2),C("U",3)],fx:x=>1/(x-2)+3},
+ {k:"mc",tag:"Book Q13",q:`${E("y = f(3x)")} is translated right 2. Which is the new lane?`,o:["y = f(3x − 6)","y = f(3x − 2)","y = f(3x + 6)","y = f(3x + 2)"],a:0,
+   why:"Replace every x by x − 2: f(3(x − 2)) = f(3x − 6). So f(3x − 2) is false.",
+   anim:{base:"gen",pre:[C("DH","1/3")],start:"start  y = f(3x)",seq:[C("R",2)],fx:x=>BASES.gen.f(3*x-6)},res:"y = f(3x − 6)"}],
+/* ---- 7B Reflections ---- */
+[{k:"pt",tag:"Book Q15(a)",P:"P(2, −3)",lane:"y = −f(x)",ask:"xy",x:q(2),y:q(3),txt:"P(2, −3) is on y = f(x). Find P on the new lane.",
+   work:"−f(x) reflects in the x-axis: y changes sign. P′(2, 3)."},
+ {k:"mc",tag:"Book Q2",q:`True or false? ${E("y = −x²")} is ${E("y = x²")} reflected in the y-axis.`,o:TF,a:1,fixed:true,
+   why:"(−x)² = x², so the y-axis reflection leaves y = x² unchanged. y = −x² is the reflection in the x-axis.",
+   anim:{base:"sq",seq:[C("RY")],fx:x=>x*x},res:"y = (−x)² = x²: the same parabola"},
+ {k:"pt",tag:"Book Q15(b)",P:"P(2, −3)",lane:"y = f(−x)",ask:"xy",x:q(-2),y:q(-3),txt:"P(2, −3) is on y = f(x). Find P on the new lane.",
+   work:"f(−x) reflects in the y-axis: x changes sign. P′(−2, −3)."},
+ {k:"mc",tag:"Book Q29",q:`${E("y = √(x + 1)")} becomes ${E("y = √(1 − x)")}. Which move is it?`,o:REFL,a:0,
+   why:"Replace x by −x: √(−x + 1) = √(1 − x). That is the reflection in the y-axis.",
+   anim:{base:"sqrt",pre:[C("L",1)],start:"start  y = √(x + 1)",seq:[C("RY")],fx:x=>Math.sqrt(1-x)},res:"y = √(1 − x)"},
+ {k:"pt",tag:"Book Q15(c)",P:"P(2, −3)",lane:"y = −f(−x)",ask:"xy",x:q(-2),y:q(3),txt:"P(2, −3) is on y = f(x). Find P on the new lane.",
+   work:"−f(−x) is a rotation of 180° about the origin: both signs change. P′(−2, 3)."},
+ {k:"dock",tag:"New",base:"sqrt",pal:"TR",q:`Dock on ${E("y = 3 − √x")}.`,eqTxt:"y = 3 − √x",sol:[C("RX"),C("U",3)],fx:x=>x<0?NaN:3-Math.sqrt(x)},
+ {k:"mc",tag:"Book Q24",q:`Reflect ${E("y = (x + 3)³")} in the y-axis. Which is the new lane?`,o:["y = (3 − x)³","y = −(x + 3)³","y = (x − 3)³"],a:0,
+   why:"Replace x by −x: (−x + 3)³ = (3 − x)³. −(x + 3)³ is the x-axis reflection and (x − 3)³ is the 180° rotation.",
+   anim:{base:"cube",pre:[C("L",3)],start:"start  y = (x + 3)³",seq:[C("RY")],fx:x=>(3-x)**3},res:"y = (3 − x)³"},
+ {k:"mc",tag:"Book Q37",q:`${E("y = ln x")} becomes ${E("y = ln(1/x)")}. Which move is it?`,o:REFL,a:1,
+   why:"ln(1/x) = −ln x, so every y changes sign: the reflection in the x-axis.",
+   anim:{base:"ln",start:"start  y = ln x",seq:[C("RX")],fx:x=>Math.log(1/x)},res:"y = ln(1/x) = −ln x"},
+ {k:"dock",tag:"New",base:"sqrt",pal:"TR",q:`Dock on ${E("y = √(−x) − 2")}.`,eqTxt:"y = √(−x) − 2",sol:[C("RY"),C("D",2)],fx:x=>x>0?NaN:Math.sqrt(-x)-2},
+ {k:"mc",tag:"Book Q35",q:`${E("xy = 1")} becomes ${E("xy = −1")}. Which reflection does this?`,o:["Either axis","Only the x-axis","Only the y-axis"],a:0,
+   why:"y → −y gives x(−y) = 1, and x → −x gives (−x)y = 1. Both are xy = −1, so either axis works.",
+   anim:{base:"recip",start:"start  xy = 1",seq:[C("RX")],fx:x=>-1/x},res:"xy = −1"},
+ {k:"mc",tag:"Book Q31",q:`${E("y = 1/(x + 2)")} becomes ${E("y = 1/(x − 2)")}. Which move is it?`,o:REFL,a:2,
+   why:"−f(−x) = −1/(−x + 2) = 1/(x − 2), so it is the 180° rotation. Neither single reflection works.",
+   anim:{base:"recip",pre:[C("L",2)],start:"start  y = 1/(x + 2)",seq:[C("RX"),C("RY")],fx:x=>1/(x-2)},res:"y = 1/(x − 2)"},
+ {k:"mc",tag:"Book Q25",q:`Rotate ${E("y = 2/(x + 1) − 1")} by 180° about the origin. Which is the new lane?`,
+   o:["y = 2/(x − 1) + 1","y = 1 − 2/(x + 1)","y = −2/(x − 1) − 1","y = 2/(x + 1) + 1"],a:0,
+   why:"y = −f(−x) = −(2/(−x + 1) − 1) = 2/(x − 1) + 1.",
+   anim:{base:"recip",pre:[C("L",1),C("DV",2),C("D",1)],start:"start  y = 2/(x + 1) − 1",seq:[C("RX"),C("RY")],fx:x=>2/(x-1)+1},res:"y = 2/(x − 1) + 1"},
+ {k:"dock",tag:"New",base:"sqrt",pal:"TR",q:`Dock on ${E("y = −√(1 − x)")}. Three moves are enough.`,eqTxt:"y = −√(1 − x)",sol:[C("RY"),C("R",1),C("RX")],fx:x=>x>1?NaN:-Math.sqrt(1-x)}],
+/* ---- 7C Dilations ---- */
+[{k:"mc",tag:"Book Q2(a)",q:`${E("y = f(2x)")} is a dilation of ${E("y = f(x)")}. Which one?`,o:["Horizontal, factor 1/2","Horizontal, factor 2","Vertical, factor 2","Vertical, factor 1/2"],a:0,
+   why:"The change is inside, so it is horizontal. f(2x) = f(x ÷ 1/2), so the factor is 1/2.",
+   anim:{base:"gen",seq:[C("DH","1/2")],fx:x=>BASES.gen.f(2*x)},res:"y = f(2x)"},
+ {k:"pt",tag:"Book Q18(a)",nm:"A",P:"A(3, 0)",lane:"y = f(2x)",ask:"x",x:q("3/2"),txt:"The parabola y = f(x) cuts the x-axis at A(3, 0). Find A's new x-coordinate.",
+   work:"Horizontal factor 1/2: halve every x. 2x = 3, so x = 3/2."},
+ {k:"mc",tag:"Book Q2(d)",q:`${E("y = f(3x/2)")} is a horizontal dilation of ${E("y = f(x)")}. What is the factor?`,o:["2/3","3/2","3","1/2"],a:0,
+   why:"f(3x/2) = f(x ÷ 2/3), so the factor is 2/3.",anim:{base:"gen",seq:[C("DH","2/3")],fx:x=>BASES.gen.f(1.5*x)},res:"y = f(3x/2)"},
+ {k:"pt",tag:"Book Q18(b)",nm:"V",P:"V(1, −3)",lane:"y = 3f(x)",ask:"y",y:q(-9),txt:"The parabola y = f(x) has vertex V(1, −3). Find the vertex's new y-coordinate.",
+   work:"Vertical factor 3: triple every y. y = 3 × (−3) = −9."},
+ {k:"mc",tag:"Book Q3(c)",q:`${E("2y = 3f(x)")}. Make y the subject. Which dilation of ${E("y = f(x)")} is this?`,o:["Vertical, factor 3/2","Vertical, factor 2/3","Vertical, factor 3","Horizontal, factor 3/2"],a:0,
+   why:"y = (3/2) f(x). The change is outside, so it is vertical with factor 3/2.",anim:{base:"gen",seq:[C("DV","3/2")],fx:x=>1.5*BASES.gen.f(x)},res:"y = (3/2) f(x)"},
+ {k:"dock",tag:"New",base:"sqrt",pal:"DIL",q:`Dock on ${E("y = 3√(x/2)")}.`,eqTxt:"y = 3√(x/2)",sol:[C("DH",2),C("DV",3)],fx:x=>x<0?NaN:3*Math.sqrt(x/2)},
+ {k:"pt",tag:"Book Q18(c)",nm:"V",P:"V(1, −3)",lane:"y = 2f(3x)",ask:"xy",x:q("1/3"),y:q(-6),txt:"The parabola y = f(x) has vertex V(1, −3). Find the vertex of the new lane.",
+   work:"Inside: 3x = 1, so x = 1/3. Outside: y = 2 × (−3) = −6. The vertex is (1/3, −6)."},
+ {k:"mc",tag:"Book Q11",q:`${E("y = x²")} becomes ${E("y = 9x²")}. Bob says it is a vertical dilation by factor 9. Mary says it is a horizontal dilation by factor 1/3. Who is right?`,
+   o:["Both of them","Only Bob","Only Mary","Neither"],a:0,
+   why:"9x² = 9 × x² (vertical, factor 9) and 9x² = (3x)² (horizontal, factor 1/3). Both are right.",
+   anim:{base:"sq",start:"start  y = x²",seq:[C("DH","1/3")],fx:x=>9*x*x},res:"y = (3x)² = 9x²"},
+ {k:"dock",tag:"New",base:"sin",pal:"DIL",q:`Dock on ${E("y = 2 sin(x/2)")}.`,eqTxt:"y = 2 sin(x/2)",sol:[C("DH",2),C("DV",2)],fx:x=>2*Math.sin(x/2)},
+ {k:"mc",tag:"Book Q25",q:`${E("y = x³")} is dilated horizontally by factor 1/3. The result is also a vertical dilation of ${E("y = x³")}. What is the vertical factor?`,o:["27","3","1/27","1/3"],a:0,
+   why:"x → 3x gives (3x)³ = 27x³: a vertical dilation by factor 27.",anim:{base:"cube",start:"start  y = x³",seq:[C("DH","1/3")],fx:x=>27*x**3},res:"y = (3x)³ = 27x³"},
+ {k:"mc",tag:"Book Q17",q:`${E("y = 3x/(x − 1)")} is dilated vertically by factor 2/3. Which is the new equation?`,
+   o:["y = 2x/(x − 1)","y = 9x/(2(x − 1))","y = 2x/(3(x − 1))","y = 3x/(x − 2/3)"],a:0,
+   why:"Multiply the whole right side by 2/3: (2/3) × 3x/(x − 1) = 2x/(x − 1).",
+   anim:{base:"recip",pre:[C("R",1),C("DV",3),C("U",3)],start:"start  y = 3x/(x − 1)",seq:[C("DV","2/3")],fx:x=>2*x/(x-1)},res:"y = 2x/(x − 1)"},
+ {k:"mc",tag:"Book Q36",q:`${E("y = 2^(x + 3)")} is ${E("y = 2ˣ")} translated left 3. It is also a vertical dilation of ${E("y = 2ˣ")}. What is the factor?`,o:["8","3","6","1/8"],a:0,
+   why:"2^(x + 3) = 2³ × 2ˣ = 8 × 2ˣ, so the factor is 8.",anim:{base:"exp",start:"start  y = 2ˣ",seq:[C("L",3)],fx:x=>Math.pow(2,x+3)},res:"y = 2^(x + 3) = 8 × 2ˣ"},
+ {k:"dock",tag:"New",base:"exp",pal:"DIL",q:`Dock on ${E("y = 3 × 2^(x/2)")}.`,eqTxt:"y = 3 × 2^(x/2)",sol:[C("DH",2),C("DV",3)],fx:x=>3*Math.pow(2,x/2)}]];
+MX.forEach((l,L)=>{MAXES[L]=l.reduce((s,it)=>s+(it.k==="dock"?150:100),0)});
+
+function lvM(L,i){panel().onkeydown=null;const list=MX[L],it=list[i],N=list.length,lv=LEVELS[L];
+  const head=`${lv.sec} · ${i+1} of ${N}`;
+  const next=()=>{SFX.click();i+1<N?lvM(L,i+1):levelEnd(L)};
+  const rd=t=>readout(`<b>Mission ${L+1} · ${lv.nm}</b> · question ${i+1} of ${N}<br>${t}`);
+  if(it.k==="pt"){rd("Type whole numbers, fractions like <b>5/2</b> or <b>−3/2</b>, or exact decimals.");ptQ(L,i,it,head,next);return}
+  if(it.k==="mc"){rd("Choose the right answer. One try only. Then watch the lane move.");mcQ(L,i,it,head,100,next);return}
+  const B=BASES[it.base];
+  builderPanel(head,it.tag,`Start lane: <span class="eq">${B.label}</span>.<br>${it.q}`);
+  rd(`Use ${PALNM[it.pal]}. Put the moves in order, then launch. The ship marks the ${B.key}.`);
+  TEST=builder({base:it.base,sol:it.sol,showTarget:true,pal:PALS[it.pal],L,i,tag:it.tag,eq:it.eqTxt,maxPts:150,
+    next:()=>{const n=$("nxt");n.style.display="";$("go").style.display="none";$("clr").style.display="none";$("sol").style.display="none";n.onclick=next}})}
+
+function mcQ(L,i,it,head,pts,next){const A=it.anim;
+  const b0=A?baseBr(A.base).map(b=>b.map(p=>(A.pre||[]).reduce(stepPt,p))):[];
+  SC={type:"dock",baseBr:b0,targetBr:[],showTarget:false,cur:null,key:null,stepTxt:"",startLbl:A&&A.start};
+  panel().innerHTML=`<h4>${head} <span class="tag">${it.tag}</span></h4><div class="q">${it.q}</div>
+    <div id="opts"></div><div class="fb" id="fbk"></div>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="nxt" style="display:none">Next ▶</button></div>`;
+  const ord=it.fixed?it.o.map((_,j)=>j):shuffle(it.o.map((_,j)=>j));const btns=[];
+  ord.forEach(j=>{const b=el(`<button class="opt" data-j="${j}">${it.o[j]}</button>`).firstChild;btns[j]=b;$("opts").appendChild(b)});
+  btns.forEach(b=>b.onclick=async()=>{btns.forEach(x=>x.disabled=true);const j=+b.dataset.j,ok=j===it.a;(ok?SFX.good:SFX.bad)();
+    b.classList.add(ok?"right":"wrong");btns[it.a].classList.add("right");fb(ok?"good":"bad",(ok?"<b>Correct!</b> ":"<b>Not this one.</b> ")+it.why);
+    const plain=it.q.replace(/<[^>]+>/g,"");record(L,i,ok?pts:0,ok?"first":"missed",it.tag,plain.length>70?plain.slice(0,68)+"…":plain);
+    if(A){let br=b0;SC.cur=br;for(const c of A.seq){SC.stepTxt=cardText(c);SFX.step();const nb=br.map(b=>b.map(p=>stepPt(p,c)));
+        await tween(650,t=>{SC.cur=lerpBr(br,nb,ease(t))});br=nb;await wait(120)}
+      SC.stepTxt="";readout(`<b>Result:</b> ${it.res||""}`)}
+    const n=$("nxt");n.style.display="";n.onclick=next;n.focus()})}
+
+/* ================= LEVEL 2 ================= */
+function lv2(i){panel().onkeydown=null;const it=L2[i];const A=DEMO[it.A],B=DEMO[it.B];
+  SC={type:"order",baseBr:baseBr("sqrt")};
+  readout(`<b>Mission 5 · Order Matters?</b> · pair ${i+1} of ${L2.length}<br>Decide first, then watch both orders run on the lane y = √x.`);
+  panel().innerHTML=`<h4>Pair ${i+1} of ${L2.length} <span class="tag">${it.tag}</span></h4>
+   <div class="q">Move A: <span class="eq">${cardText(A)}</span><br>Move B: <span class="eq">${cardText(B)}</span><br>Does the order of these two moves matter?</div>
+   <button class="opt" id="o1">Yes, the order matters</button><button class="opt" id="o0">No, the order does not matter</button>
+   <div class="fb" id="fbk"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="nxt" style="display:none">Next ▶</button></div>`;
+  const pick=async m=>{$("o1").disabled=$("o0").disabled=true;const ok=m===it.m;(ok?SFX.good:SFX.bad)();
+    $(m?"o1":"o0").classList.add(ok?"right":"wrong");if(!ok)$(it.m?"o1":"o0").classList.add("right");
+    fb(ok?"good":"bad",(ok?"<b>Correct!</b> ":"<b>Not this time.</b> ")+it.why);
+    record(4,i,ok?100:0,ok?"first":"missed",it.tag,cardText(A)+" / "+cardText(B));
+    const b0=baseBr("sqrt"),a1=b0.map(b=>b.map(p=>stepPt(stepPt(p,A),B))),b1=b0.map(b=>b.map(p=>stepPt(stepPt(p,B),A)));
+    SC.la="A then B";SC.lb="B then A";SC.A=b0;SC.B=b0;
+    await tween(900,t=>{SC.A=lerpBr(b0,a1,ease(t));SC.B=lerpBr(b0,b1,ease(t))});
+    SC.same=sameLane("sqrt",params([A,B]),params([B,A]));
+    const n=$("nxt");n.style.display="";n.onclick=()=>{SFX.click();i+1<L2.length?lv2(i+1):levelEnd(4)}};
+  $("o1").onclick=()=>pick(true);$("o0").onclick=()=>pick(false)}
+
+/* ================= card builder (levels 3, 4) ================= */
+const PALTXT={R:"Translate right",L:"Translate left",U:"Translate up",D:"Translate down",RX:"Reflect in the x-axis",RY:"Reflect in the y-axis",DV:"Dilate vertically",DH:"Dilate horizontally"};
+const PAL=[["R",1],["L",1],["U",1],["D",1],["RX"],["RY"],["DV",2],["DH",2]];
+function builder(opts){// opts: {base,target(P or null),showTarget,onDock,levelIx,itemIx,tag,maxPts}
+  let seq=[],tries=0,busy=false;const B=BASES[opts.base];
+  const tgtP=params(opts.sol);
+  SC={type:"dock",baseBr:baseBr(opts.base),targetBr:baseBr(opts.base).map(b=>b.map(p=>opts.sol.reduce(stepPt,p))),showTarget:opts.showTarget,cur:null,key:[0,0],stepTxt:""};
+  const P=$("pal");P.innerHTML="";
+  (opts.pal?PAL.filter(p=>opts.pal.includes(p[0])):PAL).forEach(([t,v])=>{const c=C(t,v);const b=el(`<button class="card"><span class="ic">${ICON[t]}</span>${PALTXT[t]}</button>`).firstChild;
+    b.onclick=()=>{if(busy||seq.length>=5)return;SFX.add();seq.push(C(t,v));draw()};P.appendChild(b)});
+  function cycle(c,dir){if(c.t==="DV"||c.t==="DH"){let i=DIL.findIndex(d=>d.eq(c.v));i=(i+dir+DIL.length)%DIL.length;c.v=DIL[i]}
+    else{let v=c.v.add(q(dir,2));if(v.v<0.5)v=q(10);if(v.v>10)v=q(1,2);c.v=v}}
+  function draw(){const L=$("seq");L.innerHTML=seq.length?"":`<div class="empty">Tap moves above to add them here (up to 5). They run from top to bottom.</div>`;
+    seq.forEach((c,i)=>{const hasV=c.v!==null;const r=el(`<div class="si"><span class="n">${i+1}</span><span class="ic" style="color:#7fe7ff;width:18px">${ICON[c.t]}</span>
+      <span class="tx">${PALTXT[c.t]}${hasV?` <button data-a="m">−</button><span class="v">${c.t[0]==="D"&&c.t.length===2?"×"+c.v:c.v}</span><button data-a="p">+</button>`:""}</span>
+      <button data-a="u" title="move up">▲</button><button data-a="d" title="move down">▼</button><button data-a="x" title="remove">✕</button></div>`).firstChild;
+      r.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(busy)return;SFX.click();const a=b.dataset.a;
+        if(a==="m")cycle(c,-1);if(a==="p")cycle(c,1);if(a==="x")seq.splice(i,1);
+        if(a==="u"&&i>0)[seq[i-1],seq[i]]=[seq[i],seq[i-1]];if(a==="d"&&i<seq.length-1)[seq[i+1],seq[i]]=[seq[i],seq[i+1]];draw()});
+      L.appendChild(r)});$("go").disabled=!seq.length}
+  async function launch(){if(busy||!seq.length)return;busy=true;$("go").disabled=true;tries++;
+    let br=baseBr(opts.base),key=[0,0];SC.cur=br;SC.mine=null;SC.key=key;SC.fly=null;
+    for(const c of seq){SC.stepTxt=cardText(c);SFX.step();const nb=br.map(b=>b.map(p=>stepPt(p,c))),nk=stepPt(key,c);
+      await tween(650,t=>{const e=ease(t);SC.cur=lerpBr(br,nb,e);SC.key=[key[0]+(nk[0]-key[0])*e,key[1]+(nk[1]-key[1])*e]});br=nb;key=nk;await wait(150)}
+    SC.stepTxt="";const UP=params(seq);const ok=sameLane(opts.base,UP,tgtP);
+    readout(`<b>Your lane:</b> ${fLane(UP)} &nbsp; with ${B.label}<br>${opts.showTarget?"":`<span class="t">Target: ${opts.eq}</span>`}`);
+    if(ok){SFX.dock();burst(key[0],key[1]);const pts=opts.maxPts*(tries===1?1:tries===2?2/3:0.4);
+      fb("good",`<b>DOCKED!</b> ${tries===1?"First launch!":"Launch "+tries+"."} +${Math.round(pts)} points.`);
+      $("banner").innerHTML=`<div style="font-size:64px;font-weight:800;color:#2fdf9f;text-shadow:0 0 30px #2fdf9f">DOCKED!</div>`;
+      record(opts.L,opts.i,Math.round(pts),tries===1?"first":"later",opts.tag,opts.eq||fLane(tgtP));
+      await flyAlong(br);$("banner").innerHTML="";opts.next(true);return}
+    SFX.bad();SC.showTarget=true;fb("bad",hint(UP,tgtP,seq,B));
+    if(tries>=3)$("sol").style.display="";busy=false;$("go").disabled=false}
+  async function flyAlong(br){let best=[];for(const b of br){const v=b.filter(p=>Math.abs(p[0])<8.5&&Math.abs(p[1])<6.5);if(v.length>best.length)best=v}
+    if(best.length<3)return;if(best[0][0]>best[best.length-1][0])best=best.slice().reverse();
+    await tween(1500,t=>{const j=Math.min(best.length-2,Math.floor(t*(best.length-1)));const p=best[j],n=best[j+1];
+      SC.fly=[p[0],p[1],Math.atan2(Y(n[1])-Y(p[1]),X(n[0])-X(p[0]))]})}
+  $("go").onclick=launch;$("clr").onclick=()=>{if(busy)return;SFX.click();seq=[];SC.cur=null;SC.key=[0,0];draw()};
+  $("sol").onclick=async()=>{if(busy)return;seq=opts.sol.map(c=>({t:c.t,v:c.v}));draw();
+    fb("info","Here is one sequence that docks. Watch it run. No points for this one.");busy=true;
+    let br=baseBr(opts.base),key=[0,0];for(const c of seq){SC.stepTxt=cardText(c);const nb=br.map(b=>b.map(p=>stepPt(p,c))),nk=stepPt(key,c);
+      await tween(650,t=>{const e=ease(t);SC.cur=lerpBr(br,nb,e);SC.key=[key[0]+(nk[0]-key[0])*e,key[1]+(nk[1]-key[1])*e]});br=nb;key=nk}
+    SC.stepTxt="";SC.showTarget=true;readout(`<b>Solution lane:</b> ${fLane(tgtP)} &nbsp; with ${B.label}`);
+    record(opts.L,opts.i,0,"missed",opts.tag,opts.eq||fLane(tgtP));await wait(400);opts.next(false)};
+  draw();
+  return{test:{set:s=>{seq=s.map(c=>({t:c.t,v:c.v}));draw()},launch}}}
+function hint(UP,T,seq,B){const uh=UP.h,uk=UP.k,th=T.h,tk=T.k;const out=[];
+  const after=(axisMoves,trans)=>{let seenT=false;for(const c of seq){if(trans.includes(c.t))seenT=true;else if(seenT&&axisMoves.includes(c.t))return true}return false};
+  if(!uh.eq(th)){out.push(`Your ${B.key} is at x = ${uh}, but the docking lane's is at x = ${th}.`);
+    if(after(["DH","RY"],["R","L"]))out.push("A horizontal dilation or reflection done <b>after</b> a horizontal translation also changes that translation.")}
+  if(!uk.eq(tk)){out.push(`Your ${B.key} is at y = ${uk}, but the docking lane's is at y = ${tk}.`);
+    if(after(["DV","RX"],["U","D"]))out.push("A vertical dilation or reflection done <b>after</b> a vertical translation also changes that translation.")}
+  if(!out.length)out.push(`Your ${B.key} is in the right place, but the shape is different. Check the dilations and reflections, and their factors.`);
+  return"<b>Missed the lane.</b> "+out.join(" ")+" Change your moves and launch again."}
+function builderPanel(head,tag,q,extra){panel().innerHTML=`<h4>${head} <span class="tag">${tag}</span></h4><div class="q">${q}</div>${extra||""}
+  <div class="prog">Moves</div><div class="pal" id="pal"></div>
+  <div class="prog">Your sequence (runs top to bottom)</div><div class="seq" id="seq"></div>
+  <div class="row"><button class="btn" id="go">Launch ▶</button><button class="btn alt" id="clr">Clear</button><button class="btn warn" id="sol" style="display:none">Show a solution</button><button class="btn alt" id="nxt" style="display:none">Next ▶</button></div>
+  <div class="fb" id="fbk"></div>`}
+let TEST=null;
+function lv3(i){panel().onkeydown=null;const it=L3[i];const B=BASES[it.base];
+  builderPanel(`Lane ${i+1} of ${L3.length}`,it.tag,`Start lane: <span class="eq">y = f(x)</span>, where <span class="eq">${B.label}</span>.<br>Build moves that take the ship onto the orange docking lane.`);
+  readout(`<b>Mission 6 · Dock the Lane</b> · lane ${i+1} of ${L3.length}<br>The ship sits on the ${B.key}. Watch where it goes after each move.`);
+  TEST=builder({base:it.base,sol:it.sol,showTarget:true,L:5,i,tag:it.tag,maxPts:150,next:()=>{const n=$("nxt");n.style.display="";$("go").style.display="none";$("clr").style.display="none";$("sol").style.display="none";
+    n.onclick=()=>{SFX.click();i+1<L3.length?lv3(i+1):levelEnd(5)}}})}
+
+/* ================= LEVEL 4 ================= */
+function lv4(i){panel().onkeydown=null;const it=L4[i];
+  readout(`<b>Mission 7 · Code Breaker</b> · code ${i+1} of ${L4.length}<br>${it.k==="build"?"The docking lane is hidden. Read the equation, build the moves, then launch.":"Choose the right answer. One try only."}`);
+  const nextBtn=()=>{const n=$("nxt");n.style.display="";n.onclick=()=>{SFX.click();i+1<L4.length?lv4(i+1):levelEnd(6)}};
+  if(it.k==="build"){const B=BASES[it.base];
+    builderPanel(`Code ${i+1} of ${L4.length}`,it.tag,`Start: <span class="eq">${B.label}</span>.<br>Hidden lane: <span class="eq">${it.eq}</span>${it.extra?"<br><span style='font-size:16px;color:#ffd166'>"+it.extra+"</span>":""}`);
+    TEST=builder({base:it.base,sol:it.sol,showTarget:false,eq:it.eq,L:6,i,tag:it.tag,maxPts:120,next:()=>{nextBtn();$("go").style.display="none";$("clr").style.display="none";$("sol").style.display="none"}});return}
+  SC={type:"dock",baseBr:baseBr("gen"),targetBr:[],showTarget:false,cur:null,key:null,stepTxt:""};
+  panel().innerHTML=`<h4>Code ${i+1} of ${L4.length} <span class="tag">${it.tag}</span></h4><div class="q">${it.q}</div>
+    ${it.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}<div class="fb" id="fbk"></div>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="nxt" style="display:none">Next ▶</button></div>`;
+  const ord=shuffle([0,1,2,3]);const btns=[...document.querySelectorAll(".opt")];ord.forEach(j=>panel().insertBefore(btns[j],$("fbk")));
+  btns.forEach(b=>b.onclick=async()=>{btns.forEach(x=>x.disabled=true);const j=+b.dataset.j,ok=j===it.a;(ok?SFX.good:SFX.bad)();
+    b.classList.add(ok?"right":"wrong");btns[it.a].classList.add("right");fb(ok?"good":"bad",(ok?"<b>Correct!</b> ":"<b>Not this one.</b> ")+it.why);
+    record(6,i,ok?120:0,ok?"first":"missed",it.tag,it.q.slice(0,60)+"…");
+    const s=it.chk.seq;let br=baseBr("gen"),key=[0,0];SC.key=key;
+    for(const c of s){SC.stepTxt=cardText(c);const nb=br.map(b=>b.map(p=>stepPt(p,c))),nk=stepPt(key,c);
+      await tween(600,t=>{const e=ease(t);SC.cur=lerpBr(br,nb,e);SC.key=[key[0]+(nk[0]-key[0])*e,key[1]+(nk[1]-key[1])*e]});br=nb;key=nk}
+    SC.stepTxt="";readout(`<b>Result:</b> ${fLane(params(s))}<br>The curve shows the moves applied to a sample lane y = f(x).`);nextBtn()})}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ================= LEVEL 5: boss ================= */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function genQ(){const t=pick(["px","py","ord","mc","px","mc","one","one"]);
+  if(t==="px"){const p=q(pick([2,3,-1,-2,"1/2","-1/2"]));let x0,xs;do{xs=ri(-5,5);x0=ri(-6,6)}while(x0===0);const c=q(x0).sub(p.mul(xs));
+    return{t:"in",txt:`P has x-coordinate ${String(q(x0))} on y = f(x). Find its new x-coordinate on`,eq:"y = f("+fLin(p,c)+")",ans:xs,show:"x = "+q(xs)}}
+  if(t==="py"){const a=q(pick([2,3,-1,-2,"1/2"]));let y0=ri(-5,5);if(a.d===2&&y0%2)y0++;const k=q(ri(-4,4));const P={a,b:q(1),h:q(0),k};
+    const ans=a.mul(y0).add(k);return{t:"in",txt:`P has y-coordinate ${String(q(y0))} on y = f(x). Find its new y-coordinate on`,eq:fLane(P),ans:ans.v,show:"y = "+ans}}
+  if(t==="ord"){const keys=Object.keys(DEMO);let A,B;do{A=pick(keys);B=pick(keys)}while(A===B);
+    const ax=k=>["R","DH","RY"].includes(k)?"H":"V",tr=k=>k==="R"||k==="U";const m=ax(A)===ax(B)&&(tr(A)!==tr(B));
+    return{t:"mc",txt:`Does the order matter?<br><span class="eq">${cardText(DEMO[A])}</span> and <span class="eq">${cardText(DEMO[B])}</span>`,o:["Yes, it matters","No, it does not"],a:m?0:1,fixed:true}}
+  if(t==="one"){const pool=[C("R",ri(1,4)),C("L",ri(1,4)),C("U",ri(1,4)),C("D",ri(1,4)),C("RX"),C("RY"),C("DV",pick([2,3,"1/2"])),C("DH",pick([2,3,"1/2"]))];
+    const A=pick(pool),right=fLane(params([A])),set=new Set([right]),dis=[];
+    shuffle(pool.slice()).forEach(c=>{const s=fLane(params([c]));if(!set.has(s)&&dis.length<3){set.add(s);dis.push(s)}});
+    return{t:"mc",txt:`Start with y = f(x) and <span class="eq">${cardText(A).toLowerCase()}</span>. Which lane?`,o:[right,...dis],a:0}}
+  // mc equation from two moves
+  for(let tries=0;tries<50;tries++){const pool=[C("R",ri(1,3)),C("L",ri(1,3)),C("U",ri(1,3)),C("D",ri(1,3)),C("RX"),C("RY"),C("DV",pick([2,3])),C("DH",pick([2,3,"1/2"]))];
+    const A=pick(pool),B=pick(pool);if(A===B)continue;const P1=params([A,B]),P2=params([B,A]);const right=fLane(P1);
+    const set=new Set([right]);const dis=[];const add=s=>{if(!set.has(s)){set.add(s);dis.push(s)}};
+    add(fLane(P2));add(fLane({...P1,h:P1.h.neg()}));add(fLane({...P1,k:P1.k.neg()}));add(fLane({...P1,a:P1.a.neg()}));add(fLane({...P1,b:P1.b.neg()}));
+    if(dis.length<3)continue;const o=[right,...dis.slice(0,3)];
+    return{t:"mc",txt:`Start with y = f(x). First <span class="eq">${cardText(A).toLowerCase()}</span>, then <span class="eq">${cardText(B).toLowerCase()}</span>. Which lane?`,o,a:0}}
+  return genQ()}
+let BOSS=null;
+function lv5(){panel().onkeydown=null;BOSS=null;SC={type:"boss",rocks:Array.from({length:14},()=>({x:Math.random()*760,y:Math.random()*570,r:10+Math.random()*26,v:.6+Math.random()*1.6,a:Math.random()*6})),shake:0};
+  readout(`<b>Mission 8 · Meteor Storm</b><br>3 minutes, 3 shields. Each right answer scores 100 × your streak bonus (up to ×3). A wrong answer costs a shield.`);
+  panel().innerHTML=`<h4>Meteor Storm</h4><div class="q">Answer as many as you can in 3 minutes. Mixed questions from the whole of Chapter 7.</div><button class="big" id="bgo" style="margin-top:10px;font-size:22px">Start the storm ▶</button>
+    <div class="q" style="margin-top:24px;font-size:17px;color:#9aa6d6">Best score so far: ${S.boss}</div>`;
+  $("bgo").onclick=()=>{SFX.click();BOSS={t0:performance.now(),dur:180000,shields:3,streak:0,score:0,n:0,right:0,over:false};nextBoss()}}
+function nextBoss(){if(BOSS.over)return;const Q=genQ();BOSS.q=Q;const mult=BOSS.streak>=6?3:BOSS.streak>=3?2:1;
+  panel().innerHTML=`<h4>Meteor Storm <span class="tag">Streak ×${mult}</span></h4><div class="q">${Q.txt}${Q.eq?` <span class="eq">${Q.eq}</span>`:""}</div>
+    ${Q.t==="in"?`<div class="ans">answer = <input id="bin" autocomplete="off"></div><div class="row"><button class="btn" id="bchk">Fire ▶</button></div>`:""}
+    <div id="bopts"></div><div class="fb" id="fbk"></div>`;
+  if(Q.t==="mc"){const ord=Q.fixed?[0,1]:shuffle([0,1,2,3]);ord.forEach(j=>{const b=el(`<button class="opt">${Q.o[j]}</button>`).firstChild;b.onclick=()=>answerBoss(j===Q.a,b,Q.o[Q.a]);$("bopts").appendChild(b)})}
+  else{$("bin").focus();const go=()=>{if($("bin").value.trim()==="")return;answerBoss(close(parseAns($("bin").value),Q.ans),null,Q.show)};$("bchk").onclick=go;$("bin").onkeydown=e=>{if(e.key==="Enter")go()}}}
+async function answerBoss(ok,btn,correct){if(BOSS.over)return;BOSS.n++;document.querySelectorAll("#panel button").forEach(b=>b.disabled=true);
+  if(ok){BOSS.streak++;BOSS.right++;const mult=BOSS.streak>=6?3:BOSS.streak>=3?2:1;BOSS.score+=100*mult;SFX.good();if(btn)btn.classList.add("right");fb("good",`<b>Hit!</b> +${100*mult}`);burst(-3,0,"#ffd166");await wait(650)}
+  else{BOSS.streak=0;BOSS.shields--;SC.shake=20;SFX.hit();if(btn)btn.classList.add("wrong");fb("bad",`<b>Shield hit!</b> The answer was: ${correct}`);await wait(1700)}
+  if(BOSS.shields<=0)return endBoss();nextBoss()}
+function endBoss(){if(!BOSS||BOSS.over)return;BOSS.over=true;S.boss=Math.max(S.boss,BOSS.score);save();updScore();SFX.dock();
+  panel().innerHTML=`<h4>Storm over</h4><div class="q">Score: <b style="color:#ffd166;font-size:30px">${BOSS.score}</b><br>${BOSS.right} right out of ${BOSS.n}.<br>Best: ${S.boss}</div>
+   <div class="row"><button class="btn" id="again">Play again</button><button class="btn alt" id="rep">Mission report</button></div>`;
+  $("again").onclick=()=>{SFX.click();lv5()};$("rep").onclick=()=>{SFX.click();showReport()}}
+function drawBoss(t){g.fillStyle="#060a1f";g.fillRect(0,0,W,H);const sh=SC.shake>0?(Math.random()-.5)*SC.shake:0;if(SC.shake>0)SC.shake*=.9;
+  g.save();g.translate(sh,0);for(const s of STARS.slice(0,120)){g.fillStyle="#ffffff55";g.fillRect((s.x*0.59-t*.05*s.s)%760+760*((s.x*0.59-t*.05*s.s)%760<0),s.y*0.71,1.4,1.4)}
+  for(const r of SC.rocks){r.x-=r.v;r.a+=.01;if(r.x<-40){r.x=800;r.y=Math.random()*570}g.save();g.translate(r.x,r.y);g.rotate(r.a);g.fillStyle="#5b4a6e";g.strokeStyle="#8a7aa0";g.lineWidth=2;
+    g.beginPath();for(let i=0;i<9;i++){const a=i/9*6.283,rr=r.r*(.75+.25*Math.sin(i*2.3+r.r));i?g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):g.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fill();g.stroke();g.restore()}
+  ship(-5.5,0,0,2.2,t);g.restore();
+  if(BOSS&&!BOSS.over){const left=Math.max(0,BOSS.dur-(performance.now()-BOSS.t0));if(left<=0)endBoss();
+    g.font="bold 26px Arial";g.textAlign="left";g.fillStyle="#ffd166";g.fillText("Time "+Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0"),16,34);
+    g.fillStyle="#7fe7ff";g.fillText("Shields "+"◆".repeat(BOSS.shields)+"◇".repeat(3-BOSS.shields),180,34);
+    g.textAlign="right";g.fillStyle="#fff";g.fillText("Score "+BOSS.score,W-16,34)}}
+
+/* ================= level end, report ================= */
+function levelEnd(L){panel().onkeydown=null;SFX.dock();const lv=S.lv[L],s=stars(L);SC={type:"none"};g.clearRect(0,0,W,H);
+  readout(`<b>Mission ${L+1} complete!</b>`);
+  panel().innerHTML=`<h4>Mission ${L+1} · ${LEVELS[L].nm}</h4><div class="q">Score: <b style="color:#ffd166;font-size:30px">${lv.score}</b> / ${MAXES[L]}<br>
+   <span style="font-size:40px;color:#ffd166;letter-spacing:6px">${"★".repeat(s)}${"☆".repeat(3-s)}</span></div>
+   <div class="row"><button class="btn" id="nx">${L<BOSSL?"Next mission ▶":"Report"}</button><button class="btn alt" id="rp">Replay</button><button class="btn alt" id="mp">Star map</button></div>`;
+  $("banner").innerHTML=`<div style="font-size:56px;font-weight:800;color:#ffd166;text-shadow:0 0 30px #ffd166">MISSION ${L+1} COMPLETE</div>`;
+  $("nx").onclick=()=>{SFX.click();$("banner").innerHTML="";L<BOSSL?startLevel(L+1):showReport()};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()}}
+function rank(t){const M=MAXES.reduce((a,b)=>a+b,0);return t>=.85*M+1500?"Admiral":t>=.7*M?"Captain":t>=.5*M?"Navigator":t>=.25*M?"Pilot":"Cadet"}
+function showReport(){show("report");SC={type:"none"};const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>${i+1}. ${l.sec} ${l.nm}</td><td>${i<BOSSL?S.lv[i].score+" / "+MAXES[i]:"best "+S.boss}</td><td style="color:#ffd166">${"★".repeat(stars(i))}${"☆".repeat(3-stars(i))}</td></tr>`).join("");
+  const rev=[];S.lv.slice(0,BOSSL).forEach((lv,L)=>Object.values(lv.res).forEach(r=>{if(r.status!=="first")rev.push(`Mission ${L+1} · ${r.tag} · ${r.txt} <span style="color:${r.status==="missed"?"#ff8fa3":"#ffd166"}">(${r.status==="missed"?"missed":"needed more than one try"})</span>`)}));
+  $("repbox").innerHTML=`<h3>Mission report</h3><table><tr><th>Mission</th><th>Score</th><th>Stars</th></tr>${rows}<tr><th>Total</th><th>${t}</th><th></th></tr></table>
+   <div class="rank">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join("<br>"):"Nothing — every question right on the first try!"}</div>
+   <div class="row" style="margin-top:16px"><button class="btn" id="rmap">Star map</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";b.style.background="#d9536a";return}S.lv=fixLv([]);S.boss=0;save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();load();
+try{const H=window.claude&&window.claude.hot;if(H){H.snapshot(()=>({lv:S.lv,boss:S.boss}));const apply=d=>{if(d&&d.lv){S.lv=d.lv;S.boss=d.boss||0}updScore()};H.ready?H.ready(apply):apply(H.data)}}catch(e){}
+updScore();
+$("start").onclick=()=>{SFX.click();showMap()};$("tomap").onclick=()=>{SFX.click();if(BOSS&&!BOSS.over)endBoss();showMap()};$("torep").onclick=()=>{SFX.click();showReport()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+requestAnimationFrame(frame);
+window.WL={MX,lvM,MAXES,L1,L2,L3,L4,BASES,params,sameLane,parseAns,fLane,fLin,genQ,C,q,S,startLevel,showMap,showReport,test:()=>TEST};
+</script>
+</body>
+</html>

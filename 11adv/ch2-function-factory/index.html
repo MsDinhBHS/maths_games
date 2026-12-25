@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function Factory · Chapter 2 Functions</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0f13;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#e8eef2;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;border-radius:10px;background:#11171d}
+#bg{position:absolute;inset:0}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;background:linear-gradient(#1b252eee,#1b252e00);z-index:5}
+#top .logo{font-weight:900;letter-spacing:3px;font-size:22px;color:#ff9f1c;text-shadow:0 0 12px #ff9f1c66}
+#top .sub{font-size:14px;color:#a9b8c4}
+#top .grow{flex:1}
+#top .score{font-size:18px;font-weight:700;color:#ffd166;min-width:150px;text-align:right}
+.tbtn{background:#26333e;border:1px solid #4a5d6c;color:#e8eef2;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+.tbtn:hover{background:#334452}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#9fb0bd;display:flex;align-items:center;padding:0 20px;z-index:5;background:#0b0f13cc}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+#title .box{position:absolute;left:170px;top:60px;width:940px;text-align:center}
+#title h1{font-size:64px;font-weight:900;letter-spacing:4px;white-space:nowrap;color:#ff9f1c;text-shadow:0 0 30px #ff9f1c77}
+#title h2{font-size:24px;color:#4cc9f0;margin-top:8px;font-weight:600}
+#title p{font-size:20px;line-height:1.55;color:#d5dee5;margin:28px auto 0;max-width:800px}
+.big{display:inline-block;margin-top:34px;font-size:24px;font-weight:700;padding:16px 46px;border-radius:40px;border:0;cursor:pointer;color:#14110a;background:linear-gradient(90deg,#ff9f1c,#ffd166);box-shadow:0 0 26px #ff9f1c66}
+.big:hover{filter:brightness(1.08)}
+#map h3{position:absolute;left:0;top:12px;width:1280px;text-align:center;font-size:30px;font-weight:800;letter-spacing:2px;color:#e8eef2}
+#map .hint{position:absolute;left:0;top:52px;width:1280px;text-align:center;font-size:16px;color:#a9b8c4}
+#map .rep{position:absolute;right:30px;top:12px}
+.stn{position:absolute;width:292px;height:136px;border-radius:12px;border:1px solid #3a4b58;background:linear-gradient(#1f2a33,#172028);cursor:pointer;display:flex;gap:10px;padding:10px;transition:transform .15s,border-color .15s}
+.stn:hover{transform:translateY(-3px);border-color:var(--c)}
+.stn svg{flex:none}
+.stn .tx{flex:1;min-width:0}
+.stn .sc{display:inline-block;font-size:13px;font-weight:800;color:#11171d;background:var(--c);border-radius:6px;padding:1px 7px}
+.stn .nm{margin-top:4px;font-size:17px;font-weight:800;color:#f4f7f9}
+.stn .ds{margin-top:2px;font-size:13px;color:#b7c5cf;line-height:1.3}
+.stn .st{margin-top:4px;font-size:19px;letter-spacing:3px;color:#ffd166}
+#gfx{position:absolute;left:20px;top:14px;width:760px;height:570px;border-radius:10px;border:1px solid #3a4b58;background:#161e25;touch-action:manipulation}
+#readout{position:absolute;left:20px;top:594px;width:760px;height:110px;border-radius:10px;border:1px solid #3a4b58;background:#1a232b;padding:12px 16px;font-size:17px;line-height:1.5;color:#dde6ec;overflow:hidden}
+#readout b{color:#ffd166}
+#panel{position:absolute;left:800px;top:14px;width:460px;height:690px;border-radius:10px;border:1px solid #3a4b58;background:#1a232b;padding:16px 18px;overflow-y:auto}
+#panel h4{font-size:15px;color:#a9b8c4;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+#panel .tag{float:right;font-size:13px;color:#ffd166;border:1px solid #7a6a2a;border-radius:6px;padding:2px 7px;text-transform:none;letter-spacing:0}
+#panel .q{font-size:20px;line-height:1.55;margin:10px 0 14px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.25}
+.fr .nu{border-bottom:2px solid currentColor;padding:0 4px 3px}
+.fr .de{padding:3px 4px 0}
+.tpl{font-size:21px;line-height:2.1;margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:#10171d;border:1px solid #34505e;color:#bff3ff}
+.bx{width:62px;font-size:20px;padding:5px 6px;border-radius:7px;border:1px solid #5d7686;background:#0b1014;color:#fff;text-align:center;vertical-align:middle}
+sup .bx{width:54px;font-size:16px;padding:3px 4px;vertical-align:super}
+.sl{font-size:20px;padding:4px 4px;border-radius:7px;border:1px solid #5d7686;background:#0b1014;color:#fff;vertical-align:middle}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-size:17px;font-weight:700;padding:10px 18px;border-radius:9px;border:0;cursor:pointer;background:#ff9f1c;color:#14110a}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:#2c3a46;color:#e8eef2}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.fb{margin-top:12px;font-size:17px;line-height:1.5;padding:10px 12px;border-radius:8px;display:none}
+.fb.on{display:block}
+.fb.good{background:#123d2c;border:1px solid #3fbf7f;color:#d4ffe6}
+.fb.bad{background:#47161f;border:1px solid #d9536a;color:#ffdfe4}
+.fb.info{background:#33301a;border:1px solid #a79a4a;color:#fbf5d6}
+.opt{display:block;width:100%;text-align:left;font-size:19px;padding:11px 14px;margin:7px 0;border-radius:9px;border:1px solid #3a4b58;background:#22303b;color:#e8eef2;cursor:pointer}
+.opt:hover{background:#2c3e4b}
+.opt.right{background:#123d2c;border-color:#3fbf7f}
+.opt.wrong{background:#47161f;border-color:#d9536a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{min-width:52px;font-size:18px;font-weight:700;padding:8px 12px;border-radius:22px;border:2px solid #5d7686;background:#22303b;color:#e8eef2;cursor:pointer}
+.chip.on{background:#ffd166;color:#14110a;border-color:#ffd166}
+.chip:disabled{cursor:default}
+.note{font-size:15px;color:#a9b8c4;margin:4px 0 8px}
+#report .box{position:absolute;left:220px;top:4px;width:840px;padding:12px 30px;border-radius:14px;background:#1a232bee;border:1px solid #3a4b58}
+#report h3{font-size:28px;font-weight:800;color:#ff9f1c}
+#report table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+#report td,#report th{padding:2px 6px;border-bottom:1px solid #2c3a46;text-align:left}
+#report .rank{font-size:21px;color:#4cc9f0;margin-top:8px}
+#report .rev{margin-top:4px;font-size:14px;color:#d5dee5;line-height:1.4;max-height:84px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<canvas id="bg" width="1280" height="800"></canvas>
+<div id="top">
+  <div class="logo">FUNCTION FACTORY</div><div class="sub">Chapter 2 Functions</div>
+  <div class="grow"></div>
+  <div class="score" id="score">Score 0</div>
+  <button class="tbtn" id="snd" aria-pressed="false">Sound: off</button>
+  <button class="tbtn" id="tomap">☰ Factory floor</button>
+</div>
+<div class="screen on" id="title"><div class="box">
+  <h1>FUNCTION FACTORY</h1>
+  <h2>Year 11 Mathematics Advanced · Chapter 2 Functions</h2>
+  <p>The factory has fifteen production lines, and every one of them has jammed.
+  Each machine takes an input, follows a rule and sends out exactly one output, just like a function.
+  Answer its questions to get the line running again. Repair all fifteen lines, then keep the whole factory going in the <b>Overdrive Shift</b>.</p>
+  <button class="big" id="start">Clock in ▶</button>
+</div></div>
+<div class="screen" id="map">
+  <h3>The factory floor</h3>
+  <div class="hint">One production line for each section, 2A to 2O, then the boss round. Lamps show how well each line runs.</div>
+  <div class="rep"><button class="btn alt" id="torep">Shift report</button></div>
+  <div id="stations"></div>
+</div>
+<div class="screen" id="play">
+  <canvas id="gfx" width="760" height="570"></canvas>
+  <div id="readout"></div>
+  <div id="panel"></div>
+</div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from 11 Concept Mathematics Advanced</div>
+</div></div>
+<script>
+"use strict";
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+/* ================= numbers ================= */
+function parseAns(s){
+  s=String(s).trim().toLowerCase().replace(/[−–—]/g,"-").replace(/\s+/g,"");
+  if(["inf","+inf","infinity","∞","+∞"].includes(s))return Infinity;
+  if(["-inf","-infinity","-∞"].includes(s))return -Infinity;
+  if(/^[-+]?(\d+(\.\d*)?|\.\d+)$/.test(s))return parseFloat(s);
+  let m=s.match(/^\(?([-+]?\d+(?:\.\d+)?)\)?\/\(?([-+]?\d+(?:\.\d+)?)\)?$/);
+  if(m&&parseFloat(m[2])!==0)return parseFloat(m[1])/parseFloat(m[2]);
+  return NaN}
+const numv=x=>typeof x==="number"?x:parseAns(x);
+const close=(a,b)=>(a===b)||(isFinite(a)&&isFinite(b)&&Math.abs(a-b)<1e-9*(1+Math.abs(b)));
+const PTS=[{x:1.37,a:1.83,b:0.77,c:1.29,k:1.41,t:0.93},{x:2.63,a:0.58,b:1.91,c:0.83,k:0.67,t:1.73},{x:-0.71,a:-2.47,b:1.19,c:2.03,k:1.97,t:1.31},{x:4.19,a:1.21,b:-0.53,c:1.57,k:0.89,t:2.11},{x:-3.3,a:3.1,b:2.2,c:-1.4,k:2.6,t:0.4}];
+function sqfree(n){if(!Number.isInteger(n)||n<2)return false;for(let k=2;k*k<=n;k++)if(n%(k*k)===0)return false;return true}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const M="−";const ns=n=>String(n).replace(/-/g,M);
+
+/* ================= checking ================= */
+function canon(v,it){v=v.slice();(it.un||[]).forEach(gp=>{const s=gp.map(i=>v[i]).sort((a,b)=>a-b);gp.forEach((i,j)=>v[i]=s[j])});
+  if(it.up){const prs=it.up.map(p=>p.map(i=>v[i])).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);it.up.forEach((p,j)=>p.forEach((i,k)=>v[i]=prs[j][k]))}return v}
+// returns {state:"ok"|"wrong"|"blank"|"bad"|"form", msg}
+function checkTpl(it,vals,sels){
+  if(vals.some(v=>v==="")||sels.some(s=>s===""))return{state:"blank"};
+  const v=vals.map(parseAns);if(v.some(x=>Number.isNaN(x)))return{state:"bad"};
+  const selOk=!it.sels||it.sels.every((s,i)=>sels[i]===s);const A=it.ans.map(numv);let ok;
+  if(it.vf){ok=v.every(x=>isFinite(x))&&PTS.every(p=>{const a=it.vf(v,p),b=it.tf(p);return isFinite(a)&&Math.abs(a-b)<=1e-7*(1+Math.abs(b))})}
+  else if(it.nf){const a=it.nf(v),b=it.nf(A);ok=a.every((x,i)=>isFinite(x)&&Math.abs(x-b[i])<1e-9*(1+Math.abs(b[i])))}
+  else if(it.prop){let r=null;A.forEach((a,i)=>{if(a!==0&&r===null)r=v[i]/a});ok=r!==null&&r!==0&&isFinite(r)&&A.every((a,i)=>close(v[i],r*a))}
+  else{const cv=canon(v,it),ca=canon(A,it);ok=ca.every((a,i)=>close(cv[i],a))}
+  ok=ok&&selOk;
+  if(ok&&it.sf&&!it.sf.every(i=>sqfree(v[i])))return{state:"form",msg:"That has the right value, but it is not fully simplified. The number under the root should have no square factor (4, 9, 16, …)."};
+  if(ok&&it.int&&!it.int.every(i=>Number.isInteger(v[i])))return{state:"form",msg:"Right value, but use whole numbers in those boxes."};
+  return{state:ok?"ok":"wrong"}}
+const setEq=(A,B)=>A.length===B.length&&A.every(x=>B.map(String).includes(String(x)));
+
+/* ================= state, sound ================= */
+const LEVELS=[
+ {sec:"2A",nm:"Relation Rails",ds:"Relations",c:"#ffb347"},
+ {sec:"2B",nm:"Function Test Bench",ds:"Introduction to functions",c:"#2ec4b6"},
+ {sec:"2C",nm:"Domain Dock",ds:"Finding domain and range",c:"#9bdeac"},
+ {sec:"2D",nm:"Line Assembly",ds:"Linear functions",c:"#ffd166"},
+ {sec:"2E",nm:"Parabola Press",ds:"Quadratic functions",c:"#ff6b6b"},
+ {sec:"2F",nm:"Inequality Sorter",ds:"Quadratic inequalities and identities",c:"#c77dff"},
+ {sec:"2G",nm:"Intersection Workshop",ds:"Problems involving quadratics",c:"#4cc9f0"},
+ {sec:"2H",nm:"Cubic Crane",ds:"Cubic functions",c:"#f4a261"},
+ {sec:"2I",nm:"Hyperbola Hangar",ds:"Reciprocal functions",c:"#90be6d"},
+ {sec:"2J",nm:"Proportion Pumps",ds:"Direct and inverse variation",c:"#43c6ac"},
+ {sec:"2K",nm:"Circle Mill",ds:"Circles and semicircles",c:"#f9c74f"},
+ {sec:"2L",nm:"Switch Station",ds:"Piecewise-defined functions",c:"#8ecae6"},
+ {sec:"2M",nm:"Absolute Valves",ds:"Absolute value functions",c:"#f8961e"},
+ {sec:"2N",nm:"Symmetry Scanner",ds:"Even and odd functions",c:"#f72585"},
+ {sec:"2O",nm:"Combo Conveyor",ds:"Composite functions",c:"#b5e48c"},
+ {sec:"2A–2O",nm:"Overdrive Shift",ds:"Boss: 3 minutes, 3 fuses",c:"#ff5d5d"}];
+const NL=LEVELS.length,BOSSL=NL-1;
+/* ================= MISSION DATA: Chapter 2 Functions ================= */
+const FR=(n,d)=>`<span class="fr"><span class="nu">${n}</span><span class="de">${d}</span></span>`;
+const IN=a=>"{s"+a+":<|≤|>|≥}";
+const IV=(s,b)=>`{s${s}:(|[}[${b}], [${b+1}]{s${s+1}:)|]}`;
+const PR=c=>{const m=String(c).replace(/−/g,"-").match(/\(([-\d.]+),\s*([-\d.]+)\)/);return[+m[1],+m[2]]};
+const GR=(x0,x1,y0,y1,o)=>Object.assign({x:[x0,x1],y:[y0,y1]},o||{});
+const LIN=(m,b)=>(v,p)=>v[0]*p.x+v[1];
+const MXQ=["Function","Not a function: an input has two outputs","Not a function: an input has no output"];
+const EO=["Even","Odd","Neither"];
+const DS=["Δ > 0","Δ = 0","Δ < 0"];
+const MX=[
+/* ---- 2A Relations ---- */
+[{k:"tf",tag:"Book Q4",q:"R is a relation from set A to set B. True or false? A and B must always contain numbers.",big:"A, B must be numbers?",a:false,w:"The sets can contain anything: letters, people, subjects and so on."},
+ {k:"tf",tag:"Book Q5",q:"True or false? R is a real relation if A = B.",big:"real relation if A = B ?",a:false,w:"R is a real relation when A and B are subsets of ℝ, for example A = B = ℝ."},
+ {k:"pick",tag:"Book Q6",q:"Real relation R = {(x, y) where x + y = 4}. Pick every pair that is in R.",big:"x + y = 4",chips:["(1, 3)","(−2, 6)","(2.5, 1.5)","(2, 4)"],ans:["(1, 3)","(−2, 6)","(2.5, 1.5)"],
+   pred:c=>{const[x,y]=PR(c);return x+y===4},show:"(1, 3), (−2, 6), (2.5, 1.5)",w:"Any real pair adding to 4 is in R. (2, 4) adds to 6."},
+ {k:"pick",tag:"Book Q7",q:"R = {(x, y) where x, y ∈ ℤ and x + y = 4}. Pick every pair that is in R.",big:"x, y ∈ ℤ\nx + y = 4",chips:["(1, 3)","(−2, 6)","(2.5, 1.5)","(2, 4)"],ans:["(1, 3)","(−2, 6)"],
+   pred:c=>{const[x,y]=PR(c);return x+y===4&&Number.isInteger(x)&&Number.isInteger(y)},show:"(1, 3), (−2, 6)",w:"Both coordinates must be integers and add to 4. 2.5 and 1.5 are not integers."},
+ {k:"pick",tag:"Book Q8",q:"Real relation R = {(x, y) where x, y > 0 and x + y = 4}. Pick every pair that is in R.",big:"x, y > 0\nx + y = 4",chips:["(1, 3)","(−2, 6)","(2.5, 1.5)","(2, 4)"],ans:["(1, 3)","(2.5, 1.5)"],
+   pred:c=>{const[x,y]=PR(c);return x+y===4&&x>0&&y>0},show:"(1, 3), (2.5, 1.5)",w:"Both coordinates must be positive. −2 is not positive."},
+ {k:"tpl",tag:"Book Q12",q:"The screen shows a relation: a line through (2, 0) and (0, −2). Write its rule.",gr:GR(-3,4,-4,3,{f:[{f:x=>x-2}],pts:[[2,0],[0,-2]]}),
+   t:"y = [0]x + [1]",ans:[1,-2],vf:LIN(),tf:p=>p.x-2,show:"y = x − 2",w:"Gradient (0 − (−2))/(2 − 0) = 1 and y-intercept −2, so y = x − 2."},
+ {k:"tap",tag:"Book Q16",q:"The relation {(0, 1), (0, −1), (1, −2), (2, 3), (4, 0)} is plotted. Tap the point that is an x-intercept.",gr:GR(-2,5,-3,4,{pts:[[0,1],[0,-1],[1,-2],[2,3],[4,0]]}),
+   ans:[4,0],show:"(4, 0)",w:"An x-intercept has y = 0. Only (4, 0) lies on the x-axis. (0, 1) and (0, −1) are y-intercepts."},
+ {k:"tpl",tag:"Book Q20",q:"Find the intercepts of y = 2x − 4.",big:"y = 2x − 4",t:"x-intercept ([0], 0)<br>y-intercept (0, [1])",ans:[2,-4],eq:(a,b)=>[2*a-4,b+4],
+   show:"(2, 0) and (0, −4)",w:"y = 0 gives 2x = 4, so x = 2. x = 0 gives y = −4."},
+ {k:"tpl",tag:"Book Q21",q:"Find the intercepts of x − y − 1 = 0.",big:"x − y − 1 = 0",t:"x-intercept ([0], 0)<br>y-intercept (0, [1])",ans:[1,-1],eq:(a,b)=>[a-1,-b-1],
+   show:"(1, 0) and (0, −1)",w:"y = 0 gives x = 1. x = 0 gives −y − 1 = 0, so y = −1."},
+ {k:"mc",tag:"Book Q18",q:"Which describes the graph of x = −1?",big:"x = −1",o:["A vertical line through (−1, 0), with no y-intercept","A horizontal line through (0, −1), with no x-intercept","A line through the origin with gradient −1","The single point (−1, 0)"],a:0,
+   w:"x = −1 holds for every y, so it is the vertical line x = −1. It never meets the y-axis."},
+ {k:"tpl",tag:"Book Q24",q:"{(x, y) where y = 2} ∩ {(x, y) where x = 1} is a single point. Which point?",big:"y = 2  ∩  x = 1",t:"([0], [1])",ans:[1,2],
+   show:"(1, 2)",w:"The horizontal line y = 2 and the vertical line x = 1 meet only at (1, 2)."}],
+/* ---- 2B Introduction to functions ---- */
+[{k:"tf",tag:"Book Q2",q:"True or false? All relations are functions.",big:"relations = functions ?",a:false,w:"A relation can give one input several outputs. Only some relations are functions."},
+ {k:"tf",tag:"Book Q7",q:"R is a relation from A to B. True or false? Each element in A is associated with exactly one element in B.",big:"exactly one output ?",a:false,
+   w:"Not for every relation. That extra condition is exactly what makes a relation a function."},
+ {k:"mc",tag:"Book Q9",q:"Is the relation on the screen a function?",map:{A:["a","b","c"],B:["0","1"],ar:[[0,0],[0,1],[1,0],[2,1]]},o:MXQ,a:1,w:"Two arrows leave a, so a has two outputs."},
+ {k:"mc",tag:"Book Q11",q:"Is the relation on the screen a function?",map:{A:["e","f","g","h","i"],B:["u","v","w"],ar:[[0,2],[1,2],[3,0],[4,0]]},o:MXQ,a:2,w:"Sharing outputs is fine, but g has no arrow, so g has no output."},
+ {k:"mc",tag:"Book Q13",q:"Is the relation on the screen a function?",map:{A:["π","e","√2"],B:["1","2","3","4"],ar:[[0,2],[1,2],[2,0]]},o:MXQ,a:0,w:"Each input has exactly one arrow. π and e share the output 3, which is allowed. Domain {π, e, √2}, range {1, 3}."},
+ {k:"mc",tag:"Book Q22",q:"Use the vertical line test. Is this graph a function?",gr:GR(-1,5,-3,3,{f:[{f:x=>Math.sqrt(x),d:[0,5],e:"nn"},{f:x=>-Math.sqrt(x),d:[0,5],e:"nn"}],tl:[2]}),o:["Function","Not a function"],a:1,
+   w:"A parabola on its side: the vertical line x = 2 cuts it twice, so it is not a function."},
+ {k:"mc",tag:"Book Q24",q:"Use the vertical line test. Is this graph a function?",gr:GR(-3,3,-1,3,{eq:1,f:[{f:x=>Math.sqrt(4-x*x),d:[-2,2],e:"nn"}]}),o:["Function","Not a function"],a:0,
+   w:"The top half of a circle: every vertical line meets it at most once."},
+ {k:"tpl",tag:"Book Q34",q:`Given f(x) = ${FR("x + 2","x − 3")}, find f(2).`,big:"f(x) = (x + 2)/(x − 3)\nf(2) = ?",t:"f(2) = [0]",ans:[-4],eq:a=>[a-(2+2)/(2-3)],show:"−4",w:"f(2) = (2 + 2)/(2 − 3) = 4/(−1) = −4."},
+ {k:"tpl",tag:"Book Q35(c)",q:`Given g(x) = x<sup>2</sup> + x + 1, find g(${FR(1,2)}).`,big:"g(x) = x² + x + 1\ng(1/2) = ?",t:"g(½) = [0]",ans:["7/4"],eq:a=>[a-(0.25+0.5+1)],show:"7/4",w:"1/4 + 1/2 + 1 = 7/4."},
+ {k:"tpl",tag:"Book Q37(d)",q:"Given f(x) = 4x + 1, find (f(a))<sup>2</sup>.",big:"f(x) = 4x + 1\n(f(a))² = ?",t:"[0]a<sup>2</sup> + [1]a + [2]",ans:[16,8,1],vf:(v,p)=>v[0]*p.a**2+v[1]*p.a+v[2],tf:p=>(4*p.a+1)**2,
+   show:"16a² + 8a + 1",w:"(f(a))² = (4a + 1)² = 16a² + 8a + 1. Square the whole output."},
+ {k:"tpl",tag:"Book Q39(c)",q:"Let f(x) = x<sup>2</sup> + 4 and g(x) = x + 6. Find a such that f(a) = g(a).",big:"a² + 4 = a + 6",t:"a = [0] &nbsp;or&nbsp; a = [1]",ans:[-1,2],un:[[0,1]],eq:(a,b)=>[a*a+4-a-6,b*b+4-b-6],
+   show:"a = −1 or a = 2",w:"a² − a − 2 = 0, so (a − 2)(a + 1) = 0."},
+ {k:"tpl",tag:"Book Q40(c)",q:`Let f(x) = ${FR("x + 1","x − 3")} and g(x) = ${FR("x − 2","x + 1")}. Find c such that f(c) = g(c).`,big:"f(c) = g(c)",t:"c = [0]",ans:["5/7"],eq:c=>[(c+1)/(c-3)-(c-2)/(c+1)],
+   show:"c = 5/7",w:"Cross-multiply: (c + 1)² = (c − 2)(c − 3), so c² + 2c + 1 = c² − 5c + 6 and 7c = 5."},
+ {k:"mc",tag:"Book Q18",q:"Given f(x) = 3x + 6, Bob says f(2x) = 6x + 12. Mary says f(2x) = 6x + 6. Who is correct?",big:"f(x) = 3x + 6\nf(2x) = ?",o:["Mary: f(2x) = 6x + 6","Bob: f(2x) = 6x + 12","Both are correct","Neither is correct"],a:0,
+   w:"f(2x) = 3(2x) + 6 = 6x + 6. Bob found 2f(x) instead."}],
+/* ---- 2C Domain and range ---- */
+[{k:"tf",tag:"Book Q2",q:"The domain of f is A and the domain of g is B. True or false? The domain of y = f(x) + g(x) is A ∩ B.",big:"domain of f + g",a:true,w:"Both f(x) and g(x) must exist, so x must be in both domains."},
+ {k:"mc",tag:"Book Q5(f)",q:`What is the range of y = ${FR(1,"x<sup>2</sup>")}?`,big:"y = 1/x²",o:["(0, ∞)","[0, ∞)","(−∞, 0) ∪ (0, ∞)","(−∞, ∞)"],a:0,w:"The bottom is positive, so the value is positive, and it is never zero."},
+ {k:"tpl",tag:"Book Q8",q:"State the domain and range of the parabola on the screen. Vertex (3, 1). For ∞ type inf.",gr:GR(-1,6,-1,5,{f:[{f:x=>(x-3)**2+1}],pts:[[3,1]]}),
+   t:"Domain "+IV(0,0)+"<br>Range "+IV(2,2),ans:["-inf","inf",1,"inf"],sels:["(",")","[",")"],show:"Domain (−∞, ∞), range [1, ∞)",w:"Every x is allowed. The lowest point is y = 1, included."},
+ {k:"tpl",tag:"Book Q14",q:"State the domain and range of the curve on the screen: the top half of a circle of radius 3.",gr:GR(-4,4,-1,4,{eq:1,f:[{f:x=>Math.sqrt(9-x*x),d:[-3,3],e:"cc"}]}),
+   t:"Domain "+IV(0,0)+"<br>Range "+IV(2,2),ans:[-3,3,0,3],sels:["[","]","[","]"],show:"Domain [−3, 3], range [0, 3]",w:"Across it runs from −3 to 3. Up and down from 0 to 3. The ends are included."},
+ {k:"tpl",tag:"Book Q16",q:"State the domain and range of the circle on the screen: centre (2, 1), radius 2.",gr:GR(-1,5,-2,4,{eq:1,circ:[[2,1,2]],pts:[[2,1]]}),
+   t:"Domain "+IV(0,0)+"<br>Range "+IV(2,2),ans:[0,4,-1,3],sels:["[","]","[","]"],show:"Domain [0, 4], range [−1, 3]",w:"Across: 2 − 2 = 0 to 2 + 2 = 4. Up and down: 1 − 2 = −1 to 1 + 2 = 3."},
+ {k:"tpl",tag:"Book Q12",q:"State the domain and range of the curve on the screen. It has the asymptote x = 1 and crosses at (2, 0).",gr:GR(-1,5,-3,3,{f:[{f:x=>1.4*Math.log(x-1),d:[1.02,5.5]}],vl:[1],pts:[[2,0]]}),
+   t:"Domain "+IV(0,0)+"<br>Range "+IV(2,2),ans:[1,"inf","-inf","inf"],sels:["(",")","(",")"],show:"Domain (1, ∞), range (−∞, ∞)",w:"The curve lives to the right of x = 1 (never touching it) and takes every y value."},
+ {k:"tpl",tag:"Book Q22",q:`Find the domain of f(x) = 1 + ${FR(3,"x + 4")}.`,big:"f(x) = 1 + 3/(x + 4)",t:"All real x except x = [0]",ans:[-4],pred:x=>x+4!==0,
+   show:"(−∞, −4) ∪ (−4, ∞)",w:"The bottom cannot be zero: x + 4 ≠ 0, so x ≠ −4."},
+ {k:"mc",tag:"Book Q24",q:`Find the domain of f(x) = ${FR(1,"x<sup>2</sup> − 4")}.`,big:"f(x) = 1/(x² − 4)",o:["(−∞, −2) ∪ (−2, 2) ∪ (2, ∞)","(−∞, 2) ∪ (2, ∞)","(−2, 2)","(−∞, −2) ∪ (2, ∞)"],a:0,
+   w:"(x − 2)(x + 2) ≠ 0, so x ≠ 2 and x ≠ −2."},
+ {k:"tpl",tag:"Book Q26",q:`Find the domain of f(x) = ${FR(1,"√(2x − 1)")}. For ∞ type inf.`,big:"f(x) = 1/√(2x − 1)",t:"Domain "+IV(0,0),ans:["1/2","inf"],sels:["(",")"],pred:x=>2*x-1>0,
+   show:"(1/2, ∞)",w:"The root needs 2x − 1 ≥ 0, and the bottom cannot be 0, so 2x − 1 > 0 and x > 1/2."},
+ {k:"tpl",tag:"Book Q31",q:"Find the range of f(x) = 4 − 3x<sup>2</sup>. For ∞ type inf.",big:"f(x) = 4 − 3x²",t:"Range "+IV(0,0),ans:["-inf",4],sels:["(","]"],show:"(−∞, 4]",w:"x² ≥ 0, so −3x² ≤ 0 and 4 − 3x² ≤ 4."},
+ {k:"tpl",tag:"Book Q34",q:"Find the range of f(x) = x<sup>2</sup> for −2 ≤ x ≤ 1.",big:"f(x) = x²\n−2 ≤ x ≤ 1",t:"Range "+IV(0,0),ans:[0,4],sels:["[","]"],show:"[0, 4]",
+   w:"The parabola turns at x = 0, inside the interval: f(0) = 0 is the minimum. f(−2) = 4 is the largest value."},
+ {k:"tpl",tag:"Book Q36",q:"Find the range of f(x) = √(4 − x) for −5 ≤ x ≤ 3.",big:"f(x) = √(4 − x)\n−5 ≤ x ≤ 3",t:"Range "+IV(0,0),ans:[1,3],sels:["[","]"],show:"[1, 3]",
+   w:"f is decreasing: f(−5) = √9 = 3 and f(3) = √1 = 1."}],
+/* ---- 2D Linear functions ---- */
+[{k:"tf",tag:"Book Q2",q:"True or false? The gradient of a vertical line is ±∞.",big:"vertical line: m = ±∞ ?",a:false,w:"The run is 0 and we cannot divide by zero, so the gradient is undefined."},
+ {k:"tf",tag:"Book Q5",q:"True or false? Profit is the total amount of money from sales.",big:"profit = sales ?",a:false,w:"That is revenue. Profit is revenue minus cost."},
+ {k:"tpl",tag:"Book Q10",q:"Find where y = 2x + 1 meets the axes.",big:"y = 2x + 1",t:"x-intercept ([0], 0)<br>y-intercept (0, [1])",ans:["-1/2",1],eq:(a,b)=>[2*a+1,b-1],show:"(−1/2, 0) and (0, 1)",w:"y = 0: 2x = −1, x = −1/2. x = 0: y = 1."},
+ {k:"tpl",tag:"Book Q15",q:"Write y = 5x − 4 in general form ax + by + c = 0, with whole numbers.",big:"y = 5x − 4",t:"[0]x + [1]y + [2] = 0",ans:[5,-1,-4],prop:true,int:[0,1,2],show:"5x − y − 4 = 0",w:"Move everything to one side: 5x − y − 4 = 0."},
+ {k:"tpl",tag:"Book Q18",q:`Write y − ${FR(1,2)} = ${FR(2,3)}(x − 4) in general form, with whole numbers.`,big:"y − 1/2 = (2/3)(x − 4)",t:"[0]x + [1]y + [2] = 0",ans:[4,-6,-13],prop:true,int:[0,1,2],show:"4x − 6y − 13 = 0",
+   w:"Multiply by 6: 6y − 3 = 4x − 16, so 4x − 6y − 13 = 0."},
+ {k:"mc",tag:"Book Q23",q:"Are 6x + 5y − 1 = 0 and 5x + 6y + 1 = 0 parallel, perpendicular or neither?",big:"6x + 5y − 1 = 0\n5x + 6y + 1 = 0",o:["Parallel","Perpendicular","Neither"],a:2,w:"m₁ = −6/5 and m₂ = −5/6. They are not equal and the product is 1, not −1."},
+ {k:"mc",tag:"Book Q24",q:"Are 2x − 3y + 6 = 0 and 3x + 2y − 8 = 0 parallel, perpendicular or neither?",big:"2x − 3y + 6 = 0\n3x + 2y − 8 = 0",o:["Parallel","Perpendicular","Neither"],a:1,w:"m₁ = 2/3 and m₂ = −3/2, and the product is −1."},
+ {k:"tpl",tag:"Book Q27",q:`Find the angle of inclination of y = −${FR(1,2)}x + 5, to the nearest degree.`,big:"y = −x/2 + 5",t:"θ ≈ [0]°",ans:[153],int:[0],eq:a=>[Math.round(180+Math.atan(-0.5)*180/Math.PI)-a],
+   show:"θ ≈ 153°",w:"tan θ = −1/2. tan⁻¹(−1/2) ≈ −26.6°, so θ ≈ 180° − 26.6° ≈ 153°."},
+ {k:"tpl",tag:"Book Q33",q:"Find the line parallel to 3x + 4y − 2 = 0 through (−7, 2).",big:"parallel to 3x + 4y − 2 = 0\nthrough (−7, 2)",t:"y = [0]x + [1]",ans:["-3/4","-13/4"],eq:(m,b)=>[m+0.75,m*-7+b-2],show:"y = −3/4 x − 13/4",
+   w:"Gradient −3/4. y − 2 = −3/4(x + 7) gives y = −3/4 x − 13/4."},
+ {k:"tpl",tag:"Book Q38",q:"Find the perpendicular bisector of (1, 4) and (3, 8).",big:"(1, 4) and (3, 8)",t:"y = [0]x + [1]",ans:["-1/2",7],eq:(m,b)=>[m*2+b-6,m*2+1],show:"y = −1/2 x + 7",
+   w:"Midpoint (2, 6). Gradient of the segment is 2, so the bisector has gradient −1/2: y − 6 = −1/2(x − 2)."},
+ {k:"tpl",tag:"Book Q40",q:"Solve 2x − y = −3 and 3x − y = 4 simultaneously.",big:"2x − y = −3\n3x − y = 4",t:"x = [0], &nbsp; y = [1]",ans:[7,17],eq:(x,y)=>[2*x-y+3,3*x-y-4],show:"x = 7, y = 17",w:"Subtract the first from the second: x = 7. Then y = 2(7) + 3 = 17."},
+ {k:"tpl",tag:"Book Q42(d)",q:"Books cost C(x) = 5x + 1000 to print and earn R(x) = 25x. How many books must be sold to break even?",big:"R(x) = 25x\nC(x) = 5x + 1000",t:"[0] books",ans:[50],eq:x=>[25*x-5*x-1000],show:"50 books",
+   w:"Break even when R = C: 25x = 5x + 1000, so 20x = 1000 and x = 50."}],
+/* ---- 2E Quadratic functions ---- */
+[{k:"mc",tag:"Book Q2",q:"State whether the discriminant of the parabola on the screen is positive, negative or zero.",gr:GR(-2,4,-1,5,{f:[{f:x=>(x-1.5)**2+1}],nt:1}),o:DS,a:2,w:"The parabola never meets the x-axis, so Δ < 0."},
+ {k:"mc",tag:"Book Q5",q:"State whether the discriminant of the parabola on the screen is positive, negative or zero.",gr:GR(-4,2,-4,2,{f:[{f:x=>-((x+1.5)**2)}],nt:1}),o:DS,a:1,w:"It touches the x-axis once, so Δ = 0."},
+ {k:"tap",tag:"Book Q17",q:"Tap the vertex of y = (x − 3)<sup>2</sup> − 1.",gr:GR(-2,6,-3,5),ans:[3,-1],show:"(3, −1)",w:"In vertex form y = (x − h)² + k the vertex is (h, k) = (3, −1)."},
+ {k:"tpl",tag:"Book Q19",q:"Complete the square: y = x<sup>2</sup> − 4x − 2.",big:"y = x² − 4x − 2",t:"y = (x − [0])<sup>2</sup> + [1]",ans:[2,-6],vf:(v,p)=>(p.x-v[0])**2+v[1],tf:p=>p.x**2-4*p.x-2,show:"y = (x − 2)² − 6",
+   w:"x² − 4x + 4 − 4 − 2 = (x − 2)² − 6, so the vertex is (2, −6)."},
+ {k:"tpl",tag:"Book Q22",q:"Find the vertex of y = −3x<sup>2</sup> + 12x + 6.",big:"y = −3x² + 12x + 6",t:"Vertex ([0], [1])",ans:[2,18],eq:(h,k)=>[h-2,-3*h*h+12*h+6-k],show:"(2, 18)",
+   w:"x = −b/(2a) = −12/(−6) = 2 and y = −12 + 24 + 6 = 18. Concave down."},
+ {k:"tpl",tag:"Book Q24",q:"For y = (x + 3)(x − 1) find the x-intercepts, the y-intercept and the vertex.",big:"y = (x + 3)(x − 1)",t:"x-intercepts [0] and [1]<br>y-intercept [2]<br>vertex ([3], [4])",ans:[-3,1,-3,-1,-4],un:[[0,1]],
+   eq:(a,b,c,h,k)=>[(a+3)*(a-1),(b+3)*(b-1),c+3,h+1,(h+3)*(h-1)-k],show:"x-intercepts −3, 1; y-intercept −3; vertex (−1, −4)",w:"Vertex halfway between −3 and 1, at x = −1: y = (2)(−2) = −4."},
+ {k:"tpl",tag:"Book Q30",q:"Find the minimum value of y = (x + 2)(x − 6).",big:"y = (x + 2)(x − 6)",t:"Minimum value [0]",ans:[-16],eq:m=>[m-(2+2)*(2-6)],show:"−16",w:"The axis is halfway between −2 and 6, at x = 2: y = (4)(−4) = −16."},
+ {k:"tpl",tag:"Book Q39",q:"Find the range of y = (x + 3)(x − 5). For ∞ type inf.",big:"y = (x + 3)(x − 5)",t:"Range "+IV(0,0),ans:[-16,"inf"],sels:["[",")"],show:"[−16, ∞)",w:"Concave up, vertex at x = 1: y = (4)(−4) = −16."},
+ {k:"tpl",tag:"Book Q44",q:"A parabola has vertex (−1, 4) and y-intercept 6. Find its equation.",gr:GR(-4,3,-1,8,{f:[{f:x=>2*(x+1)**2+4}],pts:[[-1,4],[0,6]]}),t:"y = [0](x + [1])<sup>2</sup> + [2]",ans:[2,1,4],vf:(v,p)=>v[0]*(p.x+v[1])**2+v[2],tf:p=>2*(p.x+1)**2+4,
+   show:"y = 2(x + 1)² + 4",w:"y = a(x + 1)² + 4 and x = 0 gives a + 4 = 6, so a = 2."},
+ {k:"mc",tag:"Book Q57",q:"How many distinct real solutions does x<sup>2</sup> + 3x + 10 = 0 have?",big:"x² + 3x + 10 = 0",o:["Two distinct real roots","One real (double) root","No real roots"],a:2,w:"Δ = 9 − 40 = −31 < 0."},
+ {k:"tpl",tag:"Book Q61",q:"Find k so that x<sup>2</sup> + 3x + k = 0 has two equal roots.",big:"x² + 3x + k = 0",t:"k = [0]",ans:["9/4"],eq:k=>[9-4*k],show:"k = 9/4",w:"Equal roots: Δ = 9 − 4k = 0, so k = 9/4."},
+ {k:"tpl",tag:"Book Q62",q:"Find the values of k so that x<sup>2</sup> − 4x + 2k = 0 has no real roots.",big:"x² − 4x + 2k = 0",t:"k "+IN(0)+" [0]",ans:[2],sels:[">"],ty:"one",pred:k=>16-8*k<0,show:"k > 2",w:"No real roots: Δ = 16 − 8k < 0, so k > 2."}],
+/* ---- 2F Quadratic inequalities and identities ---- */
+[{k:"tpl",tag:"Book Q1",q:"The screen shows y = f(x) = x<sup>2</sup> − 1. For which x is f(x) < 0?",gr:GR(-2,2,-2,2,{f:[{f:x=>x*x-1}],pts:[[-1,0],[1,0]]}),t:"[0] "+IN(0)+" x "+IN(1)+" [1]",ans:[-1,1],sels:["<","<"],ty:"dbl",pred:x=>x*x-1<0,
+   show:"−1 < x < 1",w:"The curve is below the x-axis between its x-intercepts −1 and 1."},
+ {k:"tpl",tag:"Book Q4",q:"The screen shows y = f(x) = −(x + 3)(x − 1). For which x is f(x) < 0? Put the smaller number first.",gr:GR(-4,2,-1,5,{f:[{f:x=>-(x+3)*(x-1)}],pts:[[-3,0],[1,0]]}),t:"x "+IN(0)+" [0] &nbsp;or&nbsp; x "+IN(1)+" [1]",ans:[-3,1],sels:["<",">"],ty:"or",pred:x=>-(x+3)*(x-1)<0,
+   show:"x < −3 or x > 1",w:"Concave down, so it is below the axis outside the intercepts −3 and 1."},
+ {k:"tf",tag:"Book Q5(d)",q:`True or false? ${FR("x<sup>2</sup> − 1","x + 1")} = x − 1 is an identity.`,big:"(x² − 1)/(x + 1) = x − 1",a:true,w:"x² − 1 = (x − 1)(x + 1), and the (x + 1) cancels."},
+ {k:"tf",tag:"Book Q5(i)",q:"True or false? x<sup>2</sup> + 3x + 2 = (x + 2)(x − 1) is an identity.",big:"x² + 3x + 2 = (x + 2)(x − 1)",a:false,w:"(x + 2)(x − 1) = x² + x − 2. Try x = 0: 2 ≠ −2."},
+ {k:"tpl",tag:"Book Q6",q:"Bob says x<sup>2</sup> + 3x + 5 = x<sup>2</sup> + 2x + 4 has no solution because 3 ≠ 2 and 5 ≠ 4. Solve it properly.",big:"x² + 3x + 5 = x² + 2x + 4",t:"x = [0]",ans:[-1],eq:x=>[x*x+3*x+5-(x*x+2*x+4)],show:"x = −1",
+   w:"Bob treated the equation as an identity. The x² terms cancel: 3x + 5 = 2x + 4, so x = −1."},
+ {k:"tpl",tag:"Book Q13",q:"Solve x<sup>2</sup> + 5x − 14 ≥ 0. Put the smaller number first.",big:"x² + 5x − 14 ≥ 0",t:"x "+IN(0)+" [0] &nbsp;or&nbsp; x "+IN(1)+" [1]",ans:[-7,2],sels:["≤","≥"],ty:"or",pred:x=>x*x+5*x-14>=0,
+   show:"x ≤ −7 or x ≥ 2",w:"(x + 7)(x − 2) ≥ 0: concave up, so on or above the axis outside −7 and 2."},
+ {k:"tpl",tag:"Book Q15",q:"Solve 3x<sup>2</sup> − 7x + 2 ≤ 0.",big:"3x² − 7x + 2 ≤ 0",t:"[0] "+IN(0)+" x "+IN(1)+" [1]",ans:["1/3",2],sels:["≤","≤"],ty:"dbl",pred:x=>3*x*x-7*x+2<=1e-12,
+   show:"1/3 ≤ x ≤ 2",w:"(3x − 1)(x − 2) ≤ 0: between the roots 1/3 and 2, ends included."},
+ {k:"tpl",tag:"Book Q16",q:"Solve 6x<sup>2</sup> + 5x − 6 > 0. Put the smaller number first.",big:"6x² + 5x − 6 > 0",t:"x "+IN(0)+" [0] &nbsp;or&nbsp; x "+IN(1)+" [1]",ans:["-3/2","2/3"],sels:["<",">"],ty:"or",pred:x=>6*x*x+5*x-6>1e-12,
+   show:"x < −3/2 or x > 2/3",w:"(3x − 2)(2x + 3) > 0: outside the roots −3/2 and 2/3."},
+ {k:"tpl",tag:"Book Q17(c)",q:"The graph of y = x<sup>2</sup> + 4x + 2 has x-intercepts −2 ± √2. Hence solve x<sup>2</sup> + 4x + 2 < 0.",gr:GR(-5,1,-3,3,{f:[{f:x=>x*x+4*x+2}],pts:[[-2,-2]]}),t:"[0] − √[1] &lt; x &lt; [2] + √[3]",ans:[-2,2,-2,2],sf:[1,3],
+   nf:v=>[v[0]-Math.sqrt(v[1]),v[2]+Math.sqrt(v[3])],eq:(a,b,c,d)=>[(a-Math.sqrt(b))**2+4*(a-Math.sqrt(b))+2,(c+Math.sqrt(d))**2+4*(c+Math.sqrt(d))+2],show:"−2 − √2 < x < −2 + √2",
+   w:"Concave up, so the curve is below the axis between its two x-intercepts."},
+ {k:"tpl",tag:"Book Q18",q:"Find k so that x<sup>2</sup> − kx + 4 = 0 has two distinct real roots. Put the smaller number first.",big:"x² − kx + 4 = 0",t:"k "+IN(0)+" [0] &nbsp;or&nbsp; k "+IN(1)+" [1]",ans:[-4,4],sels:["<",">"],ty:"or",pred:k=>k*k-16>0,
+   show:"k < −4 or k > 4",w:"Δ = k² − 16 > 0, so (k − 4)(k + 4) > 0."},
+ {k:"tpl",tag:"Book Q21",q:"Find A, B and C: Ax(x + 1) + B(x + 1) + C ≡ 2x<sup>2</sup> + 3x.",big:"Ax(x + 1) + B(x + 1) + C\n≡ 2x² + 3x",t:"A = [0], &nbsp;B = [1], &nbsp;C = [2]",ans:[2,1,-1],vf:(v,p)=>v[0]*p.x*(p.x+1)+v[1]*(p.x+1)+v[2],tf:p=>2*p.x**2+3*p.x,
+   show:"A = 2, B = 1, C = −1",w:"x² terms: A = 2. x terms: A + B = 3, B = 1. Constants: B + C = 0, C = −1."},
+ {k:"tpl",tag:"Book Q23(b)",q:`Express ${FR("x<sup>2</sup> + 1","x − 1")} in the form Ax + B + ${FR("C","x − 1")}.`,big:"(x² + 1)/(x − 1)",t:"[0]x + [1] + "+FR("[2]","x − 1"),ans:[1,1,2],vf:(v,p)=>v[0]*p.x+v[1]+v[2]/(p.x-1),tf:p=>(p.x**2+1)/(p.x-1),
+   show:"x + 1 + 2/(x − 1)",w:"x² + 1 = (x + 1)(x − 1) + 2, then divide by x − 1."}],
+/* ---- 2G Problems involving quadratics ---- */
+[{k:"tf",tag:"Book Q1",q:"True or false? A quadratic function always has a minimum value.",big:"always a minimum ?",a:false,w:"It depends on concavity: if a < 0 the parabola has a maximum instead."},
+ {k:"tf",tag:"Book Q3",q:"True or false? When a line is tangent to a parabola, the discriminant of the parabola's equation is zero.",big:"tangent: Δ of parabola = 0 ?",a:false,w:"It is the discriminant of the intersection equation that is zero, not the parabola's own."},
+ {k:"tf",tag:"Book Q5",q:"True or false? The concavity of a parabola decides whether it has a maximum or a minimum value.",big:"concavity → max or min ?",a:true,w:"Concave up: minimum. Concave down: maximum."},
+ {k:"tpl",tag:"Book Q8",q:"Find where y = 7x − 9 and y = x<sup>2</sup> + 1 intersect.",gr:GR(-1,6,-5,30,{f:[{f:x=>7*x-9},{f:x=>x*x+1}]}),t:"([0], [1]) &nbsp;and&nbsp; ([2], [3])",ans:[2,5,5,26],up:[[0,1],[2,3]],
+   eq:(a,b,c,d)=>[7*a-9-b,a*a+1-b,7*c-9-d,c*c+1-d,a-c===0?1:0],show:"(2, 5) and (5, 26)",w:"x² + 1 = 7x − 9 gives x² − 7x + 10 = 0, so x = 2 or 5."},
+ {k:"tpl",tag:"Book Q9",q:"Find where y = x<sup>2</sup> + 3x + 2 and y = −x<sup>2</sup> − x + 8 intersect.",big:"y = x² + 3x + 2\ny = −x² − x + 8",t:"([0], [1]) &nbsp;and&nbsp; ([2], [3])",ans:[-3,2,1,6],up:[[0,1],[2,3]],
+   eq:(a,b,c,d)=>[a*a+3*a+2-b,-a*a-a+8-b,c*c+3*c+2-d,-c*c-c+8-d,a-c===0?1:0],show:"(−3, 2) and (1, 6)",w:"2x² + 4x − 6 = 0, so x² + 2x − 3 = 0 and x = −3 or 1."},
+ {k:"tpl",tag:"Book Q10",q:"Find where x<sup>2</sup> + y<sup>2</sup> = 5 and 2x + y = −3 intersect.",gr:GR(-3,3,-3,3,{eq:1,circ:[[0,0,Math.sqrt(5)]],f:[{f:x=>-3-2*x}]}),t:"([0], [1]) &nbsp;and&nbsp; ([2], [3])",ans:[-2,1,"-2/5","-11/5"],up:[[0,1],[2,3]],
+   eq:(a,b,c,d)=>[a*a+b*b-5,2*a+b+3,c*c+d*d-5,2*c+d+3,a-c===0?1:0],show:"(−2, 1) and (−2/5, −11/5)",w:"y = −3 − 2x, so x² + (3 + 2x)² = 5, 5x² + 12x + 4 = 0 and x = −2 or −2/5."},
+ {k:"tpl",tag:"Book Q12",q:"Find c so that the line y = 2x + c is a tangent to y = −x<sup>2</sup> − 2x + 2.",big:"y = 2x + c\ny = −x² − 2x + 2",t:"c = [0]",ans:[6],eq:c=>[16-4*(c-2)],show:"c = 6",w:"x² + 4x + (c − 2) = 0 needs Δ = 16 − 4(c − 2) = 0, so c = 6."},
+ {k:"tpl",tag:"Book Q13",q:"A ball's height is h(t) = −5t<sup>2</sup> + 20t + 2 metres after t seconds. Find the maximum height.",big:"h(t) = −5t² + 20t + 2",t:"Maximum [0] m, after [1] s",ans:[22,2],eq:(h,t)=>[t-2,-5*t*t+20*t+2-h],show:"22 m after 2 s",w:"t = −b/(2a) = −20/(−10) = 2, and h(2) = −20 + 40 + 2 = 22."},
+ {k:"tpl",tag:"Book Q14",q:"Two positive numbers add to 30. Find them when their product is a maximum.",big:"x + y = 30\nmax xy",t:"[0] and [1], &nbsp;product [2]",ans:[15,15,225],eq:(a,b,p)=>[a+b-30,a*b-p,a-15],show:"15 and 15, product 225",w:"P = x(30 − x) has zeroes 0 and 30, so the maximum is halfway, at x = 15."},
+ {k:"tpl",tag:"Book Q15",q:"A pen uses 100 m of fencing, with one side along a river (no fence). Find the dimensions with the largest area.",big:"x + 2y = 100\nriver side x",t:"Each side away from the river [0] m<br>Side along the river [1] m<br>Area [2] m<sup>2</sup>",ans:[25,50,1250],eq:(y,x,A)=>[x+2*y-100,x*y-A,y-25],
+   show:"25 m by 50 m, area 1250 m²",w:"A = y(100 − 2y) has zeroes 0 and 50, so y = 25 and x = 50."},
+ {k:"tpl",tag:"Book Q16",q:"Profit P(x) = −2x<sup>2</sup> + 40x − 100 from selling x units. Find the maximum profit.",big:"P(x) = −2x² + 40x − 100",t:"Maximum $[0], at x = [1] units",ans:[100,10],eq:(P,x)=>[x-10,-2*x*x+40*x-100-P],show:"$100 at x = 10",w:"x = −40/(2(−2)) = 10 and P(10) = −200 + 400 − 100 = 100."}],
+/* ---- 2H Cubic functions ---- */
+[{k:"tf",tag:"Book Q1",q:"True or false? The left and right ends of a cubic graph finish on opposite sides of the x-axis.",big:"ends on opposite sides ?",a:true,w:"For large |x| the x³ term wins, and x³ has opposite signs for large positive and large negative x."},
+ {k:"tf",tag:"Book Q2",q:"True or false? A cubic graph can have no x-intercepts.",big:"no x-intercepts ?",a:false,w:"It goes from one side of the x-axis to the other, so it must cross at least once."},
+ {k:"tf",tag:"Book Q4",q:"True or false? A cubic graph always has two turning points.",big:"always 2 turning points ?",a:false,w:"y = x³ has no turning points."},
+ {k:"pick",tag:"Book Q6",q:"A positive cubic has a positive coefficient of x<sup>3</sup>. Pick every positive cubic.",big:"positive cubics?",chips:["(x + 1)(x + 2)(x − 3)","x²(x − 1)","(1 − x)(2 + x)(3 + x)","(1 − x)(2 − x)(3 + x)","(1 − x)(2 − x)(3 − x)","(1 − x)²(2 + x)"],
+   ans:["(x + 1)(x + 2)(x − 3)","x²(x − 1)","(1 − x)(2 − x)(3 + x)","(1 − x)²(2 + x)"],cf:[x=>(x+1)*(x+2)*(x-3),x=>x*x*(x-1),x=>(1-x)*(2+x)*(3+x),x=>(1-x)*(2-x)*(3+x),x=>(1-x)*(2-x)*(3-x),x=>(1-x)**2*(2+x)],
+   show:"(x + 1)(x + 2)(x − 3), x²(x − 1), (1 − x)(2 − x)(3 + x), (1 − x)²(2 + x)",w:"Multiply the x-coefficients of the brackets: each (1 − x) gives −1."},
+ {k:"mc",tag:"Book Q8(a)",q:"Which equation matches the graph on the screen?",gr:GR(-1,4,-3,3,{f:[{f:x=>-(x-1)*(x-2)*(x-3)}],nt:1}),o:["y = −(x − 1)(x − 2)(x − 3)","y = (x + 1)²(x − 2)","y = (x − 1)(x + 2)(x + 3)","y = (1 + x)²(2 − x)"],a:0,
+   w:"Three single roots at 1, 2, 3, and it ends low on the right, so it is a negative cubic."},
+ {k:"mc",tag:"Book Q8(b)",q:"Which equation matches the graph on the screen?",gr:GR(-2,3,-5,3,{f:[{f:x=>(x+1)**2*(x-2)}],nt:1}),o:["y = −(x − 1)(x − 2)(x − 3)","y = (x + 1)²(x − 2)","y = (x − 1)(x + 2)(x + 3)","y = (1 + x)²(2 − x)"],a:1,
+   w:"It touches the axis at −1 (double root), crosses at 2, and rises on the right: positive."},
+ {k:"tpl",tag:"Book Q9",q:"For y = (x − 1)(x + 1)(x + 3), find the x-intercepts and the y-intercept.",big:"y = (x − 1)(x + 1)(x + 3)",t:"x-intercepts [0], [1], [2]<br>y-intercept [3]",ans:[-3,-1,1,-3],un:[[0,1,2]],
+   eq:(a,b,c,d)=>[(a-1)*(a+1)*(a+3),(b-1)*(b+1)*(b+3),(c-1)*(c+1)*(c+3),d-(-1)*(1)*(3)],show:"x-intercepts −3, −1, 1; y-intercept −3",w:"Single roots at 1, −1 and −3. x = 0: (−1)(1)(3) = −3."},
+ {k:"tpl",tag:"Book Q11",q:"Find the y-intercept of y = −(x + 1)(x − 2)(x − 3).",big:"y = −(x + 1)(x − 2)(x − 3)",t:"y-intercept [0]",ans:[-6],eq:d=>[d+(1)*(-2)*(-3)],show:"−6",w:"x = 0: −(1)(−2)(−3) = −6. The minus sign in front makes it a negative cubic."},
+ {k:"tpl",tag:"Book Q15",q:"Describe f(x) = (x + 1)(x − 2)<sup>2</sup>.",big:"f(x) = (x + 1)(x − 2)²",t:"crosses the x-axis at x = [0]<br>touches the x-axis at x = [1]<br>y-intercept [2]",ans:[-1,2,4],eq:(a,b,c)=>[a+1,b-2,c-4],
+   show:"crosses at −1, touches at 2, y-intercept 4",w:"Single root −1 crosses; double root 2 bounces. x = 0: (1)(4) = 4."},
+ {k:"tap",tag:"Book Q19",q:"Tap the horizontal point of inflection of y = (x − 1)<sup>3</sup>.",gr:GR(-3,4,-4,4),ans:[1,0],show:"(1, 0)",w:"A triple root at 1 gives a horizontal point of inflection at (1, 0)."},
+ {k:"tpl",tag:"Book Q21",q:"A cubic has x-intercepts −1, 1, 2 and y-intercept 4. Find its equation.",gr:GR(-2,3,-3,6,{f:[{f:x=>2*(x+1)*(x-1)*(x-2)}],pts:[[-1,0],[1,0],[2,0],[0,4]]}),t:"y = [0](x + 1)(x − 1)(x − 2)",ans:[2],eq:k=>[k*(1)*(-1)*(-2)-4],show:"y = 2(x + 1)(x − 1)(x − 2)",
+   w:"y = k(x + 1)(x − 1)(x − 2). At x = 0: k(1)(−1)(−2) = 2k = 4, so k = 2."},
+ {k:"tpl",tag:"Book Q24",q:"A cubic has a horizontal point of inflection at x = 2 and y-intercept −4. Find its equation.",gr:GR(-1,4,-5,3,{f:[{f:x=>0.5*(x-2)**3}],pts:[[2,0],[0,-4]]}),t:"y = [0](x − 2)<sup>3</sup>",ans:["1/2"],eq:k=>[k*(-8)+4],show:"y = 1/2 (x − 2)³",
+   w:"y = k(x − 2)³. At x = 0: −8k = −4, so k = 1/2."}],
+/* ---- 2I Reciprocal functions ---- */
+[{k:"tpl",tag:"Book Q2",q:`State the asymptotes of y = ${FR(2,"x + 3")} + 1.`,big:"y = 2/(x + 3) + 1",t:"vertical x = [0]<br>horizontal y = [1]",ans:[-3,1],show:"VA x = −3, HA y = 1",w:"The bottom is zero at x = −3. Far away the fraction vanishes, leaving y = 1."},
+ {k:"tpl",tag:"Book Q4",q:`State the asymptotes of y = −${FR(5,"2 − x")} − 3.`,big:"y = −5/(2 − x) − 3",t:"vertical x = [0]<br>horizontal y = [1]",ans:[2,-3],show:"VA x = 2, HA y = −3",w:"2 − x = 0 at x = 2. The fraction tends to 0, so y tends to −3."},
+ {k:"mc",tag:"Book Q5",q:`Where does y = ${FR("k","x")} lie when k < 0?`,big:"y = k/x,  k < 0",o:["Quadrants 2 and 4","Quadrants 1 and 3","Quadrants 1 and 2","Quadrants 3 and 4"],a:0,w:"With k < 0, x and y always have opposite signs."},
+ {k:"mc",tag:"Book Q10",q:`Is y = ${FR("x + 1","x + 2")} a positive or a negative hyperbola?`,big:"y = (x + 1)/(x + 2)",o:["Positive","Negative"],a:1,w:"(x + 1)/(x + 2) = 1 − 1/(x + 2): the fraction part has a negative top."},
+ {k:"mc",tag:"Book Q13",q:`Is y = ${FR("5 − x","x + 4")} a positive or a negative hyperbola?`,big:"y = (5 − x)/(x + 4)",o:["Positive","Negative"],a:0,w:"(5 − x)/(x + 4) = −1 + 9/(x + 4): the fraction part is positive."},
+ {k:"tpl",tag:"Book Q18",q:`State the asymptotes of y = ${FR("3x − 1","x − 2")}.`,big:"y = (3x − 1)/(x − 2)",t:"vertical x = [0]<br>horizontal y = [1]",ans:[2,3],show:"VA x = 2, HA y = 3",w:"x − 2 = 0 at x = 2. For large x, y ≈ 3x/x = 3."},
+ {k:"tpl",tag:"Book Q20",q:`State the asymptotes of y = ${FR("4 − 3x","2x − 6")}.`,big:"y = (4 − 3x)/(2x − 6)",t:"vertical x = [0]<br>horizontal y = [1]",ans:[3,"-3/2"],show:"VA x = 3, HA y = −3/2",w:"2x − 6 = 0 at x = 3. For large x, y ≈ −3x/(2x) = −3/2."},
+ {k:"tap",tag:"Book Q22",q:"The screen shows y = −1/x. Tap the point on the curve where x = 1.",gr:GR(-4,4,-4,4,{f:[{f:x=>-1/x}]}),ans:[1,-1],show:"(1, −1)",w:"y = −1/1 = −1. With k < 0 the branches lie in quadrants 2 and 4."},
+ {k:"tpl",tag:"Book Q28",q:"A hyperbola y = k/x passes through (3, 1). Find its equation.",gr:GR(-5,5,-4,4,{f:[{f:x=>3/x}],pts:[[3,1]]}),t:"y = "+FR("[0]","x"),ans:[3],eq:k=>[k/3-1],show:"y = 3/x",w:"1 = k/3, so k = 3."},
+ {k:"tpl",tag:"Book Q29",q:"A hyperbola y = k/x passes through (−2, 2), in quadrants 2 and 4. Find its equation.",big:"y = k/x\nthrough (−2, 2)",t:"y = "+FR("[0]","x"),ans:[-4],eq:k=>[k/-2-2],show:"y = −4/x",w:"2 = k/(−2), so k = −4."},
+ {k:"tpl",tag:"Book Q34",q:`For y = ${FR("3x − 6","x + 2")} find the intercepts and asymptotes.`,big:"y = (3x − 6)/(x + 2)",t:"x-intercept ([0], 0), &nbsp;y-intercept (0, [1])<br>vertical x = [2], &nbsp;horizontal y = [3]",ans:[2,-3,-2,3],eq:(a,b,c,d)=>[3*a-6,b-(-6/2),c+2,d-3],
+   show:"(2, 0), (0, −3), x = −2, y = 3",w:"3x − 6 = 0 gives x = 2. x = 0 gives −6/2 = −3. It equals 3 − 12/(x + 2)."},
+ {k:"mc",tag:"Book Q31",q:`State the domain and range of y = ${FR(3,"x − 1")} + 2.`,big:"y = 3/(x − 1) + 2",o:["D (−∞, 1) ∪ (1, ∞), R (−∞, 2) ∪ (2, ∞)","D (−∞, 2) ∪ (2, ∞), R (−∞, 1) ∪ (1, ∞)","D (−∞, −1) ∪ (−1, ∞), R (−∞, 2) ∪ (2, ∞)","D (−∞, 1) ∪ (1, ∞), R (−∞, 3) ∪ (3, ∞)"],a:0,
+   w:"x cannot be 1 (vertical asymptote) and y never reaches 2 (horizontal asymptote)."}],
+/* ---- 2J Direct and inverse variation ---- */
+[{k:"tf",tag:"Book Q2",q:"True or false? y varies directly with x<sup>2</sup>, so doubling x doubles y.",big:"y = kx², double x",a:false,w:"k(2x)² = 4kx²: y is multiplied by 4."},
+ {k:"tf",tag:"Book Q5",q:"True or false? y varies directly with x<sup>2</sup>, so increasing x by 10% increases y by 21%.",big:"y = kx², x up 10%",a:true,w:"1.1² = 1.21."},
+ {k:"tf",tag:"Book Q8",q:"True or false? Inverse variation gives a straight line through the origin.",big:"inverse = straight line ?",a:false,w:"That is direct variation y = kx. y = k/x is a hyperbola."},
+ {k:"mc",tag:"Book Q9(b)",q:"y varies directly with x, and x varies inversely with z. What can we say about y and z?",big:"y ∝ x,  x ∝ 1/z",o:["y varies directly with z","y varies inversely with z","y does not depend on z"],a:1,w:"y = kx and x = c/z, so y = kc/z."},
+ {k:"tpl",tag:"Book Q12",q:"x varies directly with y. Complete the table: x = 4, 8, 12, 16 and y = 6, ?, ?, ?",tbl:[["x","4","8","12","16"],["y","6","?","?","?"]],t:"y = 6, [0], [1], [2]",ans:[12,18,24],eq:(a,b,c)=>[a/8-6/4,b/12-6/4,c/16-6/4],show:"12, 18, 24",
+   w:"The ratio y/x stays 6/4 = 3/2, so y = 3x/2."},
+ {k:"tpl",tag:"Book Q13",q:"y varies directly with x. When x = 4, y = 5. Find k, then y when x = 8, then x when y = 8.",big:"y = kx\nx = 4, y = 5",t:"k = [0]<br>y = [1] &nbsp;(x = 8)<br>x = [2] &nbsp;(y = 8)",ans:[1.25,10,6.4],eq:(k,y,x)=>[4*k-5,k*8-y,k*x-8],show:"k = 1.25, y = 10, x = 6.4",
+   w:"5 = 4k so k = 1.25. y = 1.25 × 8 = 10. 8 = 1.25x so x = 6.4."},
+ {k:"tpl",tag:"Book Q14",q:"y varies directly with the square of x. If y = 18 when x = 3, find y when x = 5.",big:"y = kx²\nx = 3, y = 18",t:"y = [0]",ans:[50],eq:y=>[y-(18/9)*25],show:"y = 50",w:"18 = 9k so k = 2, and y = 2 × 25 = 50."},
+ {k:"tpl",tag:"Book Q16",q:"Seven people can do a job in 12 days. How many days will it take six people?",big:"7 people: 12 days\n6 people: ?",t:"[0] days",ans:[14],eq:d=>[6*d-7*12],show:"14 days",w:"Days vary inversely with people: 7 × 12 = 84 person-days, and 84 ÷ 6 = 14."},
+ {k:"tpl",tag:"Book Q17",q:"Four campers have enough food for 20 weeks. How long will it last 10 campers?",big:"4 campers: 20 weeks\n10 campers: ?",t:"[0] weeks",ans:[8],eq:w=>[10*w-4*20],show:"8 weeks",w:"4 × 20 = 80 camper-weeks, and 80 ÷ 10 = 8."},
+ {k:"tpl",tag:"Book Q18",q:"y varies inversely with the cube of x. If y = 1 when x = 2, find y when x = 4.",big:"y = k/x³\nx = 2, y = 1",t:"y = [0]",ans:["1/8"],eq:y=>[y-8/64],show:"y = 1/8",w:"1 = k/8 so k = 8, and y = 8/64 = 1/8."},
+ {k:"tpl",tag:"Book Q20",q:"A trip takes 4 hours at 90 km/h. The speed rises to 100 km/h. Find the new time and the percentage decrease in time.",big:"D = S × T\n90 km/h, 4 h",t:"New time [0] h<br>Decrease [1] %",ans:[3.6,10],eq:(t,p)=>[100*t-360,(4-t)/4*100-p],show:"3.6 h, 10% less",w:"D = 360 km, so T = 360/100 = 3.6 h, and 0.4/4 = 10%."},
+ {k:"tpl",tag:"Book Q22",q:"y varies directly with x and inversely with z. y = 10 when x = 5 and z = 2. Find k, then y when x = 4, z = 1, then x when y = 5, z = 2.",big:"y = kx/z",t:"k = [0]<br>y = [1] &nbsp;(x = 4, z = 1)<br>x = [2] &nbsp;(y = 5, z = 2)",ans:[4,16,"5/2"],eq:(k,y,x)=>[k*5/2-10,k*4/1-y,k*x/2-5],
+   show:"k = 4, y = 16, x = 5/2",w:"10 = 5k/2 so k = 4. y = 4(4)/1 = 16. 5 = 4x/2 so x = 5/2."}],
+/* ---- 2K Circles and semicircles ---- */
+[{k:"pick",tag:"Book Q1",q:"Pick every equation of a circle (not a single point).",big:"which are circles?",chips:["x² + y² = 8","x² − y² = 8","4x² + 4y² = 9","9x² + 9y² = 1","x² + y² = −2","3x² + 4y² = 5","(x + y)² = 4","(x + y)² − (x − y)² = 1","x² − 3x + y² − 3y + 4 = 0"],
+   ans:["x² + y² = 8","4x² + 4y² = 9","9x² + 9y² = 1","x² − 3x + y² − 3y + 4 = 0"],show:"x² + y² = 8, 4x² + 4y² = 9, 9x² + 9y² = 1, x² − 3x + y² − 3y + 4 = 0",
+   w:"A circle needs x² and y² with the same positive coefficient and a positive radius². The last one is (x − 3/2)² + (y − 3/2)² = 1/2."},
+ {k:"pick",tag:"Book Q3",q:"Pick every equation y = … that is a semicircle.",big:"which are semicircles?",chips:["y = √(9 + x²)","y = √(9 − x²)","y = √(x² − 9)","y = √(9x − x²)","y = √(−9 − x²)","y = √((1 + x)(9 − x))","y = √((1 − x)(9 − x))"],
+   ans:["y = √(9 − x²)","y = √(9x − x²)","y = √((1 + x)(9 − x))"],show:"y = √(9 − x²), y = √(9x − x²), y = √((1 + x)(9 − x))",w:"Under the root we need r² − (x − h)²: the x² term must be −x² and the rest must complete to a positive r²."},
+ {k:"tf",tag:"Book Q6",q:"True or false? If a ≥ 0, then x<sup>2</sup> + y<sup>2</sup> = a is a circle.",big:"x² + y² = a,  a ≥ 0",a:false,w:"If a = 0 it is a single point. It is a circle for a > 0."},
+ {k:"tf",tag:"Book Q7",q:"True or false? The graph of x<sup>2</sup> + y<sup>2</sup> = 36 represents a function.",big:"x² + y² = 36 function?",a:false,w:"A circle fails the vertical line test."},
+ {k:"tpl",tag:"Book Q10",q:"Find the equation of the circle with centre (0, 0) and radius 5.",gr:GR(-6,6,-6,6,{eq:1,circ:[[0,0,5]]}),t:"x<sup>2</sup> + y<sup>2</sup> = [0]",ans:[25],show:"x² + y² = 25",w:"x² + y² = r² with r = 5."},
+ {k:"tpl",tag:"Book Q12",q:"Find the equation of the upper semicircle with centre (0, 0) and radius 3.",gr:GR(-4,4,-1,4,{eq:1,f:[{f:x=>Math.sqrt(9-x*x),d:[-3,3],e:"cc"}]}),t:"y = {s0:+|−}√([0] − x<sup>2</sup>)",ans:[9],sels:["+"],show:"y = √(9 − x²)",w:"Upper half: the positive root, with r² = 9."},
+ {k:"tpl",tag:"Book Q18",q:"Find the radius of x<sup>2</sup> + y<sup>2</sup> = 20.",big:"x² + y² = 20",t:"r = [0]√[1]",ans:[1,20],nf:v=>[v[0]*Math.sqrt(v[1])],show:"r = √20",w:"r² = 20, so r = √20 = 2√5 ≈ 4.47. Type 1 and 20, or 2 and 5."},
+ {k:"tap",tag:"Book Q24",q:"Tap the centre of x<sup>2</sup> + (y − 2)<sup>2</sup> = 4.",gr:GR(-4,4,-3,5,{eq:1}),ans:[0,2],show:"(0, 2)",w:"(x − 0)² + (y − 2)² = 2²: centre (0, 2), radius 2."},
+ {k:"tpl",tag:"Book Q26",q:"Find the centre and radius of (x − 2)<sup>2</sup> + (y + 3)<sup>2</sup> = 16.",big:"(x − 2)² + (y + 3)² = 16",t:"centre ([0], [1]), &nbsp;radius [2]",ans:[2,-3,4],show:"centre (2, −3), r = 4",w:"(x − h)² + (y − k)² = r²: h = 2, k = −3 and r = 4."},
+ {k:"tpl",tag:"Book Q28",q:"Find the centre and radius of x<sup>2</sup> + y<sup>2</sup> − 2y − 3 = 0.",big:"x² + y² − 2y − 3 = 0",t:"centre ([0], [1]), &nbsp;radius [2]",ans:[0,1,2],eq:(h,k,r)=>[h,k-1,r*r-4],show:"centre (0, 1), r = 2",w:"Complete the square: x² + (y − 1)² = 4."},
+ {k:"tpl",tag:"Book Q30",q:"Find the centre and radius of x<sup>2</sup> + y<sup>2</sup> − 4x + 6y + 9 = 0.",big:"x² + y² − 4x + 6y + 9 = 0",t:"centre ([0], [1]), &nbsp;radius [2]",ans:[2,-3,2],eq:(h,k,r)=>[h-2,k+3,r*r-(4+9-9)],show:"centre (2, −3), r = 2",
+   w:"(x − 2)² + (y + 3)² = 4 + 9 − 9 = 4."},
+ {k:"mc",tag:"Book Q22",q:"What is the graph of x = √(9 − y<sup>2</sup>)?",big:"x = √(9 − y²)",o:["The right half of a circle, radius 3","The left half of a circle, radius 3","The upper half of a circle, radius 3","The lower half of a circle, radius 3"],a:0,
+   w:"x is a positive root, so x ≥ 0: the right half of x² + y² = 9."}],
+/* ---- 2L Piecewise-defined functions ---- */
+[{k:"tf",tag:"Book Q1",q:"True or false? A piecewise-defined function is always discontinuous where the formula changes.",big:"always a break ?",a:false,w:"The pieces can join, e.g. x² − 1 and x + 1 both give 3 at x = 2."},
+ {k:"tf",tag:"Book Q2",q:"True or false? If f<sub>L</sub>(2) = f<sub>R</sub>(2), then f is continuous when x = 2.",big:"f_L(2) = f_R(2)",a:false,w:"We also need f(2) to equal them; there could be a hole."},
+ {k:"tf",tag:"Book Q3",q:"True or false? If f(2) is undefined, then f is discontinuous when x = 2.",big:"f(2) undefined",a:true,w:"The test f_L(2) = f(2) = f_R(2) cannot hold without f(2)."},
+ {k:"tpl",tag:"Book Q10",q:"f(x) = 2x + 1 if x < 0, and x<sup>2</sup> if x ≥ 0. Find f(−3) and f(2).",big:"2x + 1,  x < 0\nx²,  x ≥ 0",t:"f(−3) = [0], &nbsp;f(2) = [1]",ans:[-5,4],eq:(a,b)=>[a-(2*-3+1),b-4],show:"f(−3) = −5, f(2) = 4",w:"−3 < 0, so use 2x + 1: −5. 2 ≥ 0, so use x²: 4."},
+ {k:"tpl",tag:"Book Q11",q:"f(x) = −x if x ≤ 1, and 3x − 4 if x > 1. Find f(1), f(2) and f(0).",big:"−x,  x ≤ 1\n3x − 4,  x > 1",t:"f(1) = [0], &nbsp;f(2) = [1], &nbsp;f(0) = [2]",ans:[-1,2,0],eq:(a,b,c)=>[a+1,b-(3*2-4),c],show:"f(1) = −1, f(2) = 2, f(0) = 0",w:"x = 1 belongs to the first rule (≤), so f(1) = −1."},
+ {k:"tpl",tag:"Book Q12",q:"f(x) = 4 if x < −1, x + 5 if −1 ≤ x ≤ 3, and 2x − 1 if x > 3. Find f(−2), f(0) and f(4).",gr:GR(-4,5,-1,9,{f:[{f:x=>4,d:[-4,-1],e:"no"},{f:x=>x+5,d:[-1,3],e:"cc"},{f:x=>2*x-1,d:[3,5],e:"on"}]}),
+   t:"f(−2) = [0], &nbsp;f(0) = [1], &nbsp;f(4) = [2]",ans:[4,5,7],eq:(a,b,c)=>[a-4,b-5,c-7],show:"f(−2) = 4, f(0) = 5, f(4) = 7",w:"Pick the rule whose condition holds: 4, then 0 + 5, then 2(4) − 1."},
+ {k:"tpl",tag:"Book Q13(d)",q:"f(x) = 2 − x if x < −2, 4 if −2 ≤ x ≤ 2, and x + 2 if x > 2. Find f(3) − f(−1).",gr:GR(-6,6,-1,9,{f:[{f:x=>2-x,d:[-6,-2],e:"nn"},{f:x=>4,d:[-2,2],e:"cc"},{f:x=>x+2,d:[2,6],e:"nn"}]}),
+   t:"f(3) − f(−1) = [0]",ans:[1],eq:a=>[a-((3+2)-4)],show:"1",w:"f(3) = 3 + 2 = 5 and f(−1) = 4, so 5 − 4 = 1."},
+ {k:"mc",tag:"Book Q15",q:`Is f continuous at x = −1? f(x) = ${FR("x","x + 4")} if x < −1, and −${FR(1,3)} if x ≥ −1.`,big:"x/(x + 4),  x < −1\n−1/3,  x ≥ −1",o:["Continuous","Discontinuous"],a:0,w:"f_L(−1) = −1/3, f(−1) = −1/3 and f_R(−1) = −1/3: all equal."},
+ {k:"mc",tag:"Book Q16",q:"Is f continuous at x = 0? f(x) = x<sup>2</sup> + 1 if x ≤ 0, and −1 if x > 0.",big:"x² + 1,  x ≤ 0\n−1,  x > 0",o:["Continuous","Discontinuous"],a:1,w:"f_L(0) = f(0) = 1 but f_R(0) = −1: a jump."},
+ {k:"tpl",tag:"Book Q22",q:"Find k so that f(x) = x<sup>2</sup> − 1 if x ≥ 1, and 2x + k if x < 1, is continuous everywhere.",big:"x² − 1,  x ≥ 1\n2x + k,  x < 1",t:"k = [0]",ans:[-2],eq:k=>[2+k-0],show:"k = −2",w:"At x = 1: 1 − 1 = 0 must equal 2 + k, so k = −2."},
+ {k:"mc",tag:"Book Q8",q:"Bob drew y = x + 1 for x < 0 and y = x<sup>2</sup> for x ≥ 0 with a closed circle at (0, 1) and an open circle at (0, 0). What must he fix?",big:"x + 1,  x < 0\nx²,  x ≥ 0",o:["Swap them: open at (0, 1), closed at (0, 0)","Make both circles closed","Make both circles open","Nothing, it is correct"],a:0,
+   w:"x + 1 is used for x < 0, so its end (0, 1) is open. x² includes x = 0, so (0, 0) is closed."},
+ {k:"mc",tag:"Book Q7",q:"Why is f(x) = x if x ≥ 1, and x − 1 if x ≤ 1, not a valid piecewise-defined function?",big:"x,  x ≥ 1\nx − 1,  x ≤ 1",o:["At x = 1 both rules apply and give two outputs","x = 1 is not in the domain","The pieces must have the same gradient","A piecewise function needs three pieces"],a:0,
+   w:"f(1) would be both 1 and 0, so one input has two outputs."}],
+/* ---- 2M Absolute value functions ---- */
+[{k:"tf",tag:"Book Q3",q:"True or false? |x − 1| = 1 − x for every x.",big:"|x − 1| = 1 − x ?",a:false,w:"Any x > 1 is a counter-example: x = 3 gives 2 ≠ −2."},
+ {k:"tf",tag:"Book Q4",q:"True or false? |5x| = 5|x|.",big:"|5x| = 5|x| ?",a:true,w:"|ab| = |a||b| and |5| = 5."},
+ {k:"tf",tag:"Book Q7",q:"True or false? √(x<sup>2</sup>) = x for every x.",big:"√(x²) = x ?",a:false,w:"Any x < 0 fails: √((−3)²) = 3. In fact √(x²) = |x|."},
+ {k:"tpl",tag:"Book Q21",q:"Evaluate |2 − 6| + |3 + 1|.",big:"|2 − 6| + |3 + 1|",t:"[0]",ans:[8],eq:a=>[a-(Math.abs(2-6)+Math.abs(3+1))],show:"8",w:"4 + 4 = 8."},
+ {k:"tpl",tag:"Book Q24",q:"Evaluate ||2 − 4| − |4 − 8||.",big:"||2 − 4| − |4 − 8||",t:"[0]",ans:[2],eq:a=>[a-Math.abs(Math.abs(2-4)-Math.abs(4-8))],show:"2",w:"|2 − 4| = 2 and |4 − 8| = 4, so |2 − 4| = 2."},
+ {k:"tpl",tag:"Book Q25",q:"Solve |x + 4| = 10.",big:"|x + 4| = 10",t:"x = [0] &nbsp;or&nbsp; x = [1]",ans:[6,-14],un:[[0,1]],eq:(a,b)=>[Math.abs(a+4)-10,Math.abs(b+4)-10,a===b?1:0],show:"x = 6 or x = −14",w:"x + 4 = 10 or x + 4 = −10."},
+ {k:"tpl",tag:"Book Q27",q:"Solve |−3x + 2| = 4.",big:"|−3x + 2| = 4",t:"x = [0] &nbsp;or&nbsp; x = [1]",ans:["-2/3",2],un:[[0,1]],eq:(a,b)=>[Math.abs(-3*a+2)-4,Math.abs(-3*b+2)-4,a===b?1:0],show:"x = −2/3 or x = 2",w:"−3x + 2 = 4 gives x = −2/3; −3x + 2 = −4 gives x = 2."},
+ {k:"tpl",tag:"Book Q30",q:`Solve |${FR("3x − 2","4")}| = 1.`,big:"|(3x − 2)/4| = 1",t:"x = [0] &nbsp;or&nbsp; x = [1]",ans:[2,"-2/3"],un:[[0,1]],eq:(a,b)=>[Math.abs((3*a-2)/4)-1,Math.abs((3*b-2)/4)-1,a===b?1:0],show:"x = 2 or x = −2/3",w:"3x − 2 = ±4, so x = 2 or x = −2/3."},
+ {k:"tap",tag:"Book Q32",q:"Tap the vertex of y = |x − 2|.",gr:GR(-3,5,-2,5),ans:[2,0],show:"(2, 0)",w:"|x − 2| = 0 when x = 2, so the V sits at (2, 0)."},
+ {k:"tpl",tag:"Book Q37",q:"The V has vertex (−2, 0) and y-intercept 4. Find its rule.",gr:GR(-5,1,-1,6,{f:[{f:x=>Math.abs(2*x+4)}],pts:[[-2,0],[0,4]]}),t:"f(x) = |[0]x + [1]|",ans:[2,4],vf:(v,p)=>Math.abs(v[0]*p.x+v[1]),tf:p=>Math.abs(2*p.x+4),show:"f(x) = |2x + 4|",
+   w:"From (−2, 0) up to (0, 4) the gradient is 2: f(x) = |2x + 4| = 2|x + 2|."},
+ {k:"tpl",tag:"Book Q39",q:"Let f(x) = |x − 1| − 2. Find the x-intercepts, the y-intercept and the vertex.",big:"f(x) = |x − 1| − 2",t:"x-intercepts [0] and [1]<br>y-intercept [2]<br>vertex ([3], [4])",ans:[-1,3,-1,1,-2],un:[[0,1]],
+   eq:(a,b,c,h,k)=>[Math.abs(a-1)-2,Math.abs(b-1)-2,c-(Math.abs(-1)-2),h-1,k+2,a===b?1:0],show:"(3, 0), (−1, 0); (0, −1); vertex (1, −2)",w:"|x − 1| = 2 gives x = 3 or −1. f(0) = 1 − 2 = −1."},
+ {k:"tpl",tag:"Book Q41",q:"For y = 4 − |x − 2| find the vertex and the x-intercepts.",big:"y = 4 − |x − 2|",t:"vertex ([0], [1])<br>x-intercepts [2] and [3]",ans:[2,4,-2,6],un:[[2,3]],eq:(h,k,a,b)=>[h-2,k-4,4-Math.abs(a-2),4-Math.abs(b-2),a===b?1:0],
+   show:"vertex (2, 4), x-intercepts −2, 6",w:"An upside-down V with its peak at (2, 4). |x − 2| = 4 gives x = −2 or 6."}],
+/* ---- 2N Even and odd functions ---- */
+[{k:"mc",tag:"Book Q20",q:"Is the function on the screen even, odd or neither?",gr:GR(-2.5,2.5,-5,5,{f:[{f:x=>x**3}],nt:1}),o:EO,a:1,w:"It has half-turn symmetry about the origin, so it is odd."},
+ {k:"mc",tag:"Book Q21",q:"Is the function on the screen even, odd or neither?",gr:GR(-3,3,-1,5,{f:[{f:x=>2**x,d:[-3,2.3]}],nt:1}),o:EO,a:2,w:"No symmetry about the y-axis or the origin: neither."},
+ {k:"mc",tag:"Book Q23",q:"Is the function on the screen even, odd or neither?",gr:GR(-2,2,-1,4,{f:[{f:x=>1.4-1.4*Math.cbrt(x),d:[-1.2,1],e:"cc"}],nt:1}),o:EO,a:2,w:"Its domain [−1.2, 1] is not symmetric about 0, so it cannot be even or odd."},
+ {k:"mc",tag:"Book Q24",q:"Is the function on the screen even, odd or neither?",gr:GR(-3,3,-1,3,{f:[{f:x=>2/(1+x*x)}],nt:1}),o:EO,a:0,w:"Symmetric about the y-axis: even."},
+ {k:"tf",tag:"Book Q3",q:"True or false? The graph of every odd function passes through the origin.",big:"odd ⇒ through (0, 0) ?",a:false,w:"y = 1/x is odd but is not defined at 0."},
+ {k:"tf",tag:"Book Q16",q:"f and g are even. True or false? f(x) − g(x) is an odd function.",big:"even − even = odd ?",a:false,w:"f(−x) − g(−x) = f(x) − g(x): the difference is even."},
+ {k:"mc",tag:"Book Q34",q:"Is f(x) = 2x<sup>2</sup> + 3x<sup>4</sup> even, odd or neither?",big:"f(x) = 2x² + 3x⁴",o:EO,a:0,f:x=>2*x*x+3*x**4,w:"Only even powers of x: f(−x) = f(x)."},
+ {k:"mc",tag:"Book Q35",q:"Is f(x) = √(x<sup>2</sup> − x) even, odd or neither?",big:"f(x) = √(x² − x)",o:EO,a:2,f:x=>Math.sqrt(x*x-x),w:"f(−x) = √(x² + x), which is neither f(x) nor −f(x)."},
+ {k:"mc",tag:"Book Q37",q:`Is f(x) = ${FR("x","x<sup>2</sup> − 4")} even, odd or neither?`,big:"f(x) = x/(x² − 4)",o:EO,a:1,f:x=>x/(x*x-4),w:"f(−x) = −x/(x² − 4) = −f(x)."},
+ {k:"mc",tag:"Book Q39",q:"Is f(x) = |x − 1| even, odd or neither?",big:"f(x) = |x − 1|",o:EO,a:2,f:x=>Math.abs(x-1),w:"f(−1) = 2 but f(1) = 0, so it is not even; f(0) = 1 ≠ 0, so it is not odd."},
+ {k:"mc",tag:"Book Q9",q:"f(x) = ax<sup>2</sup> + bx + c is even. Which coefficient must be zero?",big:"ax² + bx + c even",o:["b = 0","a = 0","c = 0","a = 0 and c = 0"],a:0,w:"Even functions keep only even powers, so the x term must go."},
+ {k:"mc",tag:"Book Q12",q:"f(x) = ax<sup>3</sup> + bx<sup>2</sup> + cx + d is odd. Which coefficients must be zero?",big:"ax³ + bx² + cx + d odd",o:["b = 0 and d = 0","a = 0 and c = 0","d = 0 only","b = 0 only"],a:0,w:"Odd functions keep only odd powers, so x² and the constant must go."}],
+/* ---- 2O Composite functions ---- */
+[{k:"tpl",tag:"Book Q6",q:"Use the table to find f(g(1)) and g(f(1)).",tbl:[["x","1","2","3"],["f(x)","2","1","4"],["g(x)","3","2","5"]],t:"f(g(1)) = [0]<br>g(f(1)) = [1]",ans:[4,2],show:"f(g(1)) = 4, g(f(1)) = 2",w:"g(1) = 3 and f(3) = 4. f(1) = 2 and g(2) = 2."},
+ {k:"tpl",tag:"Book Q7(b)",q:"Let f(x) = 2x + 1 and g(x) = −3x − 2. Find the rule for f(g(x)).",big:"f(x) = 2x + 1\ng(x) = −3x − 2",t:"f(g(x)) = [0]x + [1]",ans:[-6,-3],vf:LIN(),tf:p=>2*(-3*p.x-2)+1,show:"f(g(x)) = −6x − 3",w:"f(g(x)) = 2(−3x − 2) + 1 = −6x − 3."},
+ {k:"tpl",tag:"Book Q7(c)",q:"Let f(x) = 2x + 1 and g(x) = −3x − 2. Solve f(g(a)) = 21.",big:"f(g(a)) = 21",t:"a = [0]",ans:[-4],eq:a=>[2*(-3*a-2)+1-21],show:"a = −4",w:"−6a − 3 = 21, so −6a = 24 and a = −4."},
+ {k:"tpl",tag:"Book Q8(a)(b)",q:"Let f(x) = x<sup>2</sup> − 1 and g(x) = x + 2. Find f(g(3)) and g(f(3)).",big:"f(x) = x² − 1\ng(x) = x + 2",t:"f(g(3)) = [0]<br>g(f(3)) = [1]",ans:[24,10],eq:(a,b)=>[a-((3+2)**2-1),b-((9-1)+2)],show:"24 and 10",w:"g(3) = 5, f(5) = 24. f(3) = 8, g(8) = 10."},
+ {k:"tpl",tag:"Book Q8(c)",q:"Let f(x) = x<sup>2</sup> − 1 and g(x) = x + 2. Find the rules for f(g(x)) and g(f(x)).",big:"f(x) = x² − 1\ng(x) = x + 2",t:"f(g(x)) = x<sup>2</sup> + [0]x + [1]<br>g(f(x)) = x<sup>2</sup> + [2]",ans:[4,3,1],
+   vf:(v,p)=>(p.x**2+v[0]*p.x+v[1])*1000+(p.x**2+v[2]),tf:p=>((p.x+2)**2-1)*1000+(p.x**2-1+2),show:"x² + 4x + 3 and x² + 1",w:"(x + 2)² − 1 = x² + 4x + 3, and (x² − 1) + 2 = x² + 1."},
+ {k:"tpl",tag:"Book Q9(a)(b)",q:"Let f(x) = x<sup>2</sup> + 1 and g(x) = √(x − 3). Find f(g(4)) and f(g(3)).",big:"f(x) = x² + 1\ng(x) = √(x − 3)",t:"f(g(4)) = [0]<br>f(g(3)) = [1]",ans:[2,1],eq:(a,b)=>[a-(Math.sqrt(1)**2+1),b-1],show:"2 and 1",w:"g(4) = 1, f(1) = 2. g(3) = 0, f(0) = 1."},
+ {k:"mc",tag:"Book Q9(c)",q:"Let f(x) = x<sup>2</sup> + 1 and g(x) = √(x − 3). Find f(g(2)).",big:"f(g(2)) = ?",o:["Undefined","1","2","5"],a:0,w:"g(2) = √(−1) is not a real number, so f(g(2)) is undefined."},
+ {k:"tpl",tag:"Book Q10(a)",q:"Let f(x) = 2x − 3 and g(x) = √x. Find the domain and range of g(f(x)). For ∞ type inf.",big:"g(f(x)) = √(2x − 3)",t:"Domain "+IV(0,0)+"<br>Range "+IV(2,2),ans:["3/2","inf",0,"inf"],sels:["[",")","[",")"],show:"D [3/2, ∞), R [0, ∞)",
+   w:"Need 2x − 3 ≥ 0, so x ≥ 3/2. A square root takes every value from 0 up."},
+ {k:"tpl",tag:"Book Q13",q:"Let f(x) = 3x + 2 and g(x) = −4x − 4. Find f(g(x)) and g(f(x)).",big:"f(x) = 3x + 2\ng(x) = −4x − 4",t:"f(g(x)) = [0]x + [1]<br>g(f(x)) = [2]x + [3]",ans:[-12,-10,-12,-12],
+   vf:(v,p)=>(v[0]*p.x+v[1])*1000+(v[2]*p.x+v[3]),tf:p=>(3*(-4*p.x-4)+2)*1000+(-4*(3*p.x+2)-4),show:"−12x − 10 and −12x − 12",w:"3(−4x − 4) + 2 = −12x − 10, and −4(3x + 2) − 4 = −12x − 12."},
+ {k:"tpl",tag:"Book Q15",q:"Let f(x) = √(x − 1) and g(x) = x<sup>2</sup>. Find g(f(x)) and its domain. For ∞ type inf.",big:"g(f(x)) = (√(x − 1))²",t:"g(f(x)) = x − [0]<br>Domain "+IV(0,1),ans:[1,1,"inf"],sels:["[",")"],show:"x − 1, D [1, ∞)",
+   w:"(√(x − 1))² = x − 1, but the inside root still needs x ≥ 1."},
+ {k:"mc",tag:"Book Q1",q:`f(x) = ${FR(1,"1/x")}. Bob says this is just x, so the domain is (−∞, ∞). Mary says x ≠ 0. Who is correct?`,big:"f(x) = 1/(1/x)",o:["Mary: domain (−∞, 0) ∪ (0, ∞)","Bob: domain (−∞, ∞)","Both are correct","Neither is correct"],a:0,
+   w:"We must compute 1/x first, and that is undefined at x = 0."},
+ {k:"mc",tag:"Book Q12(a)",q:`Let f(x) = ${FR(1,"x")}. State the domain of f(f(x)).`,big:"f(f(x)) = 1/(1/x)",o:["(−∞, 0) ∪ (0, ∞)","(−∞, ∞)","(0, ∞)","[0, ∞)"],a:0,w:"The inner f needs x ≠ 0. After that, f(f(x)) = x."}]];
+
+const MAXES=MX.map(l=>l.length*100).concat([0]);
+const S={lv:Array.from({length:NL},()=>({score:0,res:{}})),boss:0,sound:false};
+function fixLv(lv){const out=Array.from({length:NL},()=>({score:0,res:{}}));(lv||[]).forEach((l,i)=>{if(i<NL&&l&&typeof l.score==="number"&&l.res)out[i]=l});return out}
+function save(){try{localStorage.setItem("functionfactory2",JSON.stringify({lv:S.lv,boss:S.boss}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem("functionfactory2")||"null");if(o){S.lv=fixLv(o.lv);S.boss=o.boss||0}}catch(e){}}
+function total(){return S.lv.slice(0,BOSSL).reduce((s,l)=>s+l.score,0)+S.boss}
+function updScore(){document.getElementById("score").textContent="Score "+total()}
+let AC=null;
+function tone(f,dur,type,vol,when,slide){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+const SFX={click:()=>tone(520,.05,"square",.04),pop:()=>tone(880,.06,"triangle",.07,0,1100),
+  good:()=>{tone(180,.12,"square",.05);[523,659,784,1047].forEach((f,i)=>tone(f,.2,"triangle",.1,.06+i*.07))},bad:()=>{tone(140,.3,"sawtooth",.06,0,70);tone(95,.2,"square",.04,.12)},
+  done:()=>[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.26,"triangle",.1,i*.08)),hit:()=>tone(90,.45,"square",.08,0,40)};
+
+/* ================= background ================= */
+const bg=document.getElementById("bg"),bx=bg.getContext("2d");
+const SPARKS=Array.from({length:60},()=>({x:Math.random()*1280,y:Math.random()*800,s:.2+Math.random()*.6,p:Math.random()*6}));
+function gearPath(c,x,y,r,n,a){c.beginPath();for(let i=0;i<n*2;i++){const ang=a+i*Math.PI/n,rr=i%2?r*.82:r;c.lineTo(x+Math.cos(ang-.12)*rr,y+Math.sin(ang-.12)*rr);c.lineTo(x+Math.cos(ang+.12)*rr,y+Math.sin(ang+.12)*rr)}c.closePath()}
+function drawBg(t){const g0=bx.createLinearGradient(0,0,0,800);g0.addColorStop(0,"#18222b");g0.addColorStop(1,"#0b0f13");bx.fillStyle=g0;bx.fillRect(0,0,1280,800);
+  const n=bx.createRadialGradient(1080,140,10,1080,140,480);n.addColorStop(0,"#ff9f1c22");n.addColorStop(1,"#ff9f1c00");bx.fillStyle=n;bx.fillRect(0,0,1280,800);
+  bx.fillStyle="#1d2933";for(const[x,y,r,k]of[[90,700,120,1],[1210,640,150,-1],[640,820,90,1]]){gearPath(bx,x,y,r,12,k*t*.0002);bx.fill()}
+  bx.strokeStyle="#22303b";bx.lineWidth=14;bx.beginPath();bx.moveTo(0,120);bx.lineTo(260,120);bx.lineTo(260,40);bx.moveTo(1280,300);bx.lineTo(1120,300);bx.lineTo(1120,800);bx.stroke();
+  for(const s of SPARKS){s.y-=s.s;if(s.y<-5){s.y=805;s.x=Math.random()*1280}bx.globalAlpha=.15+.2*Math.sin(t*.003+s.p);bx.fillStyle="#ffb347";bx.fillRect(s.x,s.y,2,2)}bx.globalAlpha=1}
+
+/* ================= machine scene ================= */
+const gc=document.getElementById("gfx"),g=gc.getContext("2d");const W=760,H=570;
+const SCR={x:36,y:84,w:460,h:350};// monitor screen
+let SC={type:"none"};const PARTS=[];
+function burst(x,y,col,n){for(let i=0;i<(n||60);i++){const a=Math.random()*6.3,s=1+Math.random()*4;PARTS.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,l:60+Math.random()*40,c:col||(i%2?"#ffd166":"#ff9f1c"),sz:3})}}
+function smoke(x,y){for(let i=0;i<30;i++)PARTS.push({x:x+(Math.random()-.5)*30,y,vx:(Math.random()-.5)*1.2,vy:-1-Math.random()*1.5,l:70+Math.random()*30,c:"#7d8a94",sz:7})}
+function drawParts(){for(let i=PARTS.length-1;i>=0;i--){const p=PARTS[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.sz>5?-.01:.06;p.l--;g.globalAlpha=Math.max(0,p.l/100);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.sz,p.sz);if(p.l<=0)PARTS.splice(i,1)}g.globalAlpha=1}
+function fitText(lines,maxW,fs0,minFs,font){let fs=fs0;g.font=font(fs);while(fs>minFs&&lines.some(l=>g.measureText(l).width>maxW)){fs-=2;g.font=font(fs)}return fs}
+function monitor(t){const{x,y,w,h}=SCR;g.save();g.fillStyle="#2a3742";g.strokeStyle="#4a5d6c";g.lineWidth=3;g.beginPath();g.roundRect(x-16,y-16,w+32,h+32,14);g.fill();g.stroke();
+  g.fillStyle="#061411";g.fillRect(x,y,w,h);
+  for(const[rx,ry]of[[x-8,y-8],[x+w+8,y-8],[x-8,y+h+8],[x+w+8,y+h+8]]){g.fillStyle="#6b7f8e";g.beginPath();g.arc(rx,ry,3,0,6.3);g.fill()}
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+  if(SC.gr)drawGraph(SC.gr,t);else if(SC.map)drawMap(SC.map);else if(SC.tbl)drawTable(SC.tbl);else screenText(SC.big);
+  g.fillStyle="#ffffff07";for(let yy=y;yy<y+h;yy+=4)g.fillRect(x,yy,w,1);
+  g.restore();g.restore()}
+function screenText(txt){const{x,y,w,h}=SCR;g.fillStyle="#3c8f6c";g.font="bold 14px 'Courier New',monospace";g.textAlign="left";g.fillText("INPUT  >",x+14,y+26);
+  const lines=String(txt||"").split("\n");const fs=fitText(lines,w-40,40,14,f=>`bold ${f}px Arial`);
+  g.fillStyle="#b8ffd9";g.shadowColor="#5cffb0";g.shadowBlur=12;g.textAlign="center";const lh=fs*1.3,y0=y+h/2-(lines.length-1)*lh/2+fs*.35;
+  lines.forEach((l,i)=>g.fillText(l,x+w/2,y0+i*lh));g.shadowBlur=0}
+/* ---- graphs ---- */
+function gmap(gr){const{x,y,w,h}=SCR,pad=14,sw=w-2*pad,sh=h-2*pad;let[x0,x1]=gr.x,[y0,y1]=gr.y;
+  if(gr.eq){const u=Math.min(sw/(x1-x0),sh/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;x0=cx-sw/u/2;x1=cx+sw/u/2;y0=cy-sh/u/2;y1=cy+sh/u/2}
+  return{x0,x1,y0,y1,X:v=>x+pad+(v-x0)/(x1-x0)*sw,Y:v=>y+h-pad-(v-y0)/(y1-y0)*sh,iX:p=>x0+(p-x-pad)/sw*(x1-x0),iY:p=>y0+(y+h-pad-p)/sh*(y1-y0)}}
+function stepFor(span){for(const s of[1,2,5,10])if(span/s<=14)return s;return 20}
+const CURVE=["#ffd166","#4cc9f0","#ff6b6b"];
+function drawGraph(gr,t){const m=gmap(gr),{X,Y,x0,x1,y0,y1}=m;const sx=stepFor(x1-x0),sy=stepFor(y1-y0);
+  g.lineWidth=1;g.strokeStyle="#12352b";for(let v=Math.ceil(x0/sx)*sx;v<=x1;v+=sx){g.beginPath();g.moveTo(X(v),SCR.y);g.lineTo(X(v),SCR.y+SCR.h);g.stroke()}
+  for(let v=Math.ceil(y0/sy)*sy;v<=y1;v+=sy){g.beginPath();g.moveTo(SCR.x,Y(v));g.lineTo(SCR.x+SCR.w,Y(v));g.stroke()}
+  g.strokeStyle="#5fd3a0";g.lineWidth=2;g.beginPath();if(y0<=0&&y1>=0){g.moveTo(SCR.x,Y(0));g.lineTo(SCR.x+SCR.w,Y(0))}if(x0<=0&&x1>=0){g.moveTo(X(0),SCR.y);g.lineTo(X(0),SCR.y+SCR.h)}g.stroke();
+  if(!gr.nt){g.fillStyle="#7fd8b0";g.font="13px Arial";g.textAlign="center";const ay=Math.min(Math.max(Y(0),SCR.y+12),SCR.y+SCR.h-20);
+    for(let v=Math.ceil(x0/sx)*sx;v<=x1;v+=sx)if(v)g.fillText(ns(v),X(v),ay+16);
+    g.textAlign="right";const ax=Math.min(Math.max(X(0),SCR.x+30),SCR.x+SCR.w-6);for(let v=Math.ceil(y0/sy)*sy;v<=y1;v+=sy)if(v)g.fillText(ns(v),ax-5,Y(v)+4)}
+  g.font="italic 16px Arial";g.fillStyle="#b8ffd9";g.textAlign="left";if(y0<=0&&y1>=0)g.fillText("x",SCR.x+SCR.w-16,Y(0)-7);if(x0<=0&&x1>=0)g.fillText("y",X(0)+7,SCR.y+18);
+  g.setLineDash([8,6]);g.lineWidth=2;g.strokeStyle="#ff9f1c";for(const v of gr.vl||[]){g.beginPath();g.moveTo(X(v),SCR.y);g.lineTo(X(v),SCR.y+SCR.h);g.stroke()}
+  for(const v of gr.hl||[]){g.beginPath();g.moveTo(SCR.x,Y(v));g.lineTo(SCR.x+SCR.w,Y(v));g.stroke()}
+  g.strokeStyle="#ff6b6b";for(const v of gr.tl||[]){g.beginPath();g.moveTo(X(v),SCR.y);g.lineTo(X(v),SCR.y+SCR.h);g.stroke()}g.setLineDash([]);
+  (gr.circ||[]).forEach((c,i)=>{g.strokeStyle=CURVE[(i+(gr.f||[]).length)%3];g.lineWidth=3.5;g.beginPath();g.ellipse(X(c[0]),Y(c[1]),Math.abs(X(c[0]+c[2])-X(c[0])),Math.abs(Y(c[1]+c[2])-Y(c[1])),0,0,6.3);g.stroke()});
+  (gr.f||[]).forEach((F,i)=>{const col=F.c||CURVE[i%3];const a=Math.max(x0,F.d?F.d[0]:-1e9),b=Math.min(x1,F.d?F.d[1]:1e9);const N=600,span=y1-y0;
+    g.strokeStyle=col;g.lineWidth=3.5;g.shadowColor=col;g.shadowBlur=6;g.beginPath();let pen=false,py=null;
+    for(let k=0;k<=N;k++){const xv=a+(b-a)*k/N,yv=F.f(xv);if(!isFinite(yv)||yv>y1+span*2||yv<y0-span*2||(py!==null&&Math.abs(yv-py)>span)){pen=false;py=isFinite(yv)?yv:null;continue}
+      if(pen)g.lineTo(X(xv),Y(yv));else{g.moveTo(X(xv),Y(yv));pen=true}py=yv}g.stroke();g.shadowBlur=0;
+    if(F.e&&F.d)[[F.d[0],F.e[0]],[F.d[1],F.e[1]]].forEach(([xv,e])=>{if(e==="n")return;const yv=F.f(xv);g.beginPath();g.arc(X(xv),Y(yv),6,0,6.3);g.fillStyle=e==="c"?col:"#061411";g.fill();g.lineWidth=2.5;g.strokeStyle=col;g.stroke()})});
+  for(const p of gr.pts||[]){g.fillStyle="#ffffff";g.beginPath();g.arc(X(p[0]),Y(p[1]),5.5,0,6.3);g.fill()}
+  if(SC.type==="tap"&&!SC.locked){g.fillStyle="#7fd8b0";g.font="13px Arial";g.textAlign="right";g.fillText("Tap to place a point",SCR.x+SCR.w-8,SCR.y+SCR.h-8)}
+  const mk=(p,col)=>{const px=X(p[0]),py=Y(p[1]);g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.arc(px,py,11,0,6.3);g.moveTo(px-17,py);g.lineTo(px+17,py);g.moveTo(px,py-17);g.lineTo(px,py+17);g.stroke();
+    g.fillStyle=col;g.font="bold 15px Arial";g.textAlign="left";g.fillText(`(${ns(p[0])}, ${ns(p[1])})`,px+14,py-12)};
+  if(SC.reveal)mk(SC.reveal,"#5cff9d");if(SC.tp)mk(SC.tp,SC.tpCol||"#ff9f1c")}
+/* ---- arrow diagrams ---- */
+function drawMap(mp){const{x,y,w,h}=SCR;const L={cx:x+130,cy:y+h/2+8},R={cx:x+w-130,cy:y+h/2+8};const n=Math.max(mp.A.length,mp.B.length),ry=Math.min(150,30+n*28);
+  const pos=(arr,c)=>arr.map((_,i)=>[c.cx,c.cy+(i-(arr.length-1)/2)*Math.min(52,(2*ry-40)/Math.max(1,arr.length-1))]);const PA=pos(mp.A,L),PB=pos(mp.B,R);
+  g.strokeStyle="#5fd3a0";g.lineWidth=2.5;for(const c of[L,R]){g.beginPath();g.ellipse(c.cx,c.cy,70,ry,0,0,6.3);g.stroke()}
+  g.fillStyle="#b8ffd9";g.font="bold 20px Arial";g.textAlign="center";g.fillText(mp.la||"A",L.cx,L.cy-ry-10);g.fillText(mp.lb||"B",R.cx,R.cy-ry-10);
+  g.font="bold 22px Arial";mp.A.forEach((s,i)=>g.fillText(s,PA[i][0]-14,PA[i][1]+8));mp.B.forEach((s,i)=>g.fillText(s,PB[i][0]+14,PB[i][1]+8));
+  g.strokeStyle="#ffd166";g.fillStyle="#ffd166";g.lineWidth=2.5;for(const[a,b]of mp.ar){const[x1,y1]=[PA[a][0]+6,PA[a][1]],[x2,y2]=[PB[b][0]-6,PB[b][1]];
+    g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const an=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-13*Math.cos(an-.4),y2-13*Math.sin(an-.4));g.lineTo(x2-13*Math.cos(an+.4),y2-13*Math.sin(an+.4));g.fill()}}
+function drawTable(tb){const{x,y,w,h}=SCR;const R=tb.length,C=tb[0].length;const cw=Math.min(100,(w-40)/C),rh=56,tx=x+(w-cw*C)/2,ty=y+(h-rh*R)/2;
+  g.strokeStyle="#5fd3a0";g.lineWidth=2;g.font="bold 24px Arial";g.textAlign="center";
+  tb.forEach((row,i)=>row.forEach((c,j)=>{g.fillStyle=j===0?"#12352b":"#061411";g.fillRect(tx+j*cw,ty+i*rh,cw,rh);g.strokeRect(tx+j*cw,ty+i*rh,cw,rh);g.fillStyle=c==="?"?"#ffd166":"#b8ffd9";g.fillText(ns(c),tx+j*cw+cw/2,ty+i*rh+rh/2+8)}))}
+/* ---- machine body + conveyor ---- */
+function machine(t){const x=528,y=68,w=214,h=372;g.save();const mg=g.createLinearGradient(x,0,x+w,0);mg.addColorStop(0,"#3a4a57");mg.addColorStop(.5,"#4d6170");mg.addColorStop(1,"#33424e");
+  g.fillStyle=mg;g.strokeStyle="#6b7f8e";g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,12);g.fill();g.stroke();
+  g.fillStyle="#1d2730";g.fillRect(x+14,y+12,w-28,30);g.fillStyle=SC.col||"#ff9f1c";g.font="bold 16px Arial";g.textAlign="center";g.fillText(SC.label||"",x+w/2,y+33);
+  // lamp
+  const lc=SC.lamp==="ok"?"#3fff8f":SC.lamp==="bad"?"#ff4d4d":"#ffb347";const pulse=.6+.4*Math.sin(t*.008);g.fillStyle=lc;g.shadowColor=lc;g.shadowBlur=18*pulse;g.beginPath();g.arc(x+w/2,y+72,14,0,6.3);g.fill();g.shadowBlur=0;
+  // gears
+  SC.spin=(SC.spin||0)*.97;SC.ang=(SC.ang||0)+.004+SC.spin;
+  g.fillStyle="#8a9aa6";gearPath(g,x+70,y+150,40,10,SC.ang);g.fill();g.fillStyle="#2a3742";g.beginPath();g.arc(x+70,y+150,11,0,6.3);g.fill();
+  g.fillStyle="#c49a4a";gearPath(g,x+138,y+196,30,8,-SC.ang*1.3+.2);g.fill();g.fillStyle="#2a3742";g.beginPath();g.arc(x+138,y+196,8,0,6.3);g.fill();
+  // gauge
+  const gx=x+w/2,gy=y+318,gr=60;g.fillStyle="#1d2730";g.beginPath();g.arc(gx,gy,gr+8,Math.PI,0);g.fill();
+  for(let i=0;i<=10;i++){const a=Math.PI+i*Math.PI/10;g.strokeStyle=i>7?"#3fff8f":"#9fb0bd";g.lineWidth=2;g.beginPath();g.moveTo(gx+Math.cos(a)*(gr-8),gy+Math.sin(a)*(gr-8));g.lineTo(gx+Math.cos(a)*gr,gy+Math.sin(a)*gr);g.stroke()}
+  SC.level=(SC.level||0)+((SC.levelT||0)-(SC.level||0))*.06;const na=Math.PI+Math.PI*Math.min(1,SC.level);g.strokeStyle="#ff9f1c";g.lineWidth=4;g.beginPath();g.moveTo(gx,gy);g.lineTo(gx+Math.cos(na)*(gr-12),gy+Math.sin(na)*(gr-12));g.stroke();
+  g.fillStyle="#ff9f1c";g.beginPath();g.arc(gx,gy,6,0,6.3);g.fill();g.fillStyle="#cfdbe3";g.font="12px Arial";g.fillText("LINE OUTPUT",gx,gy+20);g.restore()}
+function conveyor(t){const y=500;g.fillStyle="#1d2730";g.fillRect(0,y,W,70);g.fillStyle="#2c3a46";g.fillRect(0,y+6,W,40);
+  const off=(t*.06*(SC.belt||0.3))%40;g.strokeStyle="#3d4f5c";g.lineWidth=2;for(let xx=-40+off;xx<W;xx+=40){g.beginPath();g.moveTo(xx,y+6);g.lineTo(xx+14,y+46);g.stroke()}
+  for(let xx=20;xx<W;xx+=60){g.fillStyle="#56697a";g.beginPath();g.arc(xx,y+56,7,0,6.3);g.fill()}
+  SC.belt=Math.max(.3,(SC.belt||.3)*.985);
+  for(let i=(SC.crates||[]).length-1;i>=0;i--){const c=SC.crates[i];c.x+=2.2;if(c.x>W+40){SC.crates.splice(i,1);continue}
+    g.fillStyle=c.c;g.fillRect(c.x-24,y-30,48,36);g.strokeStyle="#00000066";g.lineWidth=2;g.strokeRect(c.x-24,y-30,48,36);g.fillStyle="#14110a";g.font="bold 15px Arial";g.textAlign="center";g.fillText("f(x)",c.x,y-6)}}
+function topStrip(){g.fillStyle="#0f161cdd";g.fillRect(0,0,W,58);
+  if(BOSS&&!BOSS.over&&SC.type!=="none"&&BOSS.t0){const left=Math.max(0,BOSS.dur-(performance.now()-BOSS.t0));if(left<=0){endBoss();return}
+    g.font="bold 24px Arial";g.textAlign="left";g.fillStyle="#ffd166";g.fillText("Time "+Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0"),20,38);
+    g.fillStyle="#ff9f1c";g.fillText("Fuses "+"◆".repeat(BOSS.lives)+"◇".repeat(3-BOSS.lives),190,38);g.textAlign="right";g.fillStyle="#fff";g.fillText("Score "+BOSS.score,W-20,38);return}
+  g.font="bold 20px Arial";g.textAlign="left";g.fillStyle=SC.col||"#ff9f1c";g.fillText(SC.title||"",20,36);
+  if(SC.prog){g.textAlign="right";g.fillStyle="#cfdbe3";g.font="16px Arial";g.fillText(SC.prog,W-20,36)}}
+function frame(t){drawBg(t);
+  if(document.getElementById("play").classList.contains("on")){g.fillStyle="#161e25";g.fillRect(0,0,W,H);
+    if(SC.type!=="none"){monitor(t);machine(t);conveyor(t)}topStrip();drawParts()}
+  requestAnimationFrame(frame)}
+function canvasPt(e){const r=gc.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function tapAt(px,py){if(SC.type!=="tap"||SC.locked||!SC.gr)return;if(px<SCR.x||px>SCR.x+SCR.w||py<SCR.y||py>SCR.y+SCR.h)return;
+  const m=gmap(SC.gr),sn=SC.snap||1;let vx=Math.round(m.iX(px)/sn)*sn,vy=Math.round(m.iY(py)/sn)*sn;vx=+vx.toFixed(4);vy=+vy.toFixed(4);
+  SC.tp=[vx,vy];SC.tpCol="#ff9f1c";SFX.pop();const e=$("tapv");if(e)e.textContent=`(${ns(vx)}, ${ns(vy)})`}
+gc.addEventListener("click",e=>{const[x,y]=canvasPt(e);tapAt(x,y)});
+
+/* ================= DOM helpers ================= */
+const $=id=>document.getElementById(id);
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id)}
+function el(html){const d=document.createElement("div");d.innerHTML=html;return d.firstElementChild}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{f.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}
+const panel=()=>$("panel");
+function readout(h){$("readout").innerHTML=h}
+function record(L,i,score,status,tag,txt){const lv=S.lv[L];const old=lv.res[i];if(old&&old.score>=score)return;lv.res[i]={score,status,tag,txt};
+  lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0);save();updScore()}
+function renderTpl(t){return t.replace(/\{s(\d+):([^}]+)\}/g,(_,i,o)=>`<select class="sl" data-i="${i}"><option value="">?</option>${o.split("|").map(x=>`<option>${x}</option>`).join("")}</select>`)
+  .replace(/\[(\d+)\]/g,(_,i)=>`<input class="bx" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text">`)}
+const HINT={tpl:"Not quite. Check your working and try once more.",pick:"Not quite. Something is missing or extra. Try once more.",tap:"Not that point. Check the coordinates and try once more."};
+
+/* ================= one question ================= */
+// o: {head, tries, col, level, step, onDone(status,txt), next, auto, label, title, prog}
+function renderItem(it,o){panel().onkeydown=null;
+  const plainQ=it.q.replace(/<sup>(.*?)<\/sup>/g,(_,e)=>e.split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"["0123456789".indexOf(c)]||"^"+c).join("")).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+  SC={type:it.k==="tap"?"tap":"lab",big:it.big||"",gr:it.gr||null,map:it.map||null,tbl:it.tbl||null,col:o.col,level:o.level,levelT:o.level,lamp:"idle",label:o.label,title:o.title,prog:o.prog,
+    crates:SC.crates||[],ang:SC.ang||0,spin:0,belt:.3,snap:it.snap||1};
+  let body="";
+  if(it.k==="tpl")body=`<div class="tpl">${renderTpl(it.t)}</div>`;
+  if(it.k==="pick")body=`<div class="note">Click to choose. Click again to remove.</div><div class="chips">${it.chips.map(c=>`<button class="chip" data-v="${c}">${c}</button>`).join("")}</div>`;
+  if(it.k==="tap")body=`<div class="note">Tap the screen on the left. Points snap to the grid.</div><div class="tpl">Your point: <b id="tapv">none yet</b></div>`;
+  if(it.k==="mc"||it.k==="tf")body=`<div id="opts"></div>`;
+  const hasChk=it.k==="tpl"||it.k==="pick"||it.k==="tap";
+  panel().innerHTML=`<h4>${o.head} <span class="tag">${it.tag}</span></h4><div class="q">${it.q}</div>${body}
+    <div class="row">${hasChk?`<button class="btn" id="chk">Run machine ▶</button>`:""}<button class="btn alt" id="nxt" style="display:none">Next ▶</button></div>
+    <div class="fb" id="fbk"></div>`;
+  let tries=0,done=false;
+  const finish=status=>{done=true;panel().querySelectorAll("input,select,.chip,.opt").forEach(e=>e.disabled=true);SC.locked=true;if($("chk"))$("chk").style.display="none";
+    if(status!=="missed"){SC.levelT=Math.min(1,o.level+o.step)}
+    o.onDone(status,plainQ);if(o.auto)return;const n=$("nxt");n.style.display="";n.focus();n.onclick=()=>{SFX.click();o.next()}};
+  const good=()=>{SFX.good();SC.lamp="ok";SC.spin=.12;SC.belt=3;SC.crates.push({x:-30,c:o.col});burst(635,140);if(SC.tp)SC.tpCol="#5cff9d";fb("good",`<b>Machine running!</b> ${it.w}`)};
+  const jam=()=>{SFX.bad();SC.lamp="bad";smoke(635,150)};
+  const reveal=()=>{jam();if(it.k==="pick")panel().querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",it.ans.map(String).includes(c.dataset.v)));
+    if(it.k==="tap")SC.reveal=it.ans;fb("info",`<b>The answer:</b> ${it.show}. ${it.w}`)};
+  if(it.k==="mc"||it.k==="tf"){const opts=it.k==="tf"?["True","False"]:it.o,right=it.k==="tf"?(it.a?0:1):it.a;
+    const ord=it.k==="tf"?[0,1]:shuffle(opts.map((_,j)=>j));const btns=[];
+    ord.forEach(j=>{const b=el(`<button class="opt">${opts[j]}</button>`);btns[j]=b;$("opts").appendChild(b);
+      b.onclick=()=>{if(done)return;const ok=j===right;b.classList.add(ok?"right":"wrong");btns[right].classList.add("right");
+        if(ok)good();else{jam();fb("bad",`<b>Jammed.</b> The answer is ${opts[right]}. ${it.w}`)}finish(ok?"first":"missed")}});return}
+  if(it.k==="pick")panel().querySelectorAll(".chip").forEach(c=>c.onclick=()=>{if(done)return;SFX.pop();c.classList.toggle("on")});
+  const first=panel().querySelector("input,select");if(first)first.focus();
+  $("chk").onclick=()=>{if(done)return;let r;
+    if(it.k==="tpl"){const vals=[...panel().querySelectorAll(".bx")].sort((a,b)=>a.dataset.i-b.dataset.i).map(e=>e.value.trim());
+      const sels=[...panel().querySelectorAll(".sl")].sort((a,b)=>a.dataset.i-b.dataset.i).map(e=>e.value);r=checkTpl(it,vals,sels)}
+    else if(it.k==="pick"){const got=[...panel().querySelectorAll(".chip.on")].map(c=>c.dataset.v);r={state:got.length?(setEq(got,it.ans.map(String))?"ok":"wrong"):"blank"}}
+    else r={state:SC.tp?(SC.tp[0]===it.ans[0]&&SC.tp[1]===it.ans[1]?"ok":"wrong"):"blank"};
+    if(r.state==="blank"){fb("info",it.k==="tpl"?"Fill in every box first.":it.k==="tap"?"Tap the screen to place a point first.":"Choose something first.");return}
+    if(r.state==="bad"){fb("info","Type numbers like 3, −2, 5/2 or 0.5. For ∞ type inf.");return}
+    if(r.state==="form"){fb("info",r.msg);return}
+    tries++;
+    if(r.state==="ok"){good();finish(tries===1?"first":"later");return}
+    if(tries<o.tries){jam();if(SC.tp)SC.tpCol="#ff4d4d";fb("bad",`<b>Jammed!</b> ${it.hint||HINT[it.k]}`);return}
+    reveal();finish("missed")};
+  let lastEnter=0;panel().onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const now=performance.now();if(now-lastEnter<400)return;lastEnter=now;
+    const n=$("nxt");if(n&&n.style.display!=="none")n.click();else if($("chk")&&!done)$("chk").click()}}
+
+/* ================= missions ================= */
+const HOW={mc:"Choose the right answer. One try only.",tf:"Choose True or False. One try only.",tap:"Tap the screen to place your point, then press Run machine. Two tries.",
+  pick:"Pick the parts, then press Run machine. Two tries.",tpl:"Fill the boxes, then press Run machine. Two tries. Fractions like 5/2 are fine; for ∞ type inf."};
+function lvM(L,i){const list=MX[L],it=list[i],N=list.length,lv=LEVELS[L];
+  readout(`<b>Mission ${L+1} · ${lv.sec} ${lv.nm}</b> · job ${i+1} of ${N}<br>${HOW[it.k]}`);
+  renderItem(it,{head:`${lv.sec} · ${i+1} of ${N}`,tries:2,col:lv.c,level:i/N,step:1/N,label:"LINE "+lv.sec,title:`${lv.sec} ${lv.nm}`,prog:`Job ${i+1} / ${N}`,
+    onDone:(st,txt)=>record(L,i,st==="first"?100:st==="later"?50:0,st,it.tag,txt.length>70?txt.slice(0,68)+"…":txt),
+    next:()=>i+1<N?lvM(L,i+1):levelEnd(L)})}
+function stars(L){if(L===BOSSL){const b=S.boss;return b>=3000?3:b>=1800?2:b>0?1:0}const s=S.lv[L].score;return s>=.9*MAXES[L]?3:s>=.6*MAXES[L]?2:s>0?1:0}
+function stationSVG(c,n,s){const lamps=[0,1,2].map(i=>`<circle cx="${16+i*22}" cy="104" r="7" fill="${i<s?c:"#26333e"}" stroke="#6b7f8e" stroke-width="1.5"/>`).join("");
+  return`<svg width="76" height="116" viewBox="0 0 76 116"><rect x="4" y="4" width="68" height="88" rx="8" fill="#2a3742" stroke="#6b7f8e" stroke-width="2"/>
+  <rect x="12" y="12" width="52" height="34" rx="4" fill="#061411"/><text x="38" y="37" text-anchor="middle" font-family="Arial" font-weight="700" font-size="19" fill="${c}">${n}</text>
+  <circle cx="38" cy="68" r="15" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="6 4"/><circle cx="38" cy="68" r="5" fill="${c}"/>${lamps}</svg>`}
+function showMap(){show("map");SC={type:"none"};const P=$("stations");P.innerHTML="";
+  LEVELS.forEach((l,i)=>{const s=stars(i),x=30+(i%4)*306,y=86+Math.floor(i/4)*154;
+    const d=el(`<div class="stn" style="left:${x}px;top:${y}px;--c:${l.c}">${stationSVG(l.c,i===BOSSL?"★":l.sec,s)}<div class="tx"><div class="sc">${l.sec}</div><div class="nm">${l.nm}</div><div class="ds">${l.ds}</div><div class="st">${"★".repeat(s)}${"☆".repeat(3-s)}</div></div></div>`);
+    d.onclick=()=>{SFX.click();startLevel(i)};P.appendChild(d)})}
+function startLevel(i){show("play");BOSS=null;SC={type:"none"};if(i===BOSSL)lvBoss();else lvM(i,0)}
+function levelEnd(L){panel().onkeydown=null;SFX.done();const s=stars(L),lv=LEVELS[L];
+  SC={type:"lab",big:"LINE "+lv.sec+"\nBACK ONLINE",col:lv.c,level:1,levelT:1,lamp:"ok",label:"LINE "+lv.sec,title:`${lv.sec} ${lv.nm}`,prog:"Complete",crates:SC.crates||[],spin:.2,belt:3};
+  burst(635,140,null,120);readout(`<b>Mission ${L+1} complete!</b> The ${lv.nm} line is running again.`);
+  panel().innerHTML=`<h4>Mission ${L+1} · ${lv.nm}</h4><div class="q">Score: <b style="color:#ffd166;font-size:30px">${S.lv[L].score}</b> / ${MAXES[L]}<br>
+   <span style="font-size:40px;color:#ffd166;letter-spacing:6px">${"★".repeat(s)}${"☆".repeat(3-s)}</span></div>
+   <div class="row"><button class="btn" id="nx">Next line ▶</button><button class="btn alt" id="rp">Replay</button><button class="btn alt" id="mp">Factory floor</button></div>`;
+  $("nx").onclick=()=>{SFX.click();startLevel(L+1)};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()}}
+
+/* ================= boss ================= */
+const br=(h,v)=>h===0?v:h>0?`(${v} ${M} ${h})`:`(${v} + ${-h})`;// (x − h)
+const brs=(h,v)=>h===0?v:h>0?`${v} ${M} ${h}`:`${v} + ${-h}`;
+const cst=k=>k===0?"":k>0?` + ${k}`:` ${M} ${-k}`;
+const lin=(a,b,v)=>(a===1?"":a===-1?M:ns(a))+(v||"x")+cst(b);
+function quad(a,b,c){let s=(a===1?"":a===-1?M:ns(a))+"x²";if(b)s+=(b>0?" + ":` ${M} `)+(Math.abs(b)===1?"":Math.abs(b))+"x";return s+cst(c)}
+function genBoss(){const k=pick(["eval","vertex","asym","circle","abs","comp","ineq","eo","disc","vary","dom"]);
+  if(k==="eval"){const a=pick([1,2,-1,3]),b=ri(-5,5),c=ri(-6,6),n=ri(-3,3),v=a*n*n+b*n+c;return{k:"tpl",tag:"Evaluate",q:`f(x) = ${quad(a,b,c)}. Find f(${ns(n)}).`,big:`f(x) = ${quad(a,b,c)}\nf(${ns(n)}) = ?`,
+    t:`f(${ns(n)}) = [0]`,ans:[v],show:ns(v),w:`Substitute x = ${ns(n)} into every x.`}}
+  if(k==="vertex"){const h=ri(-5,5),kk=ri(-6,6);return{k:"tpl",tag:"Vertex",q:`Find the vertex of y = ${br(h,"x")}²${cst(kk)}.`,big:`y = ${br(h,"x")}²${cst(kk)}`,
+    t:"vertex ([0], [1])",ans:[h,kk],show:`(${ns(h)}, ${ns(kk)})`,w:"y = (x − h)² + k has vertex (h, k)."}}
+  if(k==="asym"){const a=pick([1,2,3,-1,-2,-4]),h=ri(-4,4),kk=ri(-4,4);const den=brs(h,"x");return{k:"tpl",tag:"Asymptotes",q:`State the asymptotes of y = ${a<0?M:""}${Math.abs(a)}/(${den})${cst(kk)}.`,big:`y = ${a<0?M:""}${Math.abs(a)}/(${den})${cst(kk)}`,
+    t:"vertical x = [0]<br>horizontal y = [1]",ans:[h,kk],show:`x = ${ns(h)}, y = ${ns(kk)}`,w:"The bottom is zero at the vertical asymptote; the added constant is the horizontal one."}}
+  if(k==="circle"){const h=ri(-4,4),kk=ri(-4,4),r=ri(1,6);return{k:"tpl",tag:"Circle",q:`Find the centre and radius of ${br(h,"x")}² + ${br(kk,"y")}² = ${r*r}.`,big:`${br(h,"x")}² + ${br(kk,"y")}² = ${r*r}`,
+    t:"centre ([0], [1]), &nbsp;radius [2]",ans:[h,kk,r],show:`centre (${ns(h)}, ${ns(kk)}), r = ${r}`,w:"(x − h)² + (y − k)² = r²."}}
+  if(k==="abs"){const p=ri(-6,6),q=ri(1,7);return{k:"tpl",tag:"Absolute value",q:`Solve |${brs(p,"x")}| = ${q}.`,big:`|${brs(p,"x")}| = ${q}`,t:"x = [0] &nbsp;or&nbsp; x = [1]",ans:[p-q,p+q],un:[[0,1]],
+    show:`x = ${ns(p-q)} or x = ${ns(p+q)}`,w:`${brs(p,"x")} = ${q} or ${brs(p,"x")} = ${M}${q}.`}}
+  if(k==="comp"){const a=pick([2,3,-2,-1]),b=ri(-5,5),c=pick([1,2,-3,3]),d=ri(-4,4),n=ri(-3,3),gv=c*n+d,v=a*gv+b;return{k:"tpl",tag:"Composite",q:`f(x) = ${lin(a,b)} and g(x) = ${lin(c,d)}. Find f(g(${ns(n)})).`,
+    big:`f(x) = ${lin(a,b)}\ng(x) = ${lin(c,d)}`,t:`f(g(${ns(n)})) = [0]`,ans:[v],show:ns(v),w:`g(${ns(n)}) = ${ns(gv)}, then f(${ns(gv)}) = ${ns(v)}.`}}
+  if(k==="ineq"){let p,q;do{p=ri(-6,6);q=ri(-6,6)}while(p>=q);const lt=Math.random()<.5;const ex=`(${brs(p,"x")})(${brs(q,"x")}) ${lt?"<":">"} 0`;
+    if(lt)return{k:"tpl",tag:"Inequality",q:`Solve ${ex}.`,big:ex,t:"[0] "+IN(0)+" x "+IN(1)+" [1]",ans:[p,q],sels:["<","<"],ty:"dbl",pred:x=>(x-p)*(x-q)<0,show:`${ns(p)} < x < ${ns(q)}`,w:"Concave up: below the axis between the roots."};
+    return{k:"tpl",tag:"Inequality",q:`Solve ${ex}. Put the smaller number first.`,big:ex,t:"x "+IN(0)+" [0] &nbsp;or&nbsp; x "+IN(1)+" [1]",ans:[p,q],sels:["<",">"],ty:"or",pred:x=>(x-p)*(x-q)>0,show:`x < ${ns(p)} or x > ${ns(q)}`,w:"Concave up: above the axis outside the roots."}}
+  if(k==="eo"){const m=ri(1,5);let n;do{n=ri(1,5)}while(n===m);const a=ri(1,4),b=pick([1,2,3,-1,-2]);const pw=e=>e===1?"x":`x<sup>${e}</sup>`;const par=(m%2===0&&n%2===0)?0:(m%2&&n%2)?1:2;
+    return{k:"mc",tag:"Even or odd",q:`Is f(x) = ${a===1?"":a}${pw(m)} ${b<0?M:"+"} ${Math.abs(b)===1?"":Math.abs(b)}${pw(n)} even, odd or neither?`,big:"even, odd or neither?",o:EO,a:par,f:x=>a*x**m+b*x**n,w:"All even powers: even. All odd powers: odd. A mixture: neither."}}
+  if(k==="disc"){const b=ri(-6,6),c=ri(-6,9),d=b*b-4*c;return{k:"mc",tag:"Discriminant",q:`How many distinct real roots does ${quad(1,b,c)} = 0 have?`,big:`${quad(1,b,c)} = 0`,o:["Two","One","None"],a:d>0?0:d===0?1:2,disc:d,w:`Δ = b² − 4ac = ${ns(d)}.`}}
+  if(k==="vary"){const kk=ri(1,4),x0=ri(1,4),x1=ri(2,6),y0=kk*x0*x0,y1=kk*x1*x1;return{k:"tpl",tag:"Variation",q:`y varies directly with x². If y = ${y0} when x = ${x0}, find y when x = ${x1}.`,big:`y = kx²\nx = ${x0}, y = ${y0}`,
+    t:"y = [0]",ans:[y1],show:`y = ${y1}`,w:`k = ${y0}/${x0*x0} = ${kk}, so y = ${kk} × ${x1*x1} = ${y1}.`}}
+  const a=ri(-5,5);if(Math.random()<.5)return{k:"tpl",tag:"Domain",q:`Find the domain of f(x) = √(${brs(a,"x")}). For ∞ type inf.`,big:`f(x) = √(${brs(a,"x")})`,t:"Domain "+IV(0,0),ans:[a,"inf"],sels:["[",")"],pred:x=>x-a>=0,ty:"iv",
+    show:`[${ns(a)}, ∞)`,w:"The number under the root must be at least 0."};
+  return{k:"tpl",tag:"Domain",q:`f(x) = 1/(${brs(a,"x")}) is defined for all real x except which value?`,big:`f(x) = 1/(${brs(a,"x")})`,t:"x ≠ [0]",ans:[a],pred:x=>x-a!==0,show:`x ≠ ${ns(a)}`,w:"The bottom cannot be zero."}}
+let BOSS=null;
+function lvBoss(){panel().onkeydown=null;BOSS=null;SC={type:"lab",big:"OVERDRIVE\nSHIFT",col:"#ff5d5d",level:0,levelT:0,lamp:"idle",label:"ALL LINES",title:"Overdrive Shift",prog:"Boss round",crates:[]};
+  readout(`<b>Mission 16 · Overdrive Shift</b><br>3 minutes, 3 fuses. Each right answer scores 100 × your streak bonus (up to ×3). A wrong answer blows a fuse.`);
+  panel().innerHTML=`<h4>Overdrive Shift</h4><div class="q">Answer as many as you can in 3 minutes. Mixed jobs from the whole of Chapter 2. One try each.</div>
+    <button class="big" id="bgo" style="margin-top:10px;font-size:22px">Start the shift ▶</button><div class="q" style="margin-top:24px;font-size:17px;color:#a9b8c4">Best score so far: ${S.boss}</div>`;
+  $("bgo").onclick=()=>{SFX.click();BOSS={t0:performance.now(),dur:180000,lives:3,streak:0,score:0,n:0,right:0,over:false};nextBoss()}}
+function nextBoss(){if(!BOSS||BOSS.over)return;const it=genBoss();BOSS.it=it;const mult=BOSS.streak>=6?3:BOSS.streak>=3?2:1;
+  renderItem(it,{head:`Overdrive · streak ×${mult}`,tries:1,col:"#ff5d5d",level:Math.min(1,BOSS.right/20),step:.05,auto:true,label:"ALL LINES",
+    onDone:async st=>{if(!BOSS||BOSS.over)return;BOSS.n++;
+      if(st==="first"){BOSS.streak++;BOSS.right++;const m=BOSS.streak>=6?3:BOSS.streak>=3?2:1;BOSS.score+=100*m;await new Promise(r=>setTimeout(r,900))}
+      else{BOSS.streak=0;BOSS.lives--;SFX.hit();await new Promise(r=>setTimeout(r,2200))}
+      if(!BOSS||BOSS.over)return;if(BOSS.lives<=0)return endBoss();nextBoss()}})}
+function endBoss(){if(!BOSS||BOSS.over)return;BOSS.over=true;S.boss=Math.max(S.boss,BOSS.score);save();updScore();SFX.done();panel().onkeydown=null;
+  SC.big="SHIFT OVER\nScore "+BOSS.score;SC.gr=null;SC.map=null;SC.tbl=null;SC.type="lab";
+  panel().innerHTML=`<h4>Shift over</h4><div class="q">Score: <b style="color:#ffd166;font-size:30px">${BOSS.score}</b><br>${BOSS.right} right out of ${BOSS.n}.<br>Best: ${S.boss}</div>
+   <div class="row"><button class="btn" id="again">Play again</button><button class="btn alt" id="rep">Shift report</button></div>`;
+  $("again").onclick=()=>{SFX.click();lvBoss()};$("rep").onclick=()=>{SFX.click();showReport()}}
+
+/* ================= report ================= */
+function rank(t){const Mx=MAXES.reduce((a,b)=>a+b,0);return t>=.85*Mx+1500?"Factory Director":t>=.7*Mx?"Chief Engineer":t>=.5*Mx?"Engineer":t>=.25*Mx?"Technician":"Apprentice"}
+function showReport(){show("report");SC={type:"none"};const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>${i+1}. ${l.sec} ${l.nm}</td><td>${i<BOSSL?S.lv[i].score+" / "+MAXES[i]:"best "+S.boss}</td><td style="color:#ffd166">${"★".repeat(stars(i))}${"☆".repeat(3-stars(i))}</td></tr>`).join("");
+  const rev=[];S.lv.slice(0,BOSSL).forEach((lv,L)=>Object.values(lv.res).forEach(r=>{if(r.status!=="first")rev.push(`${LEVELS[L].sec} · ${r.tag} · ${r.txt} <span style="color:${r.status==="missed"?"#ff8fa3":"#ffd166"}">(${r.status==="missed"?"missed":"needed a second try"})</span>`)}));
+  $("repbox").innerHTML=`<h3>Shift report</h3><table><tr><th>Line</th><th>Score</th><th>Lamps</th></tr>${rows}<tr><th>Total</th><th>${t}</th><th></th></tr></table>
+   <div class="rank">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join("<br>"):"Nothing yet: every job so far was right on the first try."}</div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="rmap">Factory floor</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";b.style.background="#d9536a";return}
+    S.lv=fixLv([]);S.boss=0;save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();load();updScore();
+$("start").onclick=()=>{SFX.click();showMap()};$("tomap").onclick=()=>{SFX.click();if(BOSS&&!BOSS.over)endBoss();BOSS=null;showMap()};$("torep").onclick=()=>{SFX.click();showReport()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+requestAnimationFrame(frame);
+window.FF={MX,MAXES,LEVELS,checkTpl,genBoss,parseAns,S,startLevel,showMap,showReport,lvM,levelEnd,sc:()=>SC,gmap,SCR,tapAt};
+</script>
+</body>
+</html>

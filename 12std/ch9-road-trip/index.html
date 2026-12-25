@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road Trip · Chapter 9 Rates</title>
+<meta name="claude:search" content="A campervan road-trip maths game for Chapter 9 Rates, Year 12 Mathematics Standard 2: rate problems, unit pricing, speed and fuel consumption, distance-time graphs, converting rates, electricity usage and appliance costs.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#14324a;overflow:hidden;font-family:"Trebuchet MS",Verdana,Arial,sans-serif;color:#203040;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;background:linear-gradient(#8fd3f4,#fbe3b0 62%,#e9b872);border-radius:10px}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 18px;gap:12px;background:#14324a;color:#fff}
+#top .logo{font-weight:900;font-size:24px;letter-spacing:3px;color:#ffd166}
+#top .sub{font-size:15px;color:#cfe4f2}
+#top .grow{flex:1}
+#score{font-size:18px;font-weight:700;color:#ffd166;margin-right:8px}
+.tbtn{background:#24506e;border:1px solid #5b8fb2;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#cfe4f2;background:#14324a;display:flex;align-items:center;padding:0 18px}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+.big{display:inline-block;font:inherit;font-size:24px;font-weight:700;padding:14px 46px;border-radius:40px;border:3px solid #fff;cursor:pointer;color:#fff;background:#e4572e;box-shadow:0 5px 0 #9c3a1c}
+#title .box{position:absolute;left:190px;top:34px;width:900px;text-align:center}
+#title h1{font-size:92px;letter-spacing:8px;color:#fff;text-shadow:0 6px 0 #e4572e,0 12px 0 #14324a33}
+#title h2{font-size:23px;color:#14324a;margin-top:12px}
+#title p{font-size:20px;line-height:1.55;margin:14px auto 22px;max-width:780px;background:#fffdf5e8;border-radius:14px;padding:14px 22px}
+#title svg{position:absolute;left:0;bottom:0}
+#map h3{position:absolute;left:0;top:12px;width:1280px;text-align:center;font-size:30px;color:#14324a}
+#map .hint{position:absolute;left:0;top:52px;width:1280px;text-align:center;font-size:17px}
+#map>svg{position:absolute;left:0;top:0}
+.card{position:absolute;width:270px;height:234px;border-radius:16px;background:#fffdf5;border:4px solid var(--c);text-align:center;cursor:pointer;padding:8px;box-shadow:0 7px 0 #0002;transition:transform .15s;font:inherit;color:inherit}
+.card:hover{transform:translateY(-5px)}
+.card .sc{display:inline-block;background:#2e7d4f;color:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #2e7d4f;border-radius:6px;font-weight:700;font-size:15px;padding:2px 12px;margin-top:4px}
+.card .nm{font-size:20px;font-weight:700;margin-top:10px;line-height:1.2;height:50px;display:flex;align-items:center;justify-content:center}
+.card .ds{font-size:14px;color:#566;height:36px;line-height:1.25}
+.card svg{display:block;margin:0 auto}
+.card .st{font-size:24px;color:#e8a100;letter-spacing:4px}
+#torep{position:absolute;left:545px;top:664px;width:190px}
+#view{position:absolute;left:16px;top:12px;width:764px;height:506px;border-radius:14px;overflow:hidden;background:#fffdf5;border:3px solid #14324a}
+#road{position:absolute;left:16px;top:528px;width:764px;height:176px;border-radius:14px;overflow:hidden;border:3px solid #14324a;background:#bfe6f8}
+#panel{position:absolute;left:794px;top:12px;width:470px;height:692px;border-radius:14px;background:#fffdf5;border:3px solid #14324a;padding:14px 18px;overflow-y:auto}
+#panel h4{font-size:15px;color:#2e6f8e;text-transform:uppercase;letter-spacing:1px}
+#panel .tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;background:#2e7d4f;border-radius:6px;padding:2px 9px}
+#panel .q{font-size:19px;line-height:1.45;margin:9px 0 10px}
+.tpl{font-size:19px;line-height:2.3;margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:#fdf0d0;border:2px dashed #c98f2c}
+.bx{width:104px;font:inherit;font-size:19px;padding:4px 6px;border-radius:7px;border:2px solid #56708a;background:#fff;color:#123;text-align:center;vertical-align:middle}
+sup .bx{width:56px;font-size:16px}
+.sl{font:inherit;font-size:18px;padding:3px;border-radius:7px;border:2px solid #56708a;background:#fff;color:#123}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:17px;font-weight:700;padding:10px 18px;border-radius:9px;border:0;cursor:pointer;background:#e4572e;color:#fff}
+.btn.alt{background:#24506e}
+.fb{margin-top:10px;font-size:16px;line-height:1.45;padding:9px 12px;border-radius:9px;display:none}
+.fb.on{display:block}
+.fb.good{background:#dff5e4;border:2px solid #2e9e57}
+.fb.bad{background:#fde2dc;border:2px solid #d0442a}
+.fb.info{background:#fdf0d0;border:2px solid #c98f2c}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:18px;padding:10px 14px;margin:6px 0;border-radius:9px;border:2px solid #56708a;background:#fff;color:#123;cursor:pointer}
+.opt:hover{background:#e6f2fa}
+.opt.right{background:#dff5e4;border-color:#2e9e57}
+.opt.wrong{background:#fde2dc;border-color:#d0442a}
+table.bk{border-collapse:collapse;margin:0 auto;font-size:20px;background:#fff}
+table.bk caption{font-weight:700;font-size:22px;padding:8px}
+table.bk th,table.bk td{border:2px solid #56708a;padding:9px 14px;text-align:center}
+table.bk th{background:#cfe8f5}
+.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:12px}
+#view svg{display:block}
+#report .box{position:absolute;left:220px;top:10px;width:840px;padding:14px 30px;border-radius:16px;background:#fffdf5;border:3px solid #14324a;height:696px}
+#report h3{font-size:28px}
+#report table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+#report td,#report th{padding:3px 6px;border-bottom:1px solid #ccd;text-align:left}
+#report .rank{font-size:21px;color:#2e7d4f;margin-top:8px;font-weight:700}
+#report .rev{margin-top:6px;font-size:13.5px;line-height:1.4;height:130px;overflow-y:auto}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.bob{animation:bob .5s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.go .wheel{animation:spin .4s linear infinite;transform-origin:center;transform-box:fill-box}
+#van{transition:transform 1.4s ease-in-out}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div id="top"><div class="logo">ROAD TRIP</div><div class="sub">Chapter 9 · Rates</div><div class="grow"></div>
+  <div id="score">Points 0</div><button class="tbtn" id="snd" aria-pressed="false">Sound: off</button><button class="tbtn" id="tomap">Trip map</button></div>
+<div class="screen on" id="title"></div>
+<div class="screen" id="map"></div>
+<div class="screen" id="play"><div id="view"></div><div id="road"></div><div id="panel"></div></div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 12 Mathematics Standard 2</div>
+</div></div>
+<script>
+"use strict";
+/* ================= ROAD TRIP DATA: Chapter 9 Rates ================= */
+/* box: N(answer,tol) ; templates use [i] for boxes and {s0:a|b} for menus */
+const tpl=(tag,q,t,ans,show,w,ex)=>Object.assign({k:"tpl",tag,q,t,ans,show,w},ex||{});
+const mc=(tag,q,o,a,w,ex)=>Object.assign({k:"mc",tag,q,o,a,w},ex||{});
+const tb=(head,rows,cap)=>`<table class="bk">${cap?`<caption>${cap}</caption>`:""}<tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const HM="[0] h [1] min";
+
+/* ---------- distance-time graphs ---------- */
+const G1={x:6.5,y:9,sx:.5,sy:1,yl:"km",xt:["10 am","11 am","12","1 pm","2 pm","3 pm","4 pm"],s:[{p:[[0,0],[1.5,6],[3.5,6],[4,4],[4.5,4],[6,0]]}],cap:"Jamiela's journey (distance from home)"};
+const G2={x:5.4,y:28,sx:.5,sy:4,yl:"km",xt:["10 am","11 am","12","1 pm","2 pm","3 pm"],s:[{p:[[0,0],[1,16],[2.25,24],[2.75,24],[4,12],[5,0]]}],cap:"Minh's cycling trip (distance from home)"};
+const G3={x:9,y:9,sx:1,sy:1,yl:"distance",xl:"time",noT:1,s:[{p:[[0,0],[2,9]],c:"g"},{p:[[0,0],[2,3],[6,3],[8,0]]}],lab:[[4,3,"A",0,-10],[1,1.5,"B",-16,-4],[6.6,7.2,"C",0,0],[1.45,7.4,"D",-20,0],[7,1.5,"E",16,-4]],fn:[{f:x=>.15*x*x+.1*x,a:0,b:7.3,c:"r"}],cap:"Match the sections A to E"};
+const G4={x:6.6,y:55,sx:1,sy:10,yl:"km",xl:"hours",s:[{p:[[0,0],[2,20],[4,20],[6,50]]}]};
+const G5={x:6.5,y:60,sx:1,sy:10,yl:"km",xl:"hours",s:[], fn:[{f:x=>60*(1-Math.exp(-x/1.9)),a:0,b:6}],cap:"Distance travelled by an object"};
+const G7={x:5.4,y:32,sx:1,sy:5,yl:"km",xt:["17:00","17:15","17:30","17:45","18:00","18:15"],s:[{p:[[0,0],[1,5],[3,25],[3.5,25],[5,0]]}],cap:"Violet's bike ride (distance from home)"};
+const G9={lg:[2.3,66],x:5.5,y:260,sx:1,sy:40,yl:"km from Macquarie",xt:["8 am","9 am","10 am","11 am","12","1 pm"],s:[{p:[[0,240],[3,120],[3.5,120],[5,0]],n:"Nina (solid)"},{p:[[0,0],[1,80],[1.25,80],[2.25,180],[3.25,180],[3.75,240]],c:"r",d:1,n:"Sam (dashed)"}]};
+const G11={lg:[5.4,12],x:8.6,y:45,sx:1,sy:5,yl:"km",xt:["9","10","11","12","1","2","3","4","5 pm"],s:[{p:[[0,0],[1,10],[3,10],[4,15],[5,30],[6,40],[8,40]],n:"Annalise (solid)"},{p:[[0,0],[8,40]],c:"r",d:1,n:"Yolanda (dashed)"}]};
+const G12={x:108,y:21,sx:10,sy:2,yl:"km from home",xl:"minutes",s:[{p:[[0,4],[20,6],[30,8],[40,8],[50,16],[70,16],[100,0]]}],cap:"Kiyah's journey (the finished graph)"};
+const GT={x:112,y:48,sx:10,sy:10,yl:"m",xl:"seconds",s:[{p:[[0,0],[20,10],[40,10],[60,40],[100,0]]}],cap:"Movement of an object"};
+const GT7={x:45,y:36,sx:5,sy:6,yl:"km",xl:"minutes",s:[{p:[[0,0],[10,6],[20,18],[30,24],[40,32]]}],cap:"The car's journey from the table"};
+
+const PIE1=[["Home office",28],["Bath/laundry",14],["Dryer",9],["Refrigerator",6],["Kids bedrooms",17],["Cooking range",6],["Washing",4],["Bath heating",4],["Dishwasher",4],["Living room",4],["Other",4]];
+const PIE9=[["Space heating",31],["Other",4],["Computers",6],["Cooking",4],["Cleaning",5],["Electronics",7],["Refrigeration",8],["Lighting",11],["Water heating",12],["Space cooling",12]];
+const BAR=[["Cooking",4],["Lighting",7],["Fridges",7],["Other",16],["Standby",3],["Heating/cooling",38],["Water heating",25]];
+const FUEL=tb(["L/100 km","Average","City","Highway"],[["Ford Everest","9.0","10.5","7.5"],["Toyota Camry","7.0","8.5","6.0"],["Mitsubishi Triton","8.7","10.5","7.5"],["Volkswagen Golf","6.0","7.2","5.0"]]);
+const SHOPS=(a,b)=>tb(["Item","Sols","Baldy","GIA","Bullworths"],[a].concat(b?[b]:[]));
+const BILL=tb(["Account summary",""],[["Previous balance","$825.79"],["Payments received to 08/03","$825.79 CR"],["Bill period 17 Feb to 19 May (92 days)","$1289.87"],["<b>Total amount due (incl. GST)</b>","<b>$1289.87</b>"]],"Electricity bill");
+const BILL2=tb(["Charge","Units","Price","Amount"],[["Peak","1297 kWh","$0.583","?"],["Off peak","386 kWh","$0.159","$61.37"],["Supply charge","92 days","$0.9173","$84.39"]],"Charges on the bill");
+const TAR=tb(["Tariff (including GST)","cents"],[["Off-peak, per kWh","21.384"],["Supply charge, per day","95.163"],["Domestic first 1000 kWh, per kWh","26.906"],["Next 750 kWh, per kWh","26.026"],["Remaining usage, per kWh","24.398"]]);
+const TAR2=tb(["Tariff (excluding GST)","cents"],[["Off-peak, per kWh","15.862"],["Domestic first 1750 kWh, per kWh","27.906"],["Remaining usage, per kWh","25.462"],["Supply charge, per day","70.763"]]);
+
+const MX=[
+/* ---- 9.01 Rate problems ---- */
+[tpl("Book 9.01 Example 1","A hose delivers 3840 L of water in one hour. Find the flow rate in L/min.","flow rate = [0] L/min",[64],"64 L/min","One hour is 60 minutes: 3840 ÷ 60 = 64.",{big:"3840 L in 1 hour"}),
+ tpl("Book 9.01 Example 1","35 L of petrol costs $74.20. Express this rate in cents per litre.","[0] c/L",[212],"212 c/L","$74.20 = 7420 c, and 7420 ÷ 35 = 212.",{big:"$74.20 for 35 L",u:["c"]}),
+ tpl("Book 9.01 Example 2","Rai's heart beats 72 times per minute. How many minutes does it take to beat 2052 times?","[0] minutes",[28.5],"28.5 minutes","time = beats ÷ rate = 2052 ÷ 72 = 28.5."),
+ tpl("Book 9.01 Q4","Steve scored 42 runs in 8 overs. Calculate his run rate.","[0] runs per over",[5.25],"5.25 runs per over","42 ÷ 8 = 5.25."),
+ tpl("Book 9.01 Q6","Steak costs $4.55 for 160 g. Write this as a rate in $/kg, to the nearest cent.","$[0] per kg",[28.44],"$28.44/kg","160 g = 0.16 kg, so $4.55 ÷ 0.16 = $28.44.",{u:["$"],tol:.005}),
+ tpl("Book 9.01 Q8","Australia's area is 7 682 300 km² and its population is 27 641 662. Find the population density, correct to 2 decimal places.","[0] persons/km²",[3.60],"3.60 persons/km²","27 641 662 ÷ 7 682 300 = 3.598…, which is 3.60.",{tol:.001,big:"27 641 662 people\n7 682 300 km²"}),
+ tpl("Book 9.01 Q9","A bus travels at 96 km/h.<br>(a) How far does it travel in 3½ hours?<br>(b) How long does it take to travel 480 km?","(a) [0] km<br>(b) [1] hours",[336,5],"(a) 336 km (b) 5 h","(a) 96 × 3.5 = 336. (b) 480 ÷ 96 = 5.",{big:"96 km/h"}),
+ tpl("Book 9.01 Q10","Jake types 64 words per minute. How long will a 1500-word essay take, to the nearest minute?","[0] minutes",[23],"23 minutes","1500 ÷ 64 = 23.4375, about 23 minutes."),
+ tpl("Book 9.01 Q12","A 38 kL pool is filled at 50 L/min. How long does it take?",HM,[12,40],"12 h 40 min","38 000 L ÷ 50 = 760 min = 12 h 40 min.",{big:"38 kL at 50 L/min"}),
+ tpl("Book 9.01 Q14","Mickey exchanged A$750 for US$472.50. Convert US$200 to Australian dollars, to the nearest cent.","A$[0]",[317.46],"A$317.46","A$1 = 472.50 ÷ 750 = US$0.63, so US$200 = 200 ÷ 0.63 = A$317.46.",{u:["$"],tol:.005,big:"A$750 = US$472.50"}),
+ tpl("Book 9.01 Q17","Fertiliser is spread at 5 kg per 100 m² on a lawn 11 m by 7.5 m.<br>(a) How much is needed, to the nearest 0.1 kg?<br>(b) How many whole treatments does a 25 kg bag give?","(a) [0] kg<br>(b) [1] times",[4.1,6],"(a) 4.1 kg (b) 6 times","Area 82.5 m², so 0.05 × 82.5 = 4.125 kg. Then 25 ÷ 4.125 = 6.06, so 6 times.",{tol:[.03,0]}),
+ mc("Book 9.01 Q19","A train leaves Hornsby at 9:27 am and reaches Central at 10:19 am, after 34 km. Its average speed, to the nearest km/h, is:",["33 km/h","37 km/h","39 km/h","42 km/h"],2,"52 minutes is 52/60 h, and 34 ÷ (52/60) = 39.2."),
+ tpl("Book 9.01 Q21","A kangaroo hops at 22 km/h. How many seconds does it take to cover 500 m? Nearest second.","about [0] seconds",[82],"about 82 s","0.5 km ÷ 22 km/h = 0.022 72… h; × 3600 = 81.8 s.",{big:"Kangaroo crossing\n22 km/h"})],
+/* ---- 9.02 Unit pricing ---- */
+[tpl("Book 9.02 Example 3","The same cooking oil comes as 500 mL for $4.75 or 750 mL for $6.45. Find each unit price per 100 mL (nearest cent), then choose the better buy.","500 mL: $[0]<br>750 mL: $[1]<br>better buy: {s0:500 mL|750 mL}",[.95,.86],"$0.95 and $0.86 per 100 mL, so 750 mL","$4.75 ÷ 5 = $0.95 and $6.45 ÷ 7.5 = $0.86.",{sels:["750 mL"],u:["$","$"],tol:.005,big:"500 mL $4.75\n750 mL $6.45"}),
+ mc("Book 9.02 Example 4","Which size of fruit juice is the best buy?",["Small pack","Bottle","Large carton"],2,"Per mL: 0.643 c, 0.642 c and 0.489 c. The large carton is cheapest.",{dg:tb(["Size","Price","Volume"],[["Small pack","$1.80","280 mL"],["Bottle","$3.85","600 mL"],["Large carton","$8.55","1.75 L"]],"Fruit juice")}),
+ mc("Book 9.02 Q1","A 1 kg tub of ice cream costs $10.95. A 300 g carton of the same ice cream costs $3.25. Which is the better buy?",["The 1 kg tub","The 300 g carton"],1,"Per 100 g: $1.095 for the tub and $1.083 for the carton.",{big:"1 kg $10.95\n300 g $3.25"}),
+ mc("Book 9.02 Q2","Which packet of biscuits is the best buy?",["Regular: 600 g for $4.55","Family: 1 kg for $7.65","Snack: 325 g for $2.60"],0,"Per 100 g: 75.8 c, 76.5 c and 80 c. Regular is cheapest."),
+ tpl("Book 9.02 Q3","Carpet for a 4 m by 5 m room: quote A is $4130 for the room, quote B is $185 per m². Find A's price per m² and pick the better buy.","A: $[0] per m²<br>better buy: {s0:A|B}",[206.5],"$206.50 per m², so B","4130 ÷ 20 = $206.50, which is more than $185.",{sels:["B"],u:["$"],tol:.005}),
+ mc("Book 9.02 Q4","Which size of aluminium foil is the best value?",["$4.95 for 20 m","$7.35 for 30 m","$1.35 for 5 m","$3.75 for 15 m"],1,"Per metre: 24.75 c, 24.5 c, 27 c and 25 c."),
+ tpl("Book 9.02 Q6","Toothpaste: 250 g for $7.65 or 400 g for $11.25. Find each price per 100 g (nearest cent).","250 g: $[0]<br>400 g: $[1]<br>buy: {s0:250 g|400 g}",[3.06,2.81],"$3.06 and $2.81 per 100 g, so 400 g","$7.65 ÷ 2.5 = $3.06 and $11.25 ÷ 4 = $2.81.",{sels:["400 g"],u:["$","$"],tol:.005}),
+ mc("Book 9.02 Q8","Which brand of rice is the best buy?",["Super Grain: 400 g for $1.75","Wonder Bowl: 600 g for $2.60","Hearty White: 1 kg for $4.45","The Rice Stuff: 20 kg for $84.70"],3,"Per 100 g: 43.75 c, 43.3 c, 44.5 c and 42.35 c."),
+ mc("Book 9.02 Q9","Which jar is the best value?",["235 g for $6.30","175 g for $4.80","115 g for $2.70"],2,"Per 100 g: 268 c, 274 c and 235 c.",{big:"235 g $6.30\n175 g $4.80\n115 g $2.70"}),
+ tpl("Book 9.02 Q12","Soft drink: 3 bottles of 1 L for $6.70, or 24 cans of 330 mL for $13.60. Find each price per litre (nearest cent).","bottles: $[0] per L<br>cans: $[1] per L",[2.23,1.72],"$2.23 and $1.72 per L, so the cans","6.70 ÷ 3 = 2.23, and 24 × 0.33 = 7.92 L, so 13.60 ÷ 7.92 = 1.72.",{u:["$","$"],tol:.005}),
+ mc("Book 9.02 Q13","Which shop sells salt the most cheaply per 100 g?",["Sols","Baldy","GIA","Bullworths"],3,"Cents per 100 g: 38, 38.5, 40 and 37.5.",{dg:SHOPS(["Salt","500 g $1.90","195 g 75c","100 g 40c","1 kg $3.75"])}),
+ mc("Book 9.02 Q13","Which shop sells juice the most cheaply per 100 mL?",["Sols","Baldy","GIA","Bullworths"],2,"Cents per 100 mL: 80, 68, 40 and 70.",{dg:SHOPS(["Juice","250 mL $2.00","500 mL $3.40","1 L $4.00","200 mL $1.40"])}),
+ tpl("Book 9.02 Q14","26 T-shirts at $27.50 each. A: pay for 2, get 1 free. B: 20% off every shirt. C: 3 free for every 5 sold. Find each total cost.","A: $[0]<br>B: $[1]<br>C: $[2]<br>cheapest: {s0:A|B|C}",[495,572,467.5],"$495, $572, $467.50, so C","A: pay for 18. B: 26 × 27.50 × 0.8. C: pay for 17.",{sels:["C"],u:["$","$","$"],tol:.005})],
+/* ---- 9.03 Speed and fuel consumption ---- */
+[tpl("Book 9.03 Example 5","Bela drives 877 km from Melbourne to Sydney at 94 km/h. How long does it take, to the nearest minute?",HM,[9,20],"9 h 20 min","877 ÷ 94 = 9.3297… h, and 0.3297 × 60 = 19.8 min.",{big:"Sydney 877 km\n94 km/h"}),
+ tpl("Book 9.03 Example 6","A full 42 L tank takes Ali's car 560 km.<br>(a) Fuel consumption?<br>(b) Distance on 12 L?<br>(c) Fuel for 1530 km?","(a) [0] L/100 km<br>(b) [1] km<br>(c) [2] L",[7.5,160,114.75],"(a) 7.5 (b) 160 km (c) 114.75 L","42 ÷ 5.6 = 7.5. Then 12 × 100 ÷ 7.5 = 160 and 15.3 × 7.5 = 114.75.",{big:"42 L → 560 km"}),
+ tpl("Book 9.03 Q2","Liam ran 36 km in 2¼ hours.<br>(a) His average speed?<br>(c) At this speed, how long for 22 km, to the nearest minute?","(a) [0] km/h<br>(c) [1] h [2] min",[16,1,23],"(a) 16 km/h (c) 1 h 23 min","36 ÷ 2.25 = 16. 22 ÷ 16 = 1.375 h = 1 h 22.5 min.",{tol:[0,0,.5]}),
+ mc("Book 9.03 Q3","93 km in 1 h 30 min. The average speed is:",["60 km/h","61 km/h","62 km/h","63 km/h"],2,"93 ÷ 1.5 = 62."),
+ tpl("Book 9.03 Q4","A ship covers 311.85 nautical miles between 8:00 am and 6:30 pm. Find its speed in knots.","[0] knots",[29.7],"29.7 knots","10.5 hours, and 311.85 ÷ 10.5 = 29.7.",{big:"8:00 am to 6:30 pm\n311.85 nautical miles"}),
+ tpl("Book 9.03 Q6","Use the table.<br>(a) How far can a Ford Everest go on an 80 L tank at average consumption? (1 decimal place)<br>(b) Fuel used by a Camry over 732 km at average consumption? (1 decimal place)","(a) [0] km<br>(b) [1] L",[888.9,51.2],"(a) 888.9 km (b) 51.2 L","80 ÷ 9.0 × 100 = 888.9 and 7.32 × 7.0 = 51.24.",{dg:FUEL,tol:[.05,.05]}),
+ tpl("Book 9.03 Q6","How far can a Mitsubishi Triton travel on 40 L, in the city and on the highway? (1 decimal place)","city: [0] km<br>highway: [1] km",[381,533.3],"381.0 km and 533.3 km","40 ÷ 10.5 × 100 = 380.95 and 40 ÷ 7.5 × 100 = 533.33.",{dg:FUEL,tol:[.05,.05]}),
+ tpl("Book 9.03 Q7","A spacecraft travels at 12 km/s.<br>(a) Distance in one hour?<br>(b) Days to travel 78 300 000 km? (2 decimal places)","(a) [0] km<br>(b) [1] days",[43200,75.52],"(a) 43 200 km (b) 75.52 days","12 × 3600 = 43 200. 78 300 000 ÷ 43 200 = 1812.5 h = 75.52 days.",{tol:[0,.005]}),
+ tpl("Book 9.03 Q11","A ute uses 11.5 L/100 km. How far can it go on 64 L, to the nearest kilometre?","[0] km",[557],"557 km","64 ÷ 11.5 × 100 = 556.52, which rounds to 557 (the book's key says 556).",{tol:.5,big:"11.5 L/100 km\n64 L in the tank"}),
+ tpl("Book 9.03 Q12","A Mazda uses 6.9 L/100 km.<br>(a) Fuel for 980 km, to the nearest litre?<br>(b) Distance on 55 L, to the nearest km?","(a) [0] L<br>(b) [1] km",[68,797],"(a) 68 L (b) 797 km","6.9 × 9.8 = 67.62 and 55 ÷ 6.9 × 100 = 797.1.",{tol:[.5,.5]}),
+ tpl("Book 9.03 Q13","Jacob cycled 24 km out at 16 km/h and back at 12 km/h.<br>(a) Total time?<br>(b) Average speed for the whole ride, nearest km/h?","(a) [0] hours<br>(b) [1] km/h",[3.5,14],"(a) 3.5 h (b) 14 km/h","1.5 + 2 = 3.5 h, and 48 ÷ 3.5 = 13.7.",{tol:[0,.5]}),
+ tpl("Book 9.03 Q15","It is 5 km to the beach. Bindi rides at 12 km/h and Chandler jogs at 8 km/h. How many minutes before Chandler does Bindi arrive?","[0] minutes",[12.5],"12.5 minutes","Bindi takes 25 min and Chandler 37.5 min."),
+ tpl("Book 9.03 Q16","A car uses 10.9 L/100 km and petrol is $2.19/L.<br>(a) Litres bought for $60, 1 decimal place?<br>(b) Distance on that fuel, nearest km?","(a) [0] L<br>(b) [1] km",[27.4,251],"(a) 27.4 L (b) 251 km","60 ÷ 2.19 = 27.397, and 27.397 ÷ 10.9 × 100 = 251.3.",{tol:[.05,.5],big:"$2.19 per litre"}),
+ tpl("Book 9.03 Q18","A satellite orbits 750 km above Earth (radius 6400 km) at 25 000 km/h.<br>(a) Orbit length using C = 2πr, 2 decimal places?<br>(b) Time for one orbit, nearest minute?","(a) [0] km<br>(b) [1] h [2] min",[44924.77,1,48],"(a) 44 924.77 km (b) 1 h 48 min","r = 7150, so C = 2π × 7150. C ÷ 25 000 = 1.797 h.",{tol:[.5,0,.5]})],
+/* ---- 9.04 Distance-time graphs ---- */
+[tpl("Book 9.04 Example 7","(a) At what time did Violet stop for a rest?<br>(b) What total distance did she travel?","(a) [0] : [1] (24-hour time)<br>(b) [2] km",[17,45,50],"(a) 17:45 (b) 50 km","The flat part starts at 17:45. She went 25 km out and 25 km back.",{g:G7}),
+ tpl("Book 9.04 Example 7","Find Violet's average speed between 17:15 and 17:45.","[0] km/h",[40],"40 km/h","From 5 km to 25 km in half an hour: 20 ÷ 0.5 = 40.",{g:G7}),
+ tpl("Book 9.04 Q1","(a) When did the journey start?<br>(b) Her speed before the first stop?<br>(e) Total distance travelled?","(a) [0] am<br>(b) [1] km/h<br>(e) [2] km",[10,4,12],"(a) 10 am (b) 4 km/h (e) 12 km","The graph starts at 10 am. 6 km in 1½ h is 4 km/h. 6 km out and 6 km back.",{g:G1}),
+ tpl("Book 9.04 Q2","(b) Minh's speed (i) in the first hour (ii) over the next 1¼ hours<br>(c) His furthest distance from home","(i) [0] km/h<br>(ii) [1] km/h<br>(c) [2] km",[16,6.4,24],"16 km/h, 6.4 km/h, 24 km","16 ÷ 1 = 16 and (24 − 16) ÷ 1.25 = 6.4. The highest point is 24 km.",{g:G2}),
+ tpl("Book 9.04 Q3","Match each description to a section.","moving away at high speed: {s0:A|B|C|D|E}<br>heading back to the start: {s1:A|B|C|D|E}<br>moderate constant speed away: {s2:A|B|C|D|E}<br>at rest: {s3:A|B|C|D|E}<br>increasing speed: {s4:A|B|C|D|E}",[],"D, E, B, A, C","Steep means fast, falling means heading back, flat means at rest and a curve getting steeper means speeding up.",{sels:["D","E","B","A","C"],g:G3}),
+ tpl("Book 9.04 Q4","Describe the speed: find the speed in the first 2 hours and in the last 2 hours.","first: [0] km/h<br>last: [1] km/h",[10,15],"10 km/h, then stopped, then 15 km/h","20 ÷ 2 = 10, then flat, then 30 ÷ 2 = 15.",{g:G4}),
+ mc("Book 9.04 Q5","What does this graph say about the object's speed?",["The speed is increasing","The speed is constant","The speed is decreasing: the object is slowing down","The object is stopped"],2,"The gradient is the speed, and the curve gets flatter.",{g:G5}),
+ tpl("Book 9.04 Q9","(d) How long did Sam (dashed) stop in total?<br>(e) Sam's speed between stops?<br>(f) Nina's speed just before arriving?","(d) [0] minutes<br>(e) [1] km/h<br>(f) [2] km/h",[75,100,80],"75 min, 100 km/h, 80 km/h","Sam stops 15 min and 1 h. He covers 100 km in 1 h. Nina covers 120 km in 1.5 h.",{g:G9}),
+ tpl("Book 9.04 Q11","(c) Annalise's highest speed?<br>(e) For how long was Yolanda ahead?","(c) [0] km/h<br>(e) [1] hours",[15,2.5],"15 km/h and 2.5 hours","Her steepest hour is 1 pm to 2 pm: 15 km. Yolanda leads from 11 am to 1:30 pm.",{g:G11}),
+ tpl("Book 9.04 Q11","(f) When and where did they first cross paths after leaving home?","at [0] am, [1] km from home",[11,10],"11 am, 10 km from home","The two lines meet at 11 on the time axis and 10 km.",{g:G11}),
+ tpl("Book 9.04 Q12","Kiyah starts 4 km from home and jogs away at 6 km/h for 20 min, goes 2 km further in 10 min, rests 10 min, rides a bus 8 km at 48 km/h, shops 20 min, then gets home in 30 min.<br>(a) Distance from home after 20 minutes?<br>(b) Total time for the journey?","(a) [0] km<br>(b) [1] minutes",[6,100],"6 km and 100 minutes","6 km/h for ⅓ h is 2 km, giving 6 km. Times: 20 + 10 + 10 + 10 + 20 + 30 = 100.",{big:"Jog, rest, bus,\nshops, home",g2:G12}),
+ mc("Book 9.04 Q10","How does the speed change on this trip?",["It speeds up after 2 hours","It slows from 20 km/h to 10 km/h after 2 hours","It stops after 2 hours","It stays at 20 km/h"],1,"40 km in 2 h is 20 km/h; then 30 km in 3 h is 10 km/h.",{g:{x:5.5,y:75,sx:1,sy:10,yl:"km",xl:"hours",s:[{p:[[0,0],[2,40],[5,70]]}]}})],
+/* ---- 9.05 Converting rates ---- */
+[tpl("Book 9.05 Example 8","Convert 125 L/h to litres per day.","[0] L/day",[3000],"3000 L/day","125 × 24 = 3000.",{big:"125 L/h"}),
+ tpl("Book 9.05 Example 8","Convert 24 c/min to dollars per hour.","$[0] per hour",[14.4],"$14.40/h","$0.24 × 60 = $14.40.",{u:["$"],tol:.005,big:"24 c/min"}),
+ tpl("Book 9.05 Example 8","Convert 80 km/h to m/s, correct to 1 decimal place (or give the exact fraction).","[0] m/s",[200/9],"22 2/9 (about 22.2) m/s","80 000 m ÷ 3600 s = 22.2.",{tol:.05,big:"80 km/h"}),
+ tpl("Book 9.05 Q1","Convert:<br>(a) $46 212 per year to $ per month<br>(b) 75 km/h to km/min","(a) $[0]<br>(b) [1] km/min",[3851,1.25],"$3851 and 1.25 km/min","46 212 ÷ 12 and 75 ÷ 60.",{u:["$",""]}),
+ tpl("Book 9.05 Q1","Convert:<br>(g) 8.2 L/100 km to L/km<br>(h) 1750 mL/s to mL/min","(g) [0] L/km<br>(h) [1] mL/min",[.082,105000],"0.082 L/km and 105 000 mL/min","8.2 ÷ 100 and 1750 × 60."),
+ tpl("Book 9.05 Q2","Convert:<br>(a) 95 c/min to $ per hour<br>(b) 8 m/s to km/h","(a) $[0]<br>(b) [1] km/h",[57,28.8],"$57/h and 28.8 km/h","0.95 × 60 = 57 and 8 × 3.6 = 28.8.",{u:["$",""],tol:[.005,0]}),
+ tpl("Book 9.05 Q2","Convert 3 t/day to kg/min, correct to 2 decimal places.","[0] kg/min",[2.08],"2.08 kg/min","3000 ÷ (24 × 60) = 2.083.",{tol:.005,big:"3 t per day"}),
+ tpl("Book 9.05 Q3","A ball travels 20.12 m in 0.45 s. Find its speed in km/h, to the nearest whole number.","[0] km/h",[161],"161 km/h","20.12 ÷ 0.45 = 44.71 m/s; × 3.6 = 160.96.",{tol:.5,big:"20.12 m in 0.45 s"}),
+ mc("Book 9.05 Q4","Mach 1 is 1224 km/h. In metres per second this is:",["34 m/s","122.4 m/s","340 m/s","4406 m/s"],2,"1224 ÷ 3.6 = 340."),
+ tpl("Book 9.05 Q5","A 10 L bucket fills in 20 s. Find the rate in L/h.","[0] L/h",[1800],"1800 L/h","0.5 L/s × 3600 = 1800.",{big:"10 L in 20 s"}),
+ tpl("Book 9.05 Q6","100 m is run in 9.58 s. Find the speed in km/h, correct to 1 decimal place.","[0] km/h",[37.6],"37.6 km/h","100 ÷ 9.58 × 3.6 = 37.57.",{tol:.05,big:"100 m in 9.58 s"}),
+ tpl("Book 9.05 Q8","Ken Warby reached 275.97 knots on water (1 nautical mile = 1.852 km).<br>(a) Speed in km/h, 1 decimal place?<br>(b) Metres covered in one second, nearest metre?","(a) [0] km/h<br>(b) [1] m",[511.1,142],"511.1 km/h and 142 m","275.97 × 1.852 = 511.1, and 511 100 ÷ 3600 = 141.97.",{tol:[.05,.5]}),
+ tpl("Book 9.05 Q10","A driver's reaction time is 0.9 s. How far does the car travel in that time at 60, 84 and 100 km/h?","60: [0] m<br>84: [1] m<br>100: [2] m",[15,21,25],"15 m, 21 m, 25 m","Divide by 3.6 for m/s, then multiply by 0.9.",{big:"Reaction time 0.9 s"})],
+/* ---- 9.06 Electricity usage in the home ---- */
+[tpl("Book 9.06 Example 9","The pie chart shows a home's electricity use.<br>(a) Angle of the Lighting sector, nearest degree?<br>(c) The bill is $860.75. How much is space heating, to the nearest cent?","(a) [0]°<br>(c) $[1]",[40,266.83],"40° and $266.83","11% of 360° = 39.6°. 31% of $860.75 = $266.83.",{pie:PIE9,tol:[.5,.005],u:["","$"]}),
+ tpl("Book 9.06 Example 9","(e) The Other sector (4%) costs $65.20. Find the total bill.","$[0]",[1630],"$1630","1% = $16.30, so 100% = $1630.",{pie:PIE9,u:["$"],tol:.005}),
+ tpl("Book 9.06 Q1","(c) The 90-day bill is $764.35. What did the home office cost?<br>(d) The dishwasher (4%) costs $0.67 a day. What is the total 90-day bill?","(c) $[0]<br>(d) $[1]",[214.02,1507.5],"$214.02 and $1507.50","28% of $764.35. Then 90 × $0.67 = $60.30 is 4%, so 100% = $1507.50.",{pie:PIE1,u:["$","$"],tol:.005}),
+ tpl("Book 9.06 Q2","A household uses 5000 kWh a year. Find the energy used by (i) lighting (ii) other appliances.","(i) [0] kWh<br>(ii) [1] kWh",[350,800],"350 kWh and 800 kWh","7% and 16% of 5000.",{bar:BAR}),
+ tpl("Book 9.06 Example 10","Convert 6540 W to kilowatts.","[0] kW",[6.54],"6.54 kW","6540 ÷ 1000 = 6.54.",{big:"6540 W = ? kW"}),
+ tpl("Book 9.06 Example 10","Write 82 000 MW in watts, in scientific notation.","[0] × 10<sup>[1]</sup> W",[8.2,10],"8.2 × 10¹⁰ W","1 MW = 1 000 000 W, so 82 000 × 10⁶ = 8.2 × 10¹⁰.",{sci:[0,1],big:"82 000 MW = ? W"}),
+ mc("Book 9.06 Q4","2 160 000 MW in scientific notation, to 2 significant figures, is:",["2.16 × 10⁶ MW","22 × 10⁵ MW","2.2 × 10⁵ MW","2.2 × 10⁶ MW"],3,"2 160 000 = 2.16 × 10⁶, which is 2.2 × 10⁶ to 2 figures."),
+ tpl("Book 9.06 Q7","Convert 3.25 GW to:<br>(a) MW<br>(c) W (scientific notation)","(a) [0] MW<br>(c) [1] × 10<sup>[2]</sup> W",[3250,3.25,9],"3250 MW and 3.25 × 10⁹ W","1 GW = 1000 MW = 10⁹ W.",{sci:[1,2],big:"3.25 GW"}),
+ tpl("Book 9.06 Example 11","Domestic: 954 kWh at $0.583110. Off-peak: 748 kWh at $0.158620. Find the total cost to the nearest cent.","$[0]",[674.93],"$674.93","954 × 0.583110 + 748 × 0.158620 = $674.93.",{u:["$"],tol:.005,big:"954 kWh at $0.583110\n748 kWh at $0.158620"}),
+ tpl("Book 9.06 Q8","(a) How often is the bill sent?<br>(c) By how much has it increased since the last bill?","(a) {s0:monthly|bimonthly|quarterly}<br>(c) $[0]",[464.08],"quarterly, up $464.08","92 days is about a quarter. 1289.87 − 825.79 = 464.08.",{sels:["quarterly"],dg:BILL,u:["$"],tol:.005}),
+ tpl("Book 9.06 Q8","Work out the peak charge that the bill should show: 1297 kWh at $0.583, to the nearest cent.","$[0]",[756.15],"$756.15","1297 × 0.583 = 756.15. The book's bill misprints $1106.34.",{dg:BILL2,u:["$"],tol:.005}),
+ tpl("Book 9.06 Q9","A home uses 2472 kWh in 91 days: 47% off-peak, 53% domestic.<br>(a) Off-peak kWh?<br>(b) Off-peak cost at $0.158620 and domestic cost at $0.583110 (nearest cent)?","(a) [0] kWh<br>(b) $[1] and $[2]",[1161.84,184.29,763.97],"1161.84 kWh, $184.29, $763.97","47% of 2472, then multiply each share by its price.",{tol:[.005,.005,.005],u:["","$","$"],big:"2472 kWh\n47% off-peak"}),
+ tpl("Book 9.06 Q10","Over 90 days a home uses 514 kWh off-peak and 1986 kWh domestic. Find the total bill to the nearest cent.","$[0]",[717.39],"$717.39","514 off-peak + 90 days supply + 1000, 750 and 236 kWh tiers = 71 739.5 c.",{dg:TAR,u:["$"],tol:.005})],
+/* ---- 9.07 Energy consumption and costs of appliances ---- */
+[tpl("Book 9.07 Example 12","A 100 W globe is on for 3 hours. How much energy does it use, in kWh?","[0] kWh",[.3],"0.3 kWh","100 × 3 = 300 Wh = 0.3 kWh.",{big:"100 W for 3 h"}),
+ tpl("Book 9.07 Example 13","A 12 W phone charger runs 40 min, 4 times a week. A 120 W laptop runs 50 min daily. At $0.319025/kWh, find the cost for a year (52 weeks, 365 days).","$[0]",[12.18],"$12.18","1.664 + 36.5 = 38.164 kWh, × $0.319025.",{u:["$"],tol:.005,big:"12 W charger\n120 W laptop"}),
+ tpl("Book 9.07 Example 14","A microwave uses 2.4 W on standby. Find the cost for a year at 31.9025 c/kWh.","$[0]",[6.71],"$6.71","2.4 × 24 × 365 = 21 024 Wh = 21.024 kWh, × $0.319025.",{u:["$"],tol:.005,big:"Standby 2.4 W"}),
+ tpl("Book 9.07 Q1","Find the energy in kWh used in 5 hours by appliances rated:<br>(a) 2 kW (b) 1.6 kW (c) 70 W (d) 900 W","(a) [0] (b) [1]<br>(c) [2] (d) [3]",[10,8,.35,4.5],"10, 8, 0.35 and 4.5 kWh","kW × hours, after changing watts to kilowatts.",{big:"5 hours each"}),
+ mc("Book 9.07 Q2","A 2400 W iron is used 45 minutes each week. The energy used in a year is:",["93 600 kWh","1872 kWh","4.68 kWh","93.6 kWh"],3,"2.4 × 0.75 × 52 = 93.6."),
+ tpl("Book 9.07 Q4","A 1250 W mower is used 30 minutes each fortnight.<br>(a) Energy in a year (26 fortnights)?<br>(b) Cost at 32.8735 c/kWh?","(a) [0] kWh<br>(b) $[1]",[16.25,5.34],"16.25 kWh, $5.34","1.25 × 0.5 × 26 = 16.25, × $0.328735.",{u:["","$"],tol:[0,.005]}),
+ tpl("Book 9.07 Q6","A 1600 W washer runs 36 minutes, 5 times a week. Find the yearly cost at 32.8735 c/kWh.","$[0]",[82.05],"$82.05","1.6 × 0.6 × 5 × 52 = 249.6 kWh, × $0.328735.",{u:["$"],tol:.005,big:"1600 W washer"}),
+ tpl("Book 9.07 Q8","A washer uses 124 kWh a year on cold and 519 kWh on warm. At 31.9025 c/kWh, how much does washing in cold water save in a year?","$[0]",[126.01],"$126.01","(519 − 124) × $0.319025 = $126.01.",{u:["$"],tol:.005,big:"Cold 124 kWh\nWarm 519 kWh"}),
+ tpl("Book 9.07 Q10","18 lights run 7 h a day at 34.5960 c/kWh.<br>(a) Yearly cost with 30 W compact fluorescents?<br>(b) Yearly saving with 12 W LEDs instead?","(a) $[0]<br>(b) $[1]",[477.32,286.39],"$477.32, saving $286.39","1379.7 kWh costs $477.32; LEDs use 551.88 kWh, $190.93.",{u:["$","$"],tol:.005,big:"18 lights, 7 h a day"}),
+ tpl("Book 9.07 Q14","A 1500 W heater runs 4 h a day at $0.58/kWh.<br>(a) Energy used in a week?<br>(b) Weekly cost?<br>(c) Saving in 30 days if used 2 h a day less?","(a) [0] kWh<br>(b) $[1]<br>(c) $[2]",[42,24.36,52.2],"42 kWh, $24.36, $52.20","1.5 × 4 × 7 = 42; × $0.58. Saving 1.5 × 2 × 30 = 90 kWh.",{u:["","$","$"],tol:[0,.005,.005]}),
+ tpl("Book 9.07 Q15","A 2400 W kettle takes 2½ min per boil, 5 boils a day. Find the yearly cost at 34.5062 c/kWh.","$[0]",[62.97],"$62.97","Each boil is 0.1 kWh, so 182.5 kWh a year.",{u:["$"],tol:.005,big:"2400 W kettle"}),
+ tpl("Book 9.07 Q18","A factory runs 10 machines of 3 kW, 16 h a day, 5 days a week.<br>(a) Weekly energy?<br>(b) To cut energy by 20%, how many hours a day may they run?","(a) [0] kWh<br>(b) [1] hours",[2400,12.8],"2400 kWh and 12.8 h","10 × 3 × 16 × 5 = 2400. 1920 ÷ 150 = 12.8."),
+ tpl("Book 9.07 Q19","An electric car's battery stores 60 kWh and driving uses 15 kW.<br>(a) Hours of driving on a full charge?<br>(b) Percentage left after 3 hours?","(a) [0] hours<br>(b) [1] %",[4,25],"4 hours and 25%","60 ÷ 15 = 4. After 3 h, 15 of 60 kWh remain.",{big:"60 kWh battery\n15 kW"})],
+/* ---- Boss: mixed, from SkillCheck, Sample HSC and Test yourself ---- */
+[tpl("Book SkillCheck Q1","200 g of tomatoes cost $2.50. What do 1.5 kg cost?","$[0]",[18.75],"$18.75","1500 ÷ 200 × 2.50 = 18.75.",{u:["$"],tol:.005}),
+ tpl("Book SkillCheck Q3","60 L of diesel costs $115.20. Express the rate in c/L.","[0] c/L",[192],"192 c/L","11 520 c ÷ 60 = 192.",{u:["c"]}),
+ tpl("Book SkillCheck Q7","Gas supply costs $81.42 from 30 March to 29 June, counting both days. Find the cost per day in cents.","[0] c/day",[88.5],"88.5 c/day","92 days, and 8142 ÷ 92 = 88.5.",{u:["c"],tol:.005}),
+ tpl("Book Test yourself Q1","Car hire is $78 per day. What is the cost for a 2-week holiday?","$[0]",[1092],"$1092","14 × $78.",{u:["$"]}),
+ tpl("Book Test yourself Q2","A hose delivers 34 L/min. How long to put 40 kL in a pool, to the nearest minute?",HM,[19,36],"19 h 36 min","40 000 ÷ 34 = 1176 min.",{tol:[0,.5]}),
+ mc("Book Test yourself Q3","Which block of land is the best buy?",["72 ha for $796 000","45 ha for $430 000","150 ha for $1 608 000"],1,"Per hectare: about $11 056, $9556 and $10 720."),
+ tpl("Book Test yourself Q5","A HiLux travels 594 km on 63 L.<br>(a) Consumption in L/100 km, 1 decimal place?<br>(b) Litres for 250 km, 1 decimal place?","(a) [0]<br>(b) [1] L",[10.6,26.5],"10.6 L/100 km and 26.5 L","63 ÷ 594 × 100 = 10.6, then 10.6 × 2.5.",{tol:[.05,.05]}),
+ tpl("Book Test yourself Q6","(a) How long to travel 10 m from the start?<br>(b) When is it back at the start?<br>(d) Distance travelled after 1 minute?","(a) [0] s<br>(b) [1] s<br>(d) [2] m",[20,100,40],"20 s, 100 s, 40 m","10 m at 20 s; back to 0 at 100 s; 10 m then 30 m more by 60 s.",{g:GT}),
+ tpl("Book Test yourself Q7","The table shows a car's journey.<br>(c) Average speed in km/h for the first 20 minutes?<br>(d) Distance in the final 10 minutes?","(c) [0] km/h<br>(d) [1] km",[54,8],"54 km/h and 8 km","18 km in ⅓ h is 54 km/h. 32 − 24 = 8.",{dg:tb(["Time (min)","0","10","20","30","40"],[["Distance (km)","0","6","18","24","32"]]),g2:GT7}),
+ tpl("Book Test yourself Q8","A tap drips 3 drops every 2 seconds.<br>(a) Drops per minute?<br>(b) mL per minute, if 20 drops = 1 mL?<br>(c) Litres in a day?","(a) [0]<br>(b) [1] mL<br>(c) [2] L",[90,4.5,6.48],"90 drops, 4.5 mL, 6.48 L","90 ÷ 20 = 4.5 mL; × 60 × 24 = 6480 mL."),
+ tpl("Book Test yourself Q10","Caeleb Dressel swam 50 m in 20.16 s. Find his speed (2 decimal places).","(i) [0] m/s<br>(ii) [1] km/h",[2.48,8.93],"2.48 m/s and 8.93 km/h","50 ÷ 20.16 = 2.48; × 3.6 = 8.93.",{tol:[.005,.005],big:"50 m in 20.16 s"}),
+ tpl("Book Test yourself Q12","A 92-day bill has 1128 kWh off-peak and 2375 kWh domestic. Find the total including 10% GST, to the nearest cent.","$[0]",[980.67],"$980.67","891.52 before GST (off-peak, 1750 + 625 kWh tiers, supply), × 1.1.",{dg:TAR2,u:["$"],tol:.005}),
+ mc("Book Test yourself Q14","5 people each shower twice a day for 12 minutes, using a 3.6 kW hot water unit, at 31.9025 c/kWh. The hot water cost for one week is:",["$482.37","$68.91","$16.08","$2.30"],2,"5 × 2 × 12 min = 2 h a day. 3.6 × 2 × 7 = 50.4 kWh, × $0.319025 = $16.08."),
+ tpl("Book Test yourself Q17","A washer uses 210 kWh a year and 78 L per wash for 175 washes. Power is $0.43/kWh, water $2.38/kL. Find the yearly cost.","$[0]",[122.79],"$122.79","210 × 0.43 + 13.65 × 2.38 = 122.79.",{u:["$"],tol:.005,big:"210 kWh a year\n78 L per wash"}),
+ tpl("Book Sample HSC","A dishwasher uses 1.2 kWh and 15 L per cycle, once a day for 365 days. Electricity $0.35/kWh, water $2.10/kL. Find the annual running cost.","$[0]",[164.8],"$164.80","$153.30 power + $11.50 water = $164.80.",{u:["$"],tol:.005,big:"Dishwasher\n365 cycles"})]
+];
+
+const LEVELS=[
+ {sec:"9.01",nm:"Sunrise Servo",ds:"Rate problems",c:"#e4572e"},
+ {sec:"9.02",nm:"Roadside Market",ds:"Unit pricing",c:"#2e9e57"},
+ {sec:"9.03",nm:"Outback Highway",ds:"Speed and fuel consumption",c:"#c9821c"},
+ {sec:"9.04",nm:"Lookout Trail",ds:"Distance–time graphs",c:"#1763c6"},
+ {sec:"9.05",nm:"Border Crossing",ds:"Converting rates",c:"#8a4fbf"},
+ {sec:"9.06",nm:"Powered Campsite",ds:"Electricity usage in the home",c:"#d6336c"},
+ {sec:"9.07",nm:"Camp Kitchen",ds:"Energy consumption and appliance costs",c:"#0f8b8d"},
+ {sec:"9.01–9.07",nm:"The Final Stretch",ds:"Boss round: the whole chapter",c:"#14324a"}];
+const BOSS=7,SPARES=4;
+const MAXES=MX.map(l=>l.length*100);
+const $=id=>document.getElementById(id);
+const S={lv:LEVELS.map(()=>({score:0,res:{}})),sound:false};
+const KEYNAME="roadtrip_std12_ch9";
+function fixLv(a){return LEVELS.map((_,i)=>a&&a[i]&&typeof a[i].score==="number"?a[i]:{score:0,res:{}})}
+function save(){try{localStorage.setItem(KEYNAME,JSON.stringify(S.lv))}catch(e){}}
+function load(){try{S.lv=fixLv(JSON.parse(localStorage.getItem(KEYNAME)||"null"))}catch(e){}}
+const total=()=>S.lv.reduce((s,l)=>s+l.score,0);
+function updScore(){$("score").textContent="Points "+total()}
+
+/* ================= checking ================= */
+function parseAns(raw,unit){
+  let s=String(raw).trim().toLowerCase().replace(/[−–]/g,"-").replace(/\u00a0/g," ");
+  const dollar=/\$/.test(s);
+  s=s.replace(/^(au|us|a)?\s*\$\s*/,"").replace(/^-\$/,"-");
+  let m=s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)\s*[a-z\/ ]*$/);
+  if(m&&+m[3])return +m[1]+m[2]/m[3];
+  s=s.replace(/[\s,]+/g,"");
+  const cents=/\d(c|cents?)(\/[a-z0-9]+)?$/.test(s);
+  s=s.replace(/(?:[a-z°%²³\/]+(?:100(?:km|g|ml))?[²]?)$/,"");
+  let v=NaN;
+  if(/^-?(\d+(\.\d*)?|\.\d+)$/.test(s))v=parseFloat(s);
+  else if((m=s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/))&&+m[2])v=m[1]/m[2];
+  else if(/^-?\d*\.?\d+e-?\d+$/.test(s))v=parseFloat(s);
+  if(unit==="$"&&cents&&!dollar)v/=100;
+  if(unit==="c"&&dollar)v*=100;
+  return v}
+function checkTpl(it,vals,sels){
+  if(vals.some(v=>v==="")||sels.some(v=>v===""))return{state:"blank"};
+  const v=vals.map((x,i)=>parseAns(x,it.u&&it.u[i]));
+  if(v.some(Number.isNaN))return{state:"bad"};
+  const tol=i=>Array.isArray(it.tol)?it.tol[i]||0:it.tol||0;
+  const near=(a,b,t)=>Math.abs(a-b)<=t+1e-9*(1+Math.abs(b));
+  const selOk=!it.sels||it.sels.every((x,i)=>sels[i]===x);
+  const sc=it.sci;
+  let ok=it.ans.every((a,i)=>near(v[i],a,tol(i)));
+  if(!ok&&sc){const[i,j]=sc,A=v[i]*10**v[j],B=it.ans[i]*10**it.ans[j];
+    if(Math.abs(A-B)<=1e-9*B&&it.ans.every((a,k)=>k===i||k===j||near(v[k],a,tol(k))))return{state:"form",msg:"Right size, but in scientific notation the first number must be at least 1 and less than 10."}}
+  return{state:ok&&selOk?"ok":"wrong"}}
+
+/* ================= sound ================= */
+let AC=null;
+function tone(f,d,type,when){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={click:()=>tone(620,.06,"triangle"),good:()=>{tone(392,.15,"square");tone(392,.25,"square",.18)},bad:()=>tone(150,.35,"sawtooth"),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",i*.12))};
+
+/* ================= art ================= */
+function vanSVG(){return `<g><path d="M4 62 V16 Q4 4 18 4 H92 Q104 4 112 18 L130 40 Q142 44 142 52 V62 Z" fill="#fff" stroke="#14324a" stroke-width="3"/>
+<path d="M4 40 H134 Q142 44 142 52 V62 H4 Z" fill="#e4572e" stroke="#14324a" stroke-width="3"/>
+<rect x="14" y="13" width="26" height="19" rx="3" fill="#9fd8f0" stroke="#14324a" stroke-width="2"/><rect x="48" y="13" width="26" height="19" rx="3" fill="#9fd8f0" stroke="#14324a" stroke-width="2"/>
+<path d="M86 13 H100 L119 38 H86 Z" fill="#9fd8f0" stroke="#14324a" stroke-width="2"/><rect x="20" y="-5" width="56" height="8" rx="3" fill="#2e9e57" stroke="#14324a" stroke-width="2"/>
+<rect x="134" y="48" width="8" height="6" fill="#ffd166"/></g>`+[32,110].map(x=>`<g class="wheel"><circle cx="${x}" cy="62" r="14" fill="#1d2630"/><circle cx="${x}" cy="62" r="6" fill="#cfd8e0"/><path d="M${x-6} 62H${x+6}M${x} 56V68" stroke="#56708a" stroke-width="2"/></g>`).join("")}
+function scenery(w,h,night){const g=h-60;let t="";
+  for(let x=40;x<w;x+=170)t+=`<g transform="translate(${x+(x%3)*14},${g-6})"><rect x="-4" y="-22" width="8" height="26" fill="#7a5230"/><circle cy="-34" r="${18+x%7}" fill="#4d9a5a"/></g>`;
+  return `<rect width="${w}" height="${h}" fill="${night?"#f4b98a":"#bfe6f8"}"/><circle cx="${w-90}" cy="44" r="28" fill="#ffd166"/>
+  <path d="M0 ${g} Q${w*.18} ${g-95} ${w*.36} ${g-20} T${w*.72} ${g-30} T${w} ${g-55} V${h} H0Z" fill="#d99b5c"/><path d="M0 ${g-8} Q${w*.3} ${g-40} ${w*.55} ${g-6} T${w} ${g-12} V${h} H0Z" fill="#9cc16b"/>${t}
+  <rect y="${g+4}" width="${w}" height="56" fill="#55606b"/><line x1="0" y1="${g+32}" x2="${w}" y2="${g+32}" stroke="#fff" stroke-width="4" stroke-dasharray="30 22"/>`}
+function roadStrip(L,done,N){const x=30+done/N*560;
+  $("road").innerHTML=`<svg id="rsvg" width="758" height="170" viewBox="0 0 758 170">${scenery(758,170,L===BOSS)}
+  <g transform="translate(700,62)"><rect x="-2" y="0" width="5" height="52" fill="#56606a"/><rect x="-50" y="-30" width="100" height="34" rx="5" fill="#2e7d4f" stroke="#fff" stroke-width="2"/><text y="-8" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">CAMP</text></g>
+  <g id="van" style="transform:translate(${x}px,88px)"><g class="bob">${vanSVG()}</g></g>
+  <rect x="10" y="8" width="${L===BOSS?510:380}" height="30" rx="8" fill="#14324add"/><text x="22" y="29" font-size="16" fill="#fff" font-weight="700" id="odo"></text></svg>`}
+function moveVan(done,N){const v=$("van");if(!v)return;const s=$("rsvg");s.classList.add("go");v.style.transform=`translate(${30+done/N*560}px,88px)`;setTimeout(()=>s.classList.remove("go"),1500)}
+
+/* ---------- diagrams ---------- */
+const COL={b:"#1763c6",r:"#d9481f",g:"#1a9460"};
+function graphSVG(G){const W=758,H=500,l=78,r=38,t=52,b=66,X=v=>l+v/G.x*(W-l-r),Y=v=>H-b-v/G.y*(H-t-b);let o=`<svg class="graph" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-size="15">`;
+  for(let v=0;v<=G.x+1e-9;v+=G.sx)o+=`<line x1="${X(v)}" y1="${Y(0)}" x2="${X(v)}" y2="${Y(G.y)}" stroke="#d5dde6"/>`;
+  for(let v=0;v<=G.y+1e-9;v+=G.sy){o+=`<line x1="${X(0)}" y1="${Y(v)}" x2="${X(G.x)}" y2="${Y(v)}" stroke="#d5dde6"/>`;if(!G.noT)o+=`<text x="${l-9}" y="${Y(v)+5}" text-anchor="end">${+v.toFixed(2)}</text>`}
+  o+=`<path d="M${X(0)} ${Y(G.y)-12}V${Y(0)}H${X(G.x)+10}" fill="none" stroke="#14324a" stroke-width="2.5"/>`;
+  if(G.xt)G.xt.forEach((s,i)=>o+=`<text x="${X(i)}" y="${Y(0)+22}" text-anchor="middle">${s}</text><line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(0)+6}" stroke="#14324a"/>`);
+  else if(!G.noT)for(let v=0;v<=G.x+1e-9;v+=G.sx)o+=`<text x="${X(v)}" y="${Y(0)+22}" text-anchor="middle">${+v.toFixed(2)}</text>`;
+  o+=`<text x="${(l+W-r)/2}" y="${H-16}" text-anchor="middle" font-weight="700">${G.xl||"time"}</text><text transform="translate(22,${(t+H-b)/2}) rotate(-90)" text-anchor="middle" font-weight="700">distance${G.yl==="distance"?"":" ("+G.yl+")"}</text>`;
+  if(G.cap)o+=`<text x="${(l+W-r)/2}" y="24" text-anchor="middle" font-size="18" font-weight="700">${G.cap}</text>`;
+  const line=(pts,c,d)=>`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="4.5" stroke-linejoin="round"${d?' stroke-dasharray="11 7"':""}/>`;
+  G.s.forEach(s=>o+=line(s.p,COL[s.c||"b"],s.d));
+  (G.fn||[]).forEach(F=>{const p=[];for(let i=0;i<=80;i++){const x=F.a+(F.b-F.a)*i/80;p.push([x,F.f(x)])}o+=line(p,COL[F.c||"b"])});
+  (G.lab||[]).forEach(q=>o+=`<text x="${X(q[0])+q[3]}" y="${Y(q[1])+q[4]}" text-anchor="middle" font-size="24" font-weight="700" fill="#14324a">${q[2]}</text>`);
+  let k=0;G.s.forEach(s=>{if(!s.n)return;const x=G.lg?X(G.lg[0]):l+14,y=(G.lg?Y(G.lg[1]):t+10)+k*24;k++;o+=`<line x1="${x}" y1="${y}" x2="${x+40}" y2="${y}" stroke="${COL[s.c||"b"]}" stroke-width="4.5"${s.d?' stroke-dasharray="11 7"':""}/><text x="${x+48}" y="${y+5}" font-weight="700">${s.n}</text>`});
+  return o+"</svg>"}
+const PCOL=["#f2a65a","#9fd8f0","#b9d98c","#f4b6c8","#ffe08a","#c9b6ee","#8fd6c4","#f7c6a3","#bcd0f5","#e3e3a0","#d9d9d9"];
+function pieSVG(P){const W=758,H=500,cx=250,cy=250,R=205;let a=-Math.PI/2,o=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  P.forEach(([n,p],i)=>{const e=a+p/100*2*Math.PI,q=(t,r)=>`${(cx+r*Math.cos(t)).toFixed(1)} ${(cy+r*Math.sin(t)).toFixed(1)}`,m=(a+e)/2;
+    o+=`<path d="M${cx} ${cy}L${q(a,R)}A${R} ${R} 0 ${p>50?1:0} 1 ${q(e,R)}Z" fill="${PCOL[i]}" stroke="#14324a" stroke-width="1.5"/><text x="${(cx+R*.8*Math.cos(m)).toFixed(1)}" y="${(cy+R*.8*Math.sin(m)+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700">${p}%</text>`;
+    const y=250-P.length*17+i*34;o+=`<rect x="505" y="${y}" width="22" height="22" fill="${PCOL[i]}" stroke="#14324a"/><text x="537" y="${y+17}" font-size="18">${n} ${p}%</text>`;a=e});
+  return o+"</svg>"}
+function barSVG(B){let x=20,o=`<svg width="758" height="500" viewBox="0 0 758 500"><text x="379" y="90" text-anchor="middle" font-size="21" font-weight="700">Electricity use of an average household</text>`;
+  B.forEach(([n,p],i)=>{const w=p*7.18;o+=`<rect x="${x}" y="150" width="${w}" height="90" fill="${PCOL[i]}" stroke="#14324a" stroke-width="1.5"/><text x="${x+w/2}" y="201" text-anchor="middle" font-size="${p<5?12:15}" font-weight="700">${p}%</text>`;
+    const col=i<4?0:1,y=290+(i%4)*36,lx=150+col*260;o+=`<rect x="${lx}" y="${y}" width="22" height="22" fill="${PCOL[i]}" stroke="#14324a"/><text x="${lx+32}" y="${y+17}" font-size="18">${n} ${p}%</text>`;x+=w});
+  return o+"</svg>"}
+function viewScene(it){const v=$("view");
+  if(it.g)v.innerHTML=graphSVG(it.g);else if(it.pie)v.innerHTML=pieSVG(it.pie);else if(it.bar)v.innerHTML=barSVG(it.bar);
+  else if(it.dg)v.innerHTML=`<div class="center">${it.dg}</div>`;else billboard(it.big||"",it.tag)}
+function billboard(text,tag){const lines=text?text.split("\n"):["Keep on driving"];const fs=Math.min(56,Math.floor(880/Math.max(...lines.map(s=>s.length))));
+  $("view").innerHTML=`<svg width="758" height="500" viewBox="0 0 758 500">${scenery(758,500)}
+  <rect x="180" y="270" width="14" height="180" fill="#7a5230"/><rect x="564" y="270" width="14" height="180" fill="#7a5230"/>
+  <rect x="84" y="86" width="590" height="226" rx="16" fill="#2e7d4f" stroke="#fff" stroke-width="7"/>
+  ${lines.map((s,i)=>`<text x="379" y="${199+(i-(lines.length-1)/2)*fs*1.3+fs*.34}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${s}</text>`).join("")}
+  <g transform="translate(310,396)">${vanSVG()}</g></svg>`}
+
+/* ================= screens ================= */
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id)}
+function showTitle(){show("title");$("title").innerHTML=`<svg width="1280" height="250" viewBox="0 0 1280 250">${scenery(1280,250).replace(/<rect width="1280" height="250"[^>]*\/><circle[^>]*\/>/,"")}<g transform="translate(150,166) scale(1.1)">${vanSVG()}</g></svg>
+  <div class="box"><h1>ROAD TRIP</h1><h2>Year 12 Mathematics Standard 2 · Chapter 9 Rates</h2>
+  <p>The campervan is packed. Drive across the country one leg at a time: fill up on fuel, shop for bargains, read the travel graphs and keep the power bill down. Every correct answer moves the van closer to camp.</p>
+  <button class="big" id="start">Start the trip</button></div>`;
+  $("start").onclick=()=>{SFX.click();showMap()}}
+const stars=i=>{const s=S.lv[i].score;return s>=.9*MAXES[i]?3:s>=.6*MAXES[i]?2:s>0?1:0};
+const starT=n=>"★".repeat(n)+"☆".repeat(3-n);
+const ICON=[
+ '<path d="M10 40V6h22v34M32 14l8 6v14a4 4 0 0 0 6 0V16l-6-8" /><path d="M15 12h12v9H15z"/>',
+ '<path d="M4 8h8l6 24h22l6-18H14"/><circle cx="20" cy="39" r="4"/><circle cx="37" cy="39" r="4"/>',
+ '<path d="M6 36a20 20 0 1 1 38 0M25 34l10-14"/><circle cx="25" cy="34" r="3"/>',
+ '<path d="M6 4v38h40M8 38l12-16h10l12-14"/>',
+ '<path d="M8 16h30l-8-8M42 30H12l8 8"/>',
+ '<path d="M28 4L12 26h11l-3 18 18-24H27z"/>',
+ '<path d="M10 20h28v14a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8zM38 24h6v8h-6M18 14c-4-4 4-6 0-10M28 14c-4-4 4-6 0-10"/>',
+ '<path d="M12 44V6M12 8h28v20H12M12 18h28M22 8v20M32 8v20"/>'];
+function showMap(){show("map");const M=$("map");
+  M.innerHTML=`<svg width="1280" height="716" viewBox="0 0 1280 716"><path d="M-20 215 H1140 C1290 215 1290 520 1140 520 H-20" fill="none" stroke="#55606b" stroke-width="52"/><path d="M-20 215 H1140 C1290 215 1290 520 1140 520 H-20" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="24 18"/></svg>
+  <h3>Your trip map</h3><div class="hint">Eight legs: one for each section, then the Final Stretch. Stars show how well you drove.</div>`;
+  LEVELS.forEach((l,i)=>{const row=i<4?0:1,col=row?7-i:i,b=document.createElement("button");b.className="card";b.style.cssText=`left:${36+col*294}px;top:${row?414:110}px;--c:${l.c}`;
+    b.innerHTML=`<div class="sc">${l.sec}</div><div class="nm">Leg ${i+1}: ${l.nm}</div><svg width="52" height="48" viewBox="0 0 52 48" fill="none" stroke="${l.c}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${ICON[i]}</svg><div class="ds">${l.ds}</div><div class="st">${starT(stars(i))}</div>`;
+    b.onclick=()=>{SFX.click();startLevel(i)};M.appendChild(b)});
+  const r=document.createElement("button");r.className="btn alt";r.id="torep";r.textContent="Trip logbook";r.onclick=()=>{SFX.click();showReport()};M.appendChild(r)}
+
+/* ================= play ================= */
+let CUR=null,RUN=null;
+function startLevel(L){show("play");RUN={L,score:0,right:0,spares:SPARES};ask(0)}
+function odo(){const o=$("odo");if(!o)return;const{L}=RUN,N=MX[L].length;
+  o.textContent=`${LEVELS[L].nm}: ${RUN.right} of ${N} km-posts`+(L===BOSS?`  ·  spare tyres ${RUN.spares}`:"")}
+const renderT=t=>t.replace(/\{s(\d+):([^}]+)\}/g,(_,i,o)=>`<select class="sl" data-i="${i}" aria-label="choice ${+i+1}"><option value="">?</option>${o.split("|").map(x=>`<option>${x}</option>`).join("")}</select>`)
+  .replace(/\[(\d+)\]/g,(_,i)=>`<input class="bx" data-i="${i}" aria-label="answer ${+i+1}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
+function ask(i){const L=RUN.L,list=MX[L],it=list[i],N=list.length,boss=L===BOSS,P=$("panel");
+  CUR={it,i,L,done:false,tries:0};viewScene(it);roadStrip(L,RUN.right,N);odo();
+  P.innerHTML=`<h4>Leg ${L+1} · stop ${i+1} of ${N}</h4><span class="tag">${it.tag}</span><div class="q">${it.q}</div>
+   ${it.k==="tpl"?`<div class="tpl">${renderT(it.t)}</div>`:`<div id="opts"></div>`}
+   <div class="row">${it.k==="tpl"?'<button class="btn" id="chk">Check</button>':""}<button class="btn alt" id="nxt" style="display:none">Next</button></div><div class="fb" id="fbk" aria-live="polite"></div>`;
+  P.scrollTop=0;
+  if(it.k==="mc")it.o.forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=o;$("opts").appendChild(b);
+    b.onclick=()=>{if(CUR.done)return;const ok=j===it.a;b.classList.add(ok?"right":"wrong");$("opts").children[it.a].classList.add("right");finish(ok?100:0,ok?"first":"missed")}});
+  else{$("chk").onclick=check;const f=P.querySelector("input,select");if(f)f.focus()}}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{f.scrollIntoView({block:"nearest"})}catch(e){}}
+const byI=(a,b)=>a.dataset.i-b.dataset.i;
+function check(){if(CUR.done)return;const it=CUR.it,P=$("panel");
+  const vals=[...P.querySelectorAll(".bx")].sort(byI).map(e=>e.value.trim()),sels=[...P.querySelectorAll(".sl")].sort(byI).map(e=>e.value);
+  const r=checkTpl(it,vals,sels);
+  if(r.state==="blank")return fb("info","Fill in every box first.");
+  if(r.state==="bad")return fb("info","Type numbers such as 12, 4.5, 3/4 or $1 250.");
+  if(r.state==="form")return fb("info",r.msg);
+  CUR.tries++;
+  if(r.state==="ok")return finish(CUR.tries===1?100:50,CUR.tries===1?"first":"later");
+  if(CUR.tries<(CUR.L===BOSS?1:2)){SFX.bad();return fb("bad","<b>Wrong turn.</b> Check your working and try once more.")}
+  finish(0,"missed")}
+function finish(pts,st){CUR.done=true;const{it,i,L}=CUR,N=MX[L].length,P=$("panel");
+  P.querySelectorAll("input,select,.opt").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+  RUN.score+=pts;const lv=S.lv[L];const old=lv.res[i];
+  if(L!==BOSS){if(!old||old.score<pts)lv.res[i]={score:pts,status:st,tag:it.tag};lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0)}
+  else{lv.res[i]={score:pts,status:st,tag:it.tag};lv.score=Math.max(lv.score,RUN.score)}
+  save();updScore();
+  if(pts){RUN.right++;SFX.good();moveVan(RUN.right,N);fb("good",`<b>Correct, drive on!</b> ${it.w}`)}
+  else{SFX.bad();if(L===BOSS)RUN.spares--;fb("bad",`<b>Not this time.</b> The answer is ${it.k==="mc"?it.o[it.a]:it.show}. ${it.w}`)}
+  odo();if(it.g2)$("view").innerHTML=graphSVG(it.g2);
+  const n=$("nxt");n.style.display="";const over=L===BOSS&&RUN.spares<=0;n.textContent=over||i+1>=N?"See score":"Next";
+  n.onclick=()=>{SFX.click();over||i+1>=N?levelEnd():ask(i+1)};n.focus();try{n.scrollIntoView({block:"nearest"})}catch(e){}}
+function levelEnd(){const L=RUN.L,N=MX[L].length;SFX.win();const sc=RUN.score,n=sc>=.9*MAXES[L]?3:sc>=.6*MAXES[L]?2:sc>0?1:0,over=L===BOSS&&RUN.spares<=0;
+  billboard(over?"Out of spare tyres\nTry the stretch again":L===BOSS?"You made it\nacross the country!":"Camp reached!\n"+LEVELS[L].nm,"");roadStrip(L,RUN.right,N);odo();
+  $("panel").innerHTML=`<h4>Leg ${L+1} · ${LEVELS[L].nm}</h4><div class="q" id="final">Score: <b style="font-size:34px;color:#e4572e">${sc}</b> / ${MAXES[L]}<br>${RUN.right} of ${N} correct<br><span style="font-size:44px;color:#e8a100;letter-spacing:6px">${starT(n)}</span></div>
+  <div class="row">${L<BOSS?'<button class="btn" id="nx">Next leg</button>':'<button class="btn" id="nx">Trip logbook</button>'}<button class="btn alt" id="rp">Drive it again</button><button class="btn alt" id="mp">Trip map</button></div>`;
+  CUR=null;$("nx").onclick=()=>{SFX.click();L<BOSS?startLevel(L+1):showReport()};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()};$("nx").focus()}
+
+/* ================= logbook ================= */
+function rank(t){const M=MAXES.reduce((a,b)=>a+b,0);return t>=.85*M?"Legend of the Road":t>=.65*M?"Seasoned Traveller":t>=.4*M?"Weekend Camper":"Learner Driver"}
+function showReport(){show("report");const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>Leg ${i+1}. ${l.sec} ${l.nm}</td><td>${S.lv[i].score} / ${MAXES[i]}</td><td style="color:#e8a100">${starT(stars(i))}</td></tr>`).join("");
+  const rev=[];S.lv.forEach((lv,L)=>Object.values(lv.res).forEach(r=>{if(r.status!=="first")rev.push(`Leg ${L+1}: ${r.tag} (${r.status==="missed"?"missed":"second try"})`)}));
+  $("repbox").innerHTML=`<h3>Trip logbook</h3><table><tr><th>Leg</th><th>Points</th><th>Stars</th></tr>${rows}<tr><th>Total</th><th>${t} / ${MAXES.reduce((a,b)=>a+b,0)}</th><th></th></tr></table>
+  <div class="rank">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join(" · "):"Nothing yet."}</div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="rmap">Trip map</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";return}S.lv=fixLv(null);save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);
+let lastEnter=0;
+addEventListener("keydown",e=>{if(e.key!=="Enter"||!$("play").classList.contains("on")||!CUR)return;
+  if(!CUR.done&&CUR.it.k==="mc")return;e.preventDefault();const now=Date.now();if(e.repeat||now-lastEnter<250)return;lastEnter=now;
+  if(CUR.done)$("nxt").click();else check()});
+$("tomap").onclick=()=>{SFX.click();CUR=null;showMap()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+load();updScore();showTitle();fit();
+window.RT={MX,MAXES,LEVELS,S,checkTpl,parseAns,startLevel,showMap,showReport,ask,cur:()=>CUR,run:()=>RUN};
+</script>
+</body>
+</html>

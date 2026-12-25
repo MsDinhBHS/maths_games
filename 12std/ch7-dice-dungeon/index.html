@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dice Dungeon · Chapter 7 Probability</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0a12;font-family:"Trebuchet MS",Verdana,Arial,sans-serif;color:#f1e6cf;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;overflow:hidden;background:#17121f}
+#bg{position:absolute;left:0;top:0}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;gap:14px;padding:0 20px;background:#0d0a12e0;border-bottom:3px solid #5b4a33;z-index:5}
+.logo{font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:bold;letter-spacing:4px;color:#f0b64a}
+.sub{font-size:14px;color:#b4a68c}.grow{flex:1}
+#gold{font-size:20px;font-weight:bold;color:#ffd36b;min-width:130px;text-align:right}
+button{font-family:inherit;cursor:pointer}
+.tbtn{background:#2b2236;border:2px solid #6b5a40;color:#f1e6cf;border-radius:6px;padding:6px 12px;font-size:14px}
+.big{background:linear-gradient(#f2bd55,#c8821f);border:3px solid #6d4310;color:#2a1803;border-radius:10px;font-size:22px;font-weight:bold;padding:13px 34px;font-family:Georgia,serif}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;display:flex;align-items:center;padding:0 20px;font-size:12px;color:#b4a68c;background:#0d0a12;z-index:5}
+#title .box{position:absolute;left:60px;top:80px;width:640px}
+#title h1{font-family:Georgia,serif;font-size:84px;line-height:1;color:#f0b64a;text-shadow:0 5px 0 #6d3a0c;letter-spacing:3px}
+#title h2{font-size:21px;margin:16px 0;color:#d9c9a5;font-weight:normal}
+#title p{font-size:18px;line-height:1.6;margin-bottom:26px;max-width:580px}
+#title svg{position:absolute;left:720px;top:40px}
+#map h3{position:absolute;left:0;width:1280px;top:16px;text-align:center;font-family:Georgia,serif;font-size:32px;color:#f0b64a}
+#map .hint{position:absolute;left:0;width:1280px;top:62px;text-align:center;font-size:16px;color:#b4a68c}
+.lvl{position:absolute;width:290px;height:260px;border-radius:14px 14px 6px 6px;border:4px solid #5b4a33;background:#231c2e;color:#f1e6cf;text-align:center;padding:10px;transition:transform .15s}
+.lvl:hover{transform:translateY(-6px);border-color:var(--c)}
+.lvl svg{display:block;margin:0 auto}
+.lvl .no{font-size:13px;letter-spacing:2px;color:var(--c);font-weight:bold;margin-top:6px}
+.lvl .nm{font-family:Georgia,serif;font-size:21px;font-weight:bold;margin-top:3px}
+.lvl .ds{font-size:13px;color:#b4a68c;height:34px;margin-top:4px;line-height:1.3}
+.lvl .st{font-size:24px;color:#ffd36b;letter-spacing:6px}
+#torep{position:absolute;left:515px;top:662px;width:250px}
+#floor{position:absolute;left:16px;top:12px;width:420px;height:692px;border:4px solid #5b4a33;border-radius:12px;background:#120e18}
+#floor svg{display:block}
+#scroll{position:absolute;left:452px;top:12px;width:812px;height:692px;border-radius:12px;background:#efe0bb;color:#33230f;border:4px solid #8a6a3a;box-shadow:inset 0 0 60px #b4904f80;padding:12px 22px;overflow-y:auto}
+.head{display:flex;align-items:center;gap:12px;border-bottom:2px solid #a98a55;padding-bottom:6px;font-family:Georgia,serif;font-size:19px;font-weight:bold}
+.head .tag{margin-left:auto;font-family:"Trebuchet MS",Arial,sans-serif;font-size:13px;border:1px solid #8a6a3a;border-radius:5px;padding:2px 8px;font-weight:normal;background:#f8eed3}
+#die{width:30px;height:30px;transition:transform .7s}
+#dg{display:flex;justify-content:center;margin:6px 0 2px;min-height:40px}
+#dg svg{display:block;max-width:100%}
+.q{font-size:19px;line-height:1.45;margin:6px 0 8px}
+.inrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:18px}
+.inrow label{width:440px}
+.bx{width:170px;font-size:20px;padding:5px 8px;border-radius:7px;border:2px solid #8a6a3a;background:#fffaf0;color:#24180a;text-align:center;font-family:inherit}
+.bx.ok{border-color:#2e7d32;background:#dcf0d4}.bx.no{border-color:#b3261e;background:#f8d9d4}
+.opt{display:block;width:100%;text-align:left;font-size:17px;padding:8px 14px;margin:6px 0;border-radius:8px;border:2px solid #8a6a3a;background:#f8eed3;color:#33230f}
+.opt:hover{background:#fff8e4}.opt.right{background:#cfe8c4;border-color:#2e7d32}.opt.wrong{background:#f5cbc4;border-color:#b3261e}
+.row{display:flex;gap:10px;margin-top:8px;align-items:center}
+.btn{font-size:18px;font-weight:bold;padding:9px 22px;border-radius:8px;border:2px solid #4a2d0c;background:#6e4518;color:#fff3d8}
+.btn.alt{background:#f8eed3;color:#4a2d0c}
+.note{font-size:13px;color:#705a38}
+.fb{display:none;margin-top:8px;padding:8px 12px;border-radius:8px;font-size:17px;line-height:1.45;border:2px solid}
+.fb.on{display:block}.fb.good{background:#dcefd2;border-color:#4c8b3f}.fb.bad{background:#f6d3cd;border-color:#b3261e}.fb.info{background:#f9e7ae;border-color:#a8801c}
+#report .box{position:absolute;left:190px;top:12px;width:900px;height:694px;background:#efe0bb;color:#33230f;border:4px solid #8a6a3a;border-radius:12px;padding:14px 30px;overflow-y:auto}
+#report h3{font-family:Georgia,serif;font-size:28px}
+#report table{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+#report td,#report th{padding:4px 6px;border-bottom:1px solid #b89a66;text-align:left}
+.rank{font-size:21px;font-weight:bold;margin:8px 0;color:#7a3d0a}
+.rev{font-size:14px;line-height:1.45;max-height:210px;overflow-y:auto}
+.shake{animation:sh .45s}
+@keyframes sh{20%{margin-left:-9px}40%{margin-left:9px}60%{margin-left:-6px}80%{margin-left:6px}}
+#hero{transition:transform .8s ease-in-out}
+.fl{animation:fl .9s infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes fl{to{transform:scale(.82,1.12);opacity:.85}}
+.door{transition:transform .6s;transform-box:fill-box;transform-origin:left center}
+.door.open{transform:scaleX(.12)}
+.pop{animation:pop .9s}
+@keyframes pop{30%{opacity:.25}60%{opacity:1}80%{opacity:.4}}
+</style>
+</head>
+<body>
+<div id="stage">
+<svg id="bg" width="1280" height="800"></svg>
+<div id="top"><div class="logo">DICE DUNGEON</div><div class="sub">Chapter 7 Probability</div><div class="grow"></div>
+<div id="gold">Gold 0</div><button class="tbtn" id="snd" aria-pressed="false">Sound: off</button><button class="tbtn" id="tomap">Dungeon map</button></div>
+<div class="screen on" id="title"><div class="box">
+<h1>DICE<br>DUNGEON</h1><h2>Year 12 Mathematics Standard 2 · Chapter 7 Probability</h2>
+<p>Every door in this dungeon is locked by a puzzle of chance. Solve it and the door swings open; fail twice and a trap springs. Clear the seven levels, collect their gold, then face the <b>Odds Dragon</b> at the bottom.</p>
+<button class="big" id="start">Enter the dungeon</button></div><svg id="art" width="480" height="560" viewBox="0 0 480 560"></svg></div>
+<div class="screen" id="map"><h3>Choose a dungeon level</h3><div class="hint">One level for each section, 7.01 to 7.07, and the dragon's lair. Stars show how much gold you carried out.</div>
+<div id="cards"></div><button class="btn" id="torep">Treasure ledger</button></div>
+<div class="screen" id="play"><div id="floor"></div><div id="scroll"></div></div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 12 Mathematics Standard 2</div>
+</div>
+<script>
+"use strict";
+/* ================= DICE DUNGEON data: Chapter 7 Probability (Maths Standard 2) =================
+   T(source, question, boxes, worked, extra)   boxes: [label, answer, mode("p" probability, "n" number, "%" percent), {tol,alt,suf}]
+   M(source, question, options, correctIndex, worked, extra) */
+const T=(src,q,b,w,x)=>Object.assign({src,q,b,w},x||{});
+const M=(src,q,o,a,w,x)=>Object.assign({src,q,o,a,w},x||{});
+const P=(l,a,o)=>[l,a,"p",o], N=(l,a,o)=>[l,a,"n",o], PC=(l,a,o)=>[l,a,"%",o];
+const COL={red:"#d9443c",green:"#3f9b4f",orange:"#e8852c",yellow:"#e6c229",white:"#f4f1ea",blue:"#3b76c4",black:"#2b2b30"};
+const coins3={st:["1st","2nd","3rd"],t:(function mk(n){return n?[["H","",mk(n-1)],["T","",mk(n-1)]]:null})(3)};
+const BG={st:["1st child","2nd child","3rd child"],t:(function mk(n){return n?[["B","",mk(n-1)],["G","",mk(n-1)]]:null})(3)};
+const PETS=["venn",{A:"Cat",B:"Dog",v:["17","4","9","10"]}];
+const HS=["venn",{A:"H",B:"S",v:["53","38","42","27"]}];
+const TEACH=["tab",{h:["","Exercise","No exercise"],r:[["Male","53","102"],["Female","66","59"]]}];
+const MPS=["tab",{h:["","Sport","No sport"],r:[["Year 11","28","36"],["Year 12","16","48"]]}];
+const sums=["grid",{}];
+const L=[
+/* ---- 7.01 Probability of simple events ---- */
+[
+T("Book 7.01 Example 3","A bag holds 28 jelly lollies (shown). One is chosen at random. Find the probability that it is:",[P("(a) red","3/14"),P("(b) orange or yellow","11/28"),P("(c) not white","6/7")],
+ "28 outcomes. (a) 6/28 = 3/14. (b) (6 + 5)/28 = 11/28. (c) 24 are not white: 24/28 = 6/7.",{d:["bag",{items:[[6,COL.red,"red"],[7,COL.green,"green"],[6,COL.orange,"orange"],[5,COL.yellow,"yellow"],[4,COL.white,"white"]]}]}),
+T("Book 7.01 Q1(b), Q2(a)","Count the outcomes in each sample space.",[N("a different letter from MATHEMATICS","8"),N("a consonant of the alphabet","21")],
+ "M, A, T, H, E, I, C, S are 8 different letters. Consonants: 26 − 5 vowels = 21.",{d:["chips",["M","A","T","H","E","M","A","T","I","C","S"]]}),
+T("Book 7.01 Q2(c), Q3(e)","Count the outcomes.",[N("a 4-digit PIN from 0000 to 9999","10000"),N("a picture card (J, Q, K) in a deck of 52","12")],
+ "PINs 0000 to 9999 give 10 000 outcomes. Picture cards: 3 in each of 4 suits = 12."),
+T("Book 7.01 Q6","A bag contains 6 blue and 3 white marbles. One is chosen without looking. Find:",[P("(a) P(blue)","2/3"),P("(b) P(white)","1/3"),P("(c) P(red)","0")],
+ "Blue 6/9 = 2/3, white 3/9 = 1/3. There are no red marbles, so P(red) = 0.",{d:["bag",{items:[[6,COL.blue,"blue"],[3,COL.white,"white"]]}]}),
+T("Book 7.01 Q7","The numbers 1 to 15 are written on separate cards and one is chosen at random. Find:",[P("(a) P(even)","7/15"),P("(c) P(9)","1/15"),P("(d) P(a digit 1)","7/15")],
+ "Even: 2, 4, …, 14 (7 cards). One 9. Digit 1: 1, 10, 11, 12, 13, 14, 15 (7 cards).",{d:["chips",["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15"]]}),
+T("Book 7.01 Q8","A letter is chosen at random from the words MATHS IN FOCUS (12 letters). Find:",[P("(a) P(S)","1/6"),P("(b) P(vowel)","1/3"),P("(d) P(a letter after M)","1/2")],
+ "S appears twice: 2/12. Vowels A, I, O, U: 4/12. After M: T, S, N, O, U, S = 6/12.",{d:["chips",["M","A","T","H","S","I","N","F","O","C","U","S"]]}),
+T("Book 7.01 Q10","Adriana's purse has 4 two-dollar, 1 one-dollar, 2 fifty-cent, 6 twenty-cent, 8 ten-cent and 3 five-cent coins. Give each as a percentage (fractions such as 33 1/3, or 2 decimal places).",
+ [PC("(a) a 10c coin","33 1/3"),PC("(b) a $1 coin","4 1/6"),PC("(c) a silver coin (5c, 10c, 20c, 50c)","79 1/6")],
+ "24 coins. (a) 8/24 = 33⅓%. (b) 1/24 = 4⅙%. (c) 19/24 = 79⅙%."),
+T("Book 7.01 Q12","The red sector of this spinner is twice the size of each other sector. Find:",[P("(a) P(red)","1/3"),P("(b) P(white)","1/6"),P("(d) P(not blue)","5/6")],
+ "Red is 2 parts of 6, the others 1 part each: 2/6 = 1/3, 1/6 and 5/6.",{d:["spin",{s:[[120,"red",COL.red],[60,"blue",COL.blue],[60,"yellow",COL.yellow],[60,"green",COL.green],[60,"white",COL.white]]}]}),
+T("Book 7.01 Q13","One card is selected at random from a deck of 52. Find:",[P("(b) P(black picture card)","3/26"),P("(d) P(number card 2 to 10)","9/13"),P("(e) P(red 4)","1/26")],
+ "(b) 6/52 = 3/26. (d) 9 numbers in 4 suits = 36/52 = 9/13. (e) 2/52 = 1/26."),
+T("Book 7.01 Q17","A computer chooses a number from 1 to 20 at random. Find the percentage probability of each.",[PC("(a) greater than 8","60"),PC("(b) a square number","20"),PC("(c) divisible by 3","30")],
+ "(a) 9 to 20: 12/20. (b) 1, 4, 9, 16: 4/20. (c) 3, 6, 9, 12, 15, 18: 6/20.",{d:["chips",["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"]]}),
+T("Book 7.01 Q18","A die is loaded so that it lands on 6 twice as often as on each other number. Find:",[P("(a) P(6)","2/7"),P("(b) P(even)","4/7"),P("(d) P(greater than 2)","5/7")],
+ "Parts: 1, 1, 1, 1, 1, 2, so 7 in all. P(6) = 2/7; even 4/7; 3, 4, 5, 6 give 5/7.",{d:["tab",{h:["number","1","2","3","4","5","6"],r:[["parts","1","1","1","1","1","2"]]}]}),
+M("Book 7.01 Q5","\"The weather is either fine or raining each day, so the probability of a fine day is 1/2.\" What is wrong?",
+ ["The two outcomes are not equally likely","A probability can never be 1/2","There are three outcomes: fine, raining and night","A fine day is certain"],0,"Two outcomes does not mean two equally likely outcomes. Fine and rain do not have the same chance."),
+],
+/* ---- 7.02 Complementary events ---- */
+[
+M("Book 7.02 Q1(d)","What is the complementary event of having more than 3 children?",["Having 3 or fewer children","Having fewer than 3 children","Having exactly 3 children","Having no children"],0,
+ "The complement is everything that is not 'more than 3': 3 or fewer."),
+M("Book 7.02 Q1(h)","What is the complementary event of a traffic light showing green?",["Showing red or amber","Showing red only","Showing amber only","Showing green and red"],0,"Not green means red or amber."),
+T("Book 7.02 Example 5","A bag holds 5 green, 7 red and 2 yellow balls. One is chosen at random. Find:",[P("(b) P(not yellow)","6/7"),P("(e) P(not red)","1/2"),P("(f) P(not red or green)","1/7")],
+ "(b) 1 − 2/14 = 6/7. (e) 1 − 7/14 = 1/2. (f) 1 − 12/14 = 1/7.",{d:["bag",{items:[[5,COL.green,"green"],[7,COL.red,"red"],[2,COL.yellow,"yellow"]]}]}),
+T("Book 7.02 Q2","A die is rolled. Find the probability that the result is:",[P("(a) not 6","5/6"),P("(b) not less than 3","2/3")],"(a) 1 − 1/6 = 5/6. (b) 3, 4, 5, 6: 4/6 = 2/3."),
+T("Book 7.02 Q4","Three coins are tossed. Find:",[P("(b) P(not exactly 2 tails)","5/8"),P("(f) P(at least one tail)","7/8")],
+ "8 outcomes. (b) 1 − 3/8 = 5/8. (f) 1 − P(HHH) = 1 − 1/8 = 7/8.",{d:["chips",["HHH","HHT","HTH","HTT","THH","THT","TTH","TTT"]]}),
+T("Book 7.02 Q5","A computer selects a number from 1 to 20. Give each probability as a decimal.",[P("(a) not less than 10","0.55"),P("(d) does not contain the digit 7","0.9")],
+ "(a) 10 to 20 is 11 numbers: 0.55. (d) Only 7 and 17 contain a 7: 18/20 = 0.9."),
+T("Book 7.02 Q6","Samantha has 1 ticket in a raffle of 1000 tickets with 8 prizes. Find the probability that she does not win a prize.",[P("P(no prize)","124/125")],"1 − 8/1000 = 992/1000 = 124/125."),
+T("Book 7.02 Q7","Each letter of PROBABILITY is put in a box and one is drawn. Find:",[P("(b) P(not B)","9/11"),P("(c) P(not a vowel)","7/11")],
+ "11 letters. Two are B: 9/11. The vowels O, A, I, I are 4 letters: 7/11.",{d:["chips",["P","R","O","B","A","B","I","L","I","T","Y"]]}),
+T("Book 7.02 Q9","Green, yellow and white lollies are in the ratio 4 : 3 : 2. One is chosen. Find:",[P("(a) P(not green)","5/9"),P("(e) P(not red)","1")],
+ "9 parts. Not green: 5/9. There are no red lollies, so 'not red' is certain: 1.",{d:["bag",{items:[[4,COL.green,"green"],[3,COL.yellow,"yellow"],[2,COL.white,"white"]]}]}),
+T("Book 7.02 Q10","Players lose if a pair of dice shows a sum of 2 or 12. Find the probability of not losing.",[P("P(not losing)","17/18")],"Only (1,1) and (6,6) lose: 1 − 2/36 = 17/18.",{d:sums,hlg:[2,12]}),
+T("Book 7.02 Q12","One card is selected from a shuffled deck. Find:",[P("(b) P(not a picture card)","10/13"),P("(e) P(not a red ace)","25/26")],
+ "(b) 1 − 12/52 = 10/13. (e) 1 − 2/52 = 25/26."),
+T("Book 7.02 Q13","A light is red for 63 s, green for 99 s and amber for 2 s. Give each to 3 decimal places.",[P("(a) P(red)","63/164"),P("(d) P(not green)","65/164")],
+ "One cycle is 164 s. Red 63/164 = 0.384. Not green 65/164 = 0.396.",{d:["spin",{s:[[138.3,"red 63 s",COL.red],[217.3,"green 99 s",COL.green],[4.4,"amber 2 s",COL.orange]]}]}),
+T("Book 7.02 Q16","The Knights have a 42% chance of beating the Dragons and the Dragons have a 51% chance of beating the Knights. What is the probability of a draw?",[PC("P(draw)","7")],"100% − 42% − 51% = 7%."),
+T("Book 7.02 Q18","Lisa spins this prize wheel (sector angles measured from the book diagram). Find:",[P("(a) P(not winning the holiday)","8/9"),P("(b) P(winning neither cash nor computer)","2/3")],
+ "(a) 1 − 40/360 = 8/9. (b) 1 − (80 + 40)/360 = 2/3.",{d:["spin",{s:[[40,"holiday 40°",COL.blue],[80,"dinner 80°",COL.green],[40,"computer 40°",COL.yellow],[80,"cash 80°",COL.orange],[120,"movie 120°",COL.red]]}]}),
+],
+/* ---- 7.03 Venn diagrams and two-way tables ---- */
+[
+T("Book 7.03 Example 6(a)","40 students were surveyed about pets: 17 had a cat only, 9 had a dog only and 4 had both. How many had neither?",[N("neither (the ?)","10")],
+ "40 − 17 − 4 − 9 = 10.",{d:["venn",{A:"Cat",B:"Dog",v:["17","4","9","?"],r:["17","4","9","10"]}],hl:["n"]}),
+T("Book 7.03 Example 6(f), (g)","Use the pet survey. (f) is 2 decimal places.",[P("(f) P(no cat, given a dog)","9/13",{tol:.006}),P("(g) P(dog, given a cat)","4/21")],
+ "Of 13 dog owners, 9 have no cat: 9/13 ≈ 0.69. Of 21 cat owners, 4 have a dog: 4/21.",{d:PETS,hl:["ab"]}),
+T("Book 7.03 Q1","The Venn diagram shows students who play netball (N) or volleyball (V). Give each as a decimal to 3 decimal places (or a fraction).",[P("(b)(i) P(netball)","5/8"),P("(b)(ii) P(volleyball)","25/48"),P("(c)(ii) P(both)","7/48")],
+ "48 students. N = 30/48 = 0.625, V = 25/48 = 0.521, both 7/48.",{d:["venn",{A:"N",B:"V",v:["23","7","18","0"]}],hl:["ab"]}),
+T("Book 7.03 Q1(d)","A volleyball player is chosen. What is the probability that the student also plays netball?",[P("P(netball, given volleyball)","7/25")],
+ "Of the 25 volleyball players, 7 also play netball: 7/25 = 0.28. (The book prints 'basketball' here; it means netball.)",{d:["venn",{A:"N",B:"V",v:["23","7","18","0"]}],hl:["ab"]}),
+T("Book 7.03 Q2","Year 12 students study Health and Movement Science (H) and Society and Culture (S). Find:",[N("(a) students in Year 12","160"),P("(c)(ii) P(S)","1/2"),P("(c)(iv) P(one course but not both)","19/32")],
+ "53 + 38 + 42 + 27 = 160. S: 80/160. One only: (53 + 42)/160 = 95/160.",{d:HS,hl:["a","b"]}),
+T("Book 7.03 Q2(e), (f)","Use the H and S diagram. Find:",[P("(e) P(S, given H)","38/91"),P("(f) P(not H, given not S)","27/80")],
+ "(e) Of the 91 H students, 38 study S. (f) Of the 80 not in S, 27 are not in H.",{d:HS,hl:["ab","n"]}),
+T("Book 7.03 Q3(b)","40 people chose whether they preferred new movies at a cinema (C) or on a device (D). Find x, the number who prefer the cinema only.",[N("x","12")],
+ "x + 10 + 16 + 2 = 40, so x = 12.",{d:["venn",{A:"C",B:"D",v:["x","10","16","2"],r:["12","10","16","2"]}],hl:["a"]}),
+T("Book 7.03 Q3(f)","Zara does not like using devices. What is the probability that she prefers the cinema? Give 2 decimal places or a fraction.",[P("P(C, given not D)","6/7",{tol:.005})],
+ "14 people are outside D, and 12 of them prefer the cinema: 12/14 ≈ 0.86.",{d:["venn",{A:"C",B:"D",v:["12","10","16","2"]}],hl:["a"]}),
+T("Book 7.03 Q5","80 homes were surveyed: 12 had neither pet, 35 had a dog and 47 had a cat. Complete the Venn diagram.",[N("(a) both (y)","14"),N("dog only (x)","21"),N("cat only (z)","33")],
+ "68 have a pet, so 35 + 47 − 68 = 14 have both. Dog only 21, cat only 33.",{d:["venn",{A:"D",B:"C",v:["x","y","z","12"],r:["21","14","33","12"]}],hl:["ab"]}),
+T("Book 7.03 Q5(d), (e)","Use the pet homes. Find:",[PC("(d)(iv) % with at least one pet","85"),P("(e) P(cat, given only one pet)","11/18")],
+ "68/80 = 85%. 54 homes have exactly one pet, 33 of them a cat: 33/54 = 11/18.",{d:["venn",{A:"D",B:"C",v:["21","14","33","12"]}],hl:["a","b"]}),
+T("Book 7.03 Q6","Households were surveyed about a dishwasher and a clothes dryer. Give 3 decimal places or a fraction.",[P("(d)(iv) P(at least one)","119/150"),P("(e) P(dishwasher, given a dryer)","14/41")],
+ "150 homes. At least one: (150 − 31)/150 = 0.793. Given a dryer: 28/82 = 14/41.",{d:["tab",{h:["","Dishwasher","No dishwasher"],r:[["Dryer","28","54"],["No dryer","37","31"]]}],hl:[[0,0]]}),
+T("Book 7.03 Q7(e), (f)","Year 12 students were asked about breakfast and lunch. Find:",[P("(e) P(lunch, given breakfast)","42/103"),P("(f) P(no lunch, given no breakfast)","7/27")],
+ "103 ate breakfast, 42 of them lunch. 27 ate no breakfast, 7 of them no lunch.",{d:["tab",{h:["","Breakfast","No breakfast"],r:[["Lunch","42","20"],["No lunch","61","7"]]}],hl:[[0,0],[1,1]]}),
+T("Book 7.03 Q10(d), (f)","Retired teachers were asked about regular exercise.",[P("(d) P(female, given exercise)","66/119"),PC("(f) % of females who exercise (1 d.p.)","52.8")],
+ "(d) 119 exercise, 66 of them female. (f) 66/125 = 52.8%.",{d:TEACH,hl:[[1,0]]}),
+T("Book 7.03 Example 7(d), (f)","50 students were asked about tennis (T) and basketball (B). Find:",[P("(d) P(B or T or both)","23/25"),P("(f) P(basketball, given tennis)","1/3")],
+ "(d) 1 − 4/50 = 23/25. (f) Of 36 tennis players, 12 play basketball: 1/3.",{d:["venn",{A:"T",B:"B",v:["24","12","10","4"]}],hl:["ab"]}),
+],
+/* ---- 7.04 Tables and tree diagrams ---- */
+[
+T("Book 7.04 Example 8(b)","Two coins are tossed. Use the tree diagram to find:",[P("(i) P(2 heads)","1/4"),P("(ii) P(at least one tail)","3/4")],
+ "4 outcomes: HH, HT, TH, TT. HH is 1/4, and the other three have a tail.",{d:["tree",{st:["1st toss","2nd toss"],t:[["H","",[["H"],["T"]]],["T","",[["H"],["T"]]]]}],hl:["HH"]}),
+M("Book 7.04 Q1(f)","Which set of counting numbers matches 'at most 3'? (Zero is included.)",["{0, 1, 2, 3}","{3, 4, 5, …}","{0, 1, 2}","{1, 2, 3, 4}"],0,"At most 3 means 3 or fewer."),
+T("Book 7.04 Q2","A coin and a die are tossed together. Find:",[N("(c) number of outcomes","12"),P("(d)(i) P(heads and even)","1/4"),P("(d)(iii) P(heads and not 1)","5/12")],
+ "2 × 6 = 12. H2, H4, H6: 3/12. H2 to H6: 5/12.",{d:["tab",{h:["die","H","T"],r:[1,2,3,4,5,6].map(n=>[""+n,"H"+n,"T"+n]),small:1}],hl:[[1,0],[3,0],[5,0]]}),
+T("Book 7.04 Q3","Cards 4, 5, 7 and 8: two are drawn (without replacement) to make a 2-digit number. Find:",[N("(b) how many numbers","12"),PC("(c)(iii) % less than 60","50"),PC("(c)(iv) % divisible by 5","25")],
+ "4 × 3 = 12. Under 60: start with 4 or 5 (6 of 12). Divisible by 5: 45, 75, 85.",{d:["tree",{st:["1st","2nd"],t:["4","5","7","8"].map(a=>[a,"",["4","5","7","8"].filter(b=>b!==a).map(b=>[b])])}],hl:["45","75","85"]}),
+T("Book 7.04 Q4","A coin is tossed 3 times. Find:",[P("(c)(i) P(exactly one tail)","3/8"),P("(c)(ii) P(at least 2 heads)","1/2")],
+ "HHT, HTH, THH: 3/8. At least 2 heads: HHH, HHT, HTH, THH: 4/8.",{d:["tree",coins3],hl:["HHT","HTH","THH"]}),
+T("Book 7.04 Q5","How many possible outcomes are there when a coin is tossed:",[N("4 times","16"),N("10 times","1024")],"Each toss doubles the number: 2⁴ = 16 and 2¹⁰ = 1024."),
+T("Book 7.04 Q6(c)","Two dice are rolled and the numbers added. Find:",[P("P(sum of 10)","1/12"),P("P(sum of 6)","5/36"),P("P(sum of 7 or 11)","2/9")],
+ "36 cells. 10 appears 3 times, 6 appears 5 times, 7 or 11 appear 6 + 2 = 8 times.",{d:sums,hlg:[10]}),
+T("Book 7.04 Q7","For breakfast Simeon takes one from course 1 (C, R, W, Y) and one from course 2 (B, P, S). Find:",[N("(b) different breakfasts","12"),P("(c)(iii) P(yoghurt Y or pancakes P)","1/2")],
+ "4 × 3 = 12. Y column 3 + P row 4 − 1 counted twice = 6, so 6/12.",{d:["tab",{h:["2nd","C","R","W","Y"],r:["B","P","S"].map(s=>[s,"C"+s,"R"+s,"W"+s,"Y"+s])}],hl:[[0,3],[1,0],[1,1],[1,2],[1,3],[2,3]]}),
+T("Book 7.04 Q8","From Hadley, Rina, Amir, Kirstie and Thuc, a chairperson (top) and a secretary (side) are chosen. Find:",[P("(b)(iii) P(Amir is secretary)","1/5"),P("(b)(iv) P(Hadley and Thuc hold the two jobs)","1/10")],
+ "5 × 4 = 20 pairs. Amir secretary: 4/20. Hadley and Thuc, either way round: 2/20.",{d:["tab",{h:["sec \\ chair","H","R","A","K","T"],r:["H","R","A","K","T"].map(s=>[s].concat(["H","R","A","K","T"].map(c=>c===s?"–":c+s)))}],hl:[[2,0],[2,1],[2,3],[2,4]]}),
+T("Book 7.04 Q9","A family has 3 children. Find:",[P("(c)(iii) P(at least 1 girl)","7/8"),P("(c)(v) P(eldest and youngest both boys)","1/4")],
+ "8 outcomes. All but BBB have a girl. BBB and BGB: 2/8.",{d:["tree",BG],hl:["BBB","BGB"]}),
+T("Book 7.04 Q10","Sunny (S), cloudy (C) and rainy (R) are equally likely each day. For Saturday and Sunday find:",[P("(d)(ii) P(same weather both days)","1/3"),P("(d)(iv) P(sunny on at least one day)","5/9"),P("(d)(v) P(cloudy one day, sunny the other)","2/9")],
+ "9 outcomes. SS, CC, RR: 3/9. No sun: 4 outcomes, so 5/9. SC, CS: 2/9.",{d:["tree",{st:["Sat","Sun"],t:["S","C","R"].map(a=>[a,"",["S","C","R"].map(b=>[b])])}],hl:["SC","CS"]}),
+T("Book 7.04 Example 9","3 men (G, R, S) and 5 women (B, T, E, C, F). A man and a woman are chosen to make a couple. Find:",[P("(c)(i) P(R with T or C)","2/15"),P("(c)(ii) P(no G and no F)","8/15")],
+ "15 couples. RT, RC: 2/15. Without G (2 men) and F (4 women): 8/15.",{d:["tab",{h:["","G","R","S"],r:["B","T","E","C","F"].map(w=>[w,"G"+w,"R"+w,"S"+w])}],hl:[[1,1],[3,1]]}),
+],
+/* ---- 7.05 Probability tree diagrams ---- */
+[
+T("Book 7.05 Example 10","A bag has 3 oranges and 4 apples. Two pieces of fruit are taken without replacement. Find:",[P("(a) P(2 oranges)","1/7"),P("(b) P(an orange and an apple)","4/7")],
+ "OO: 3/7 × 2/6 = 1/7. OA + AO: 3/7 × 4/6 + 4/7 × 3/6 = 4/7.",{d:["tree",{st:["1st","2nd"],t:[["O","3/7",[["O","2/6"],["A","4/6"]]],["A","4/7",[["O","3/6"],["A","3/6"]]]]}],hl:["OO"]}),
+T("Book 7.05 Q1","A jar has 5 red and 3 green lollies. Maya takes 2. What is the probability that they are different colours?",[P("P(different)","15/28")],
+ "RG + GR = 5/8 × 3/7 + 3/8 × 5/7 = 30/56 = 15/28.",{d:["tree",{st:["1st","2nd"],t:[["R","5/8",[["R","4/7"],["G","3/7"]]],["G","3/8",[["R","5/7"],["G","2/7"]]]]}],hl:["RG","GR"]}),
+T("Book 7.05 Example 11","Noah passes 3 traffic lights. P(red) = 0.3 at each, P(green) = 0.7. Find:",[P("(a) P(all green)","0.343"),P("(c) P(at least one green)","0.973")],
+ "0.7³ = 0.343. At least one green = 1 − 0.3³ = 0.973.",{d:["tree",{st:["light 1","light 2","light 3"],t:(function mk(n){return n?[["G","0.7",mk(n-1)],["R","0.3",mk(n-1)]]:null})(3)}],hl:["GGG"]}),
+T("Book 7.05 Q3","10 batteries in a box, 2 of them flat (F). Asha takes 2 at random. Find:",[P("(a) P(both flat)","1/45"),P("(b) P(only one flat)","16/45")],
+ "FF: 2/10 × 1/9 = 1/45. FG + GF = 16/90 + 16/90 = 16/45.",{d:["tree",{st:["1st","2nd"],t:[["F","2/10",[["F","1/9"],["G","8/9"]]],["G","8/10",[["F","2/9"],["G","7/9"]]]]}],hl:["FG","GF"]}),
+T("Book 7.05 Q4","A committee of 4 women and 3 men chooses a chairperson then a secretary. Find:",[P("(a) P(both women)","2/7"),P("(b) P(both men)","1/7")],
+ "WW: 4/7 × 3/6 = 2/7. MM: 3/7 × 2/6 = 1/7.",{d:["tree",{st:["chair","secretary"],t:[["W","4/7",[["W","3/6"],["M","3/6"]]],["M","3/7",[["W","4/6"],["M","2/6"]]]]}],hl:["WW","MM"]}),
+T("Book 7.05 Q5","The chance of rain (R) on any day of a 3-day weekend is 0.2 (N is no rain). Give percentages.",[PC("(b)(ii) no rainy days","51.2"),PC("(b)(i) exactly one rainy day","38.4")],
+ "0.8³ = 51.2%. Exactly one: 3 × 0.2 × 0.8 × 0.8 = 38.4%.",{d:["tree",{st:["Sat","Sun","Mon"],t:(function mk(n){return n?[["R","0.2",mk(n-1)],["N","0.8",mk(n-1)]]:null})(3)}],hl:["RNN","NRN","NNR"]}),
+T("Book 7.05 Q6","A die is rolled 3 times. What is the probability that 6 never comes up?",[P("P(no 6)","125/216")],"5/6 × 5/6 × 5/6 = 125/216."),
+T("Book 7.05 Q8","Cards 1, 2, 3, 4, 5. Two are selected. Find:",[P("(a) P(both even)","1/10"),P("(b) P(both odd)","3/10")],
+ "EE: 2/5 × 1/4 = 1/10. OO: 3/5 × 2/4 = 3/10.",{d:["tree",{st:["1st","2nd"],t:[["E","2/5",[["E","1/4"],["O","3/4"]]],["O","3/5",[["E","2/4"],["O","2/4"]]]]}],hl:["EE","OO"]}),
+T("Book 7.05 Q9","Daria's 1st serve goes in with probability 0.78. Only if it is out does she serve again (in with 0.94). Find:",[P("(b) P(double fault)","0.0132"),P("(c) P(a serve goes in)","0.9868")],
+ "0.22 × 0.06 = 0.0132, and 1 − 0.0132 = 0.9868.",{d:["tree",{st:["1st serve","2nd serve"],t:[["In","0.78"],["Out","0.22",[["In","0.94"],["Out","0.06"]]]]}],hl:["OutOut"]}),
+T("Book 7.05 Q10(a), (b)","A council has 8 Year 10, 6 Year 11 and 4 Year 12 students. Two are selected. Find:",[P("(a) P(both Year 10)","28/153"),P("(b) P(one Year 10 and one Year 11)","16/51")],
+ "8/18 × 7/17 = 28/153. 8/18 × 6/17 + 6/18 × 8/17 = 16/51.",{d:["bag",{items:[[8,COL.blue,"Year 10"],[6,COL.green,"Year 11"],[4,COL.orange,"Year 12"]]}]}),
+T("Book 7.05 Q10(c)","The same council of 18 (4 are in Year 12) selects 2 students. Find the probability of at least one Year 12 student.",[P("P(at least one Year 12)","62/153")],
+ "1 − P(none) = 1 − 14/18 × 13/17 = 62/153.",{d:["bag",{items:[[14,COL.blue,"not Year 12"],[4,COL.orange,"Year 12"]]}]}),
+T("Book 7.05 Q12","8% of a town have a virus. A test is correct 90% of the time. Sam is tested. Give percentages.",[PC("(a) has it, not detected","0.8"),PC("(b) has it, detected","7.2"),PC("(c) does not have it, detected","9.2")],
+ "0.08 × 0.1 = 0.8%, 0.08 × 0.9 = 7.2%, 0.92 × 0.1 = 9.2%.",{d:["tree",{st:["person","test"],t:[["virus","8%",[[" +","90%"],[" −","10%"]]],["clear","92%",[[" +","10%"],[" −","90%"]]]]}],hl:["virus −","virus +","clear +"]}),
+T("Book 7.05 Q2","Nikolai has 2 of 50 raffle tickets and there are 2 prizes. Find:",[P("(b) P(wins both)","1/1225"),P("(d) P(at least one prize)","97/1225")],
+ "Both: 2/50 × 1/49 = 1/1225. At least one: 1 − 48/50 × 47/49 = 97/1225.",{d:["tree",{st:["1st prize","2nd prize"],t:[["W","2/50",[["W","1/49"],["L","48/49"]]],["L","48/50",[["W","2/49"],["L","47/49"]]]]}],hl:["WW","WL","LW"]}),
+T("Book 7.05 Example 12","Evangeline hits the bullseye with probability 7/10. What is the probability that she hits it exactly twice in 3 shots?",[P("P(2 hits)","0.441")],
+ "HHM, HMH, MHH: 3 × 0.7 × 0.7 × 0.3 = 0.441.",{d:["tree",{st:["shot 1","shot 2","shot 3"],t:(function mk(n){return n?[["H","0.7",mk(n-1)],["M","0.3",mk(n-1)]]:null})(3)}],hl:["HHM","HMH","MHH"]}),
+],
+/* ---- 7.06 Relative frequency ---- */
+[
+T("Book 7.06 Example 13","Car accidents in Uptown last month (84 in all). Find the relative frequency of an accident:",[P("(b) from 8 am to 4 pm","37/84"),P("(c) after midday","25/42")],
+ "(17 + 20)/84 = 37/84. (20 + 23 + 7)/84 = 50/84 = 25/42.",{d:["tab",{h:["time","accidents"],r:[["midnight–4 am","4"],["4–8 am","13"],["8 am–noon","17"],["noon–4 pm","20"],["4–8 pm","23"],["8 pm–midnight","7"]]}],hl:[[2,0],[3,0]]}),
+T("Book 7.06 Example 13(d)","Using the accident table, find the probability that an accident happened earlier than 8 pm.",[P("P(before 8 pm)","11/12")],
+ "1 − 7/84 = 11/12.",{d:["tab",{h:["time","accidents"],r:[["midnight–4 am","4"],["4–8 am","13"],["8 am–noon","17"],["noon–4 pm","20"],["4–8 pm","23"],["8 pm–midnight","7"]]}],hl:[[5,0]]}),
+T("Book 7.06 Q1","The matches in 150 matchboxes were counted. Find the probability that a box holds:",[P("(b)(i) 51 matches","28/75"),P("(b)(ii) more than 50 matches","21/50")],
+ "56/150 = 28/75. (56 + 6 + 1)/150 = 63/150 = 21/50.",{d:["tab",{h:["matches","48","49","50","51","52",">52"],r:[["f","2","15","70","56","6","1"]]}],hl:[[0,3],[0,4],[0,5]]}),
+M("Book 7.06 Q2(a), (b)","A die was rolled 80 times. What do these results suggest?",["The die seems biased towards 6","The die is certainly fair","The die can never roll a 3","Each number is equally likely"],0,
+ "About 13 of each are expected, but there were 22 sixes. More rolls would make this surer.",{d:["tab",{h:["outcome","1","2","3","4","5","6"],r:[["f","11","13","9","13","12","22"]]}],hl:[[0,5]]}),
+T("Book 7.06 Q2(c), (d)","For the same die (6 came up 22 times in 80):",[PC("(c) relative frequency of 6, as a %","27.5"),N("(d) expected 6s in 100 rolls (nearest whole)","28",{alt:["27.5"]})],
+ "22/80 = 27.5%. 100 × 0.275 = 27.5, about 28.",{d:["tab",{h:["outcome","1","2","3","4","5","6"],r:[["f","11","13","9","13","12","22"]]}],hl:[[0,5]]}),
+T("Book 7.06 Q3(b)","Than counted the children in each house in her street. Give decimals.",[P("(ii) P(no children)","0.125"),P("(iii) P(at least one child)","0.875")],
+ "40 houses. 5/40 = 0.125, and 35/40 = 0.875.",{d:["tab",{h:["children","0","1","2","3","4","5"],r:[["houses","5","10","14","7","3","1"]]}],hl:[[0,0]]}),
+T("Book 7.06 Q3(c)","Using Than's results, how many houses out of 150 would be expected to have 4 children? (Nearest whole number.)",[N("houses","11")],
+ "3/40 × 150 = 11.25, about 11.",{d:["tab",{h:["children","0","1","2","3","4","5"],r:[["houses","5","10","14","7","3","1"]]}],hl:[[0,4]]}),
+T("Book 7.06 Q4","At home the Dragons won 16 games and lost 12. What is the experimental probability of losing a home game, as a percentage?",[PC("P(lose) (fraction or 2 d.p.)","42 6/7")],"12/28 = 3/7 = 42 6/7% (about 42.86%)."),
+T("Book 7.06 Q5","Springfield weather in June: fine 13 days, rain 10 days, cloudy 7 days. Find:",[P("(b)(i) P(rain)","1/3"),P("(b)(ii) P(not cloudy)","23/30")],
+ "10/30 = 1/3. 1 − 7/30 = 23/30.",{d:["tab",{h:["weather","days"],r:[["Fine","13"],["Rain","10"],["Cloudy","7"]]}]}),
+T("Book 7.06 Q6(a), (c)","In 2026 Australia had 28 796 151 people, 8 680 294 of them in NSW.",[PC("(a) % in NSW (2 d.p.)","30.14"),N("(c) expected in NSW out of 30 000 000 (nearest thousand)","9043000",{tol:500})],
+ "8 680 294 ÷ 28 796 151 = 30.14%. Times 30 000 000 gives about 9 043 000."),
+T("Book 7.06 Q8 (sample class)","The surnames of a sample class of 25 start with these letters. Find:",[P("(b)(i) P(A to E)","7/25"),P("(b)(iii) P(not K to O)","19/25")],
+ "7/25. 1 − 6/25 = 19/25.",{d:["tab",{h:["initial","A–E","F–J","K–O","P–T","U–Z"],r:[["f","7","4","6","6","2"]]}],hl:[[0,0]]}),
+T("Book 7.06 Example 14","Two dice were rolled 50 times. Find the relative frequency of:",[P("(c)(ii) an odd sum","0.44"),P("(c)(iii) a sum of 10 or more","0.26")],
+ "Odd sums: 2+6+5+6+3 = 22, so 22/50 = 0.44. 10 or more: 8+3+2 = 13, so 0.26.",{d:["tab",{h:["sum","2","3","4","5","6","7","8","9","10","11","12"],r:[["f","0","2","4","6","5","5","9","6","8","3","2"]]}],hl:[[0,8],[0,9],[0,10]]}),
+T("Book 7.06 Q10 (sample results)","A card is drawn and replaced 40 times. Clubs 9, spades 11, hearts 8, diamonds 12.",[N("(a) expected number of hearts","10"),P("(c)(ii) relative frequency of not hearts","4/5")],
+ "13/52 × 40 = 10. Not hearts: 32/40 = 4/5.",{d:["tab",{h:["suit","Clubs","Spades","Hearts","Diamonds"],r:[["f","9","11","8","12"]]}],hl:[[0,2]]}),
+],
+/* ---- 7.07 Relative frequency and probability ---- */
+[
+T("Book 7.07 Example 15(a), (b)","A die was rolled 60 times. Find:",[P("(a) relative frequency of 4","2/15"),P("(b) theoretical P(4)","1/6")],
+ "8/60 = 2/15 = 0.133. In theory 1/6 = 0.167.",{d:["tab",{h:["outcome","1","2","3","4","5","6"],r:[["f","6","13","12","8","9","12"]]}],hl:[[0,3]]}),
+T("Book 7.07 Example 15(e), (g)","Now the die is rolled 300 times. Find:",[P("(e) relative frequency of 4 (3 d.p.)","52/300"),N("(g) expected number of 4s","50")],
+ "52/300 = 0.173. Expected: 1/6 × 300 = 50.",{d:["tab",{h:["outcome","1","2","3","4","5","6"],r:[["f","46","48","46","52","51","57"]]}],hl:[[0,3]]}),
+M("Book 7.07 Example 15(f)","The relative frequency of a 4 was 0.133 after 60 rolls and 0.173 after 300 rolls. Theory gives 0.167. Which is true?",
+ ["0.173 is closer to 0.167 than 0.133 is","0.133 is closer to 0.167","More rolls move it further from theory","The die must be loaded"],0,"With more trials the relative frequency is usually closer to the theoretical probability."),
+T("Book 7.07 Q1(b)(i), (c)(i)","Valterri tosses 3 coins together.",[PC("(b)(i) theoretical P(2 heads), %","37.5"),N("(c)(i) expected 2 heads in 88 tosses","33")],
+ "HHT, HTH, THH: 3/8 = 37.5%. 88 × 3/8 = 33.",{d:["chips",["HHH","HHT","HTH","HTT","THH","THT","TTH","TTT"]]}),
+T("Book 7.07 Q1(d)","Valterri's 88 tosses of 3 coins gave these results. Give percentages to 2 decimal places.",[PC("(i) 2 heads","34.09"),PC("(ii) 1 or 3 heads","53.41")],
+ "30/88 = 34.09%. (35 + 12)/88 = 53.41%.",{d:["tab",{h:["heads","0","1","2","3"],r:[["f","11","35","30","12"]]}],hl:[[0,2]]}),
+M("Book 7.07 Q1(h)","Stephanie tossed 3 coins 200 times and got 2 heads 40% of the time; Valterri's 88 tosses gave 34.09%. Theory is 37.5%. What does the comparison suggest?",
+ ["More trials usually give results closer to theory","Fewer trials give results closer to theory","The theory is wrong","Both coins are biased"],0,"Stephanie's results, from more trials, are closer to the theoretical probabilities overall."),
+T("Book 7.07 Q3(b)","Two dice are rolled and added. Give the theoretical probability to 4 decimal places (or a fraction).",[P("(ii) P(2 or 12)","1/18"),P("(iii) P(7 or 11)","2/9")],
+ "2 or 12: 2/36 = 0.0556. 7 or 11: 8/36 = 0.2222.",{d:sums,hlg:[2,12]}),
+T("Book 7.07 Q3(d)","In 120 rolls of two dice, find the expected frequency (nearest whole number).",[N("(i) a sum of 4","10"),N("(iii) a sum of 7 or 11","27")],
+ "120 × 3/36 = 10. 120 × 8/36 = 26.67, about 27.",{d:sums,hlg:[4]}),
+T("Book 7.07 Q4","A card is drawn and replaced 78 times: 20 were picture cards. Give 3 decimal places (or a fraction) for parts (a).",[P("(a)(i) calculated P(picture)","3/13"),P("(a)(ii) experimental","20/78"),N("(b) expected picture cards","18")],
+ "12/52 = 0.231, 20/78 = 0.256, and 78 × 3/13 = 18."),
+T("Book 7.07 Q5(b)","Tahlia tossed a coin and a die together 48 times. Find the relative frequency of:",[P("(ii) a tail and a 3","5/48"),P("(iv) a head and an even number","1/4")],
+ "T3 appeared 5 times: 5/48. Heads with even: 5 + 2 + 5 = 12, and 12/48 = 1/4.",{d:["tab",{h:["die","1","2","3","4","5","6"],r:[["Heads","4","5","3","2","4","5"],["Tails","3","6","5","4","4","3"]]}],hl:[[1,2]]}),
+T("Book 7.07 Q5(c)","For 48 tosses of a coin and a die, what is the expected frequency of:",[N("(i) a tail and a 3","4"),N("(iii) a tail and any number except 4","20")],
+ "48 × 1/12 = 4. 48 × 5/12 = 20."),
+M("Book 7.07 Q6","A fair coin has come up heads 8 times in a row. On the next toss, which is more likely?",["Neither: each still has probability 1/2","A tail, to even things out","A head, because of the run","A tail, with probability 8/9"],0,
+ "A fair coin has no memory, so earlier tosses do not affect the next one."),
+T("Book 7.07 Q7","Zeinab simulates tossing a coin and suspects a bias. Give percentages to 1 decimal place.",[PC("after 140 tosses","39.3"),PC("after 540 tosses","41.9")],
+ "55/140 = 39.3%, 226/540 = 41.9%. It settles near 42%, not 50%.",{d:["tab",{h:["tosses","50","140","200","540"],r:[["heads","23","55","84","226"]]}],hl:[[0,1],[0,3]]}),
+],
+/* ---- Boss: Test yourself 7 and Sample HSC ---- */
+[
+T("Book Test yourself Q1","A letter of the alphabet is selected at random. Find:",[P("(b) P(a vowel or Y)","3/13"),P("(c) P(not W, X, Y or Z)","11/13")],"6/26 = 3/13. 1 − 4/26 = 11/13."),
+T("Book Test yourself Q2","On this spinner red is 1/3 of the circle, and white and green are quarter circles. Give percentages.",[PC("(b) black","16 2/3"),PC("(d) not red","66 2/3")],
+ "Black = 360 − 120 − 90 − 90 = 60°: 16 2/3%. Not red: 66 2/3%.",{d:["spin",{s:[[120,"red",COL.red],[90,"white",COL.white],[90,"green",COL.green],[60,"black",COL.black]]}]}),
+T("Book Test yourself Q4","Santi misses a basketball shot with probability 68%. What is the probability that she scores?",[PC("P(scores)","32")],"100% − 68% = 32%."),
+M("Book Test yourself Q5","In a batch of 240 lottery tickets, 54 win a prize. What is the probability of not winning?",["0.225","0.54","0.446","0.775"],3,"(240 − 54)/240 = 186/240 = 0.775."),
+T("Book Test yourself Q6","How students travelled to school. Find:",[P("(b) P(public transport)","7/20"),P("(c) P(not bicycle)","61/70")],
+ "140 students. Bus + train 49/140 = 7/20. Not bicycle: 122/140 = 61/70.",{d:["tab",{h:["method","Walk","Car","Bicycle","Bus","Train"],r:[["f","43","30","18","28","21"]]}],hl:[[0,3],[0,4]]}),
+T("Book Test yourself Q7","Gym members were surveyed. Find:",[P("(c) P(right-handed, given 40 or under)","48/83"),P("(d) P(left-handed, given over 40)","12/65")],
+ "(c) 48 of the 83 aged 40 or under. (d) 12 of the 65 over 40.",{d:["tab",{h:["","Right","Left"],r:[["Over 40","53","12"],["40 or under","48","35"]]}],hl:[[1,0],[0,1]]}),
+T("Book Test yourself Q8(b)","30 students study Italian (I), Spanish (S), both or neither. 3 study neither. Find x (Spanish only) and y (neither).",[N("x","9"),N("y","3")],
+ "y = 3, and 8 + 10 + x + 3 = 30 gives x = 9.",{d:["venn",{A:"I",B:"S",v:["8","10","x","y"],r:["8","10","9","3"]}],hl:["b","n"]}),
+T("Book Test yourself Q8(e)","A student does not study Spanish. What is the probability that they study Italian? (2 d.p. or a fraction.)",[P("P(I, given not S)","8/11",{tol:.005})],
+ "Not Spanish: 8 + 3 = 11, of whom 8 study Italian: 8/11 ≈ 0.73.",{d:["venn",{A:"I",B:"S",v:["8","10","9","3"]}],hl:["a"]}),
+T("Book Test yourself Q9","A family has 3 children. Find:",[P("(b)(vi) P(a boy is the middle child)","1/2"),P("(b)(v) P(at most 1 girl)","1/2")],
+ "BBB, BBG, GBB, GBG: 4/8. No girl or one girl: 4/8.",{d:["tree",BG],hl:["BBB","BBG","GBB","GBG"]}),
+T("Book Test yourself Q10","Two dice are rolled. Find:",[P("(a) P(same number)","1/6"),P("(b) P(sum of 8)","5/36")],"6 doubles: 1/6. Five ways to make 8: 5/36.",{d:sums,hlg:[8]}),
+M("Book Test yourself Q11","Which situation matches this tree diagram (2 stages, 3 branches each)?",["Tossing a coin 3 times","Selecting 2 balls from a bag of red, blue and green balls","3 students passing or failing an exam"],1,
+ "Only the ball selection has 2 stages with 3 branches each.",{d:["tree",{st:["1st","2nd"],t:[["•","",[["•"],["•"],["•"]]],["•","",[["•"],["•"],["•"]]],["•","",[["•"],["•"],["•"]]]]}]}),
+T("Book Test yourself Q12","Tegan buys 5 of 80 raffle tickets; there are 3 prizes. Give each to the nearest whole percent.",[PC("(b) at least one prize","18",{tol:.5}),PC("(c) exactly one prize","17",{tol:.5})],
+ "1 − 75/80 × 74/79 × 73/78 = 18%. Exactly one: 3 × 5/80 × 75/79 × 74/78 = 17%."),
+T("Book Test yourself Q13","A batch of batteries has 77 good and 3 faulty.",[PC("(a) % chance a battery is good","96.25"),N("(b) expected faulty in 5000 (nearest whole)","188",{alt:["187.5"]})],
+ "77/80 = 96.25%. 3/80 × 5000 = 187.5, about 188."),
+T("Book Sample HSC (a)","Years 11 and 12 students: did they play sport on Saturday? Find:",[P("(i) P(played sport)","11/32"),P("(ii) P(Year 12 and no sport)","3/8")],
+ "128 students. 44/128 = 11/32. 48/128 = 3/8.",{d:MPS,hl:[[1,1]]}),
+T("Book Sample HSC (b), (c)","Use the Saturday sport table.",[P("(b) P(sport, given Year 12)","1/4"),PC("(c) % of non-players in Year 11 (1 d.p.)","42.9")],
+ "16/64 = 0.25. 36/84 = 42.9%.",{d:MPS,hl:[[0,1],[1,0]]}),
+]];
+
+const LEVELS=[
+ {sec:"7.01",nm:"The Gatehouse",ds:"Probability of simple events",c:"#e8a33d"},
+ {sec:"7.02",nm:"The Mirror Hall",ds:"Complementary events",c:"#62c3c9"},
+ {sec:"7.03",nm:"The Venn Vault",ds:"Venn diagrams and two-way tables",c:"#b58cf0"},
+ {sec:"7.04",nm:"The Root Cellar",ds:"Tables and tree diagrams",c:"#85c35a"},
+ {sec:"7.05",nm:"The Branching Caves",ds:"Probability tree diagrams",c:"#ef7f56"},
+ {sec:"7.06",nm:"The Counting Crypt",ds:"Relative frequency",c:"#6c9df0"},
+ {sec:"7.07",nm:"The Oracle Pit",ds:"Relative frequency and probability",c:"#e47fb0"},
+ {sec:"Boss",nm:"The Odds Dragon",ds:"Test yourself and Sample HSC: the whole chapter",c:"#e5483a"}];
+const BOSS=7,NL=LEVELS.length,MAXES=L.map(l=>l.length*100);
+const $=id=>document.getElementById(id);
+const KEY="dicedungeon12ch7";
+const S={lv:Array.from({length:NL},()=>({score:0,res:{}})),sound:false};
+const fix=a=>Array.from({length:NL},(_,i)=>a&&a[i]&&typeof a[i].score==="number"?a[i]:{score:0,res:{}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S.lv))}catch(e){}}
+function load(){try{S.lv=fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){}}
+const total=()=>S.lv.reduce((s,l)=>s+l.score,0);
+const updGold=()=>$("gold").textContent="Gold "+total();
+let AC=null;
+function tone(f,d,type,v,when,slide){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+ o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.1,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={click:()=>tone(330,.07,"square",.04),good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.16,"triangle",.1,i*.08)),bad:()=>{tone(180,.35,"sawtooth",.07,0,60);tone(95,.4,"square",.06,.1)},win:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,.3,"triangle",.1,i*.11))};
+
+/* ---------- answer checking ---------- */
+function parse(s){
+ s=String(s).trim().replace(/[−–]/g,"-").replace(/⅓/g," 1/3").replace(/⅔/g," 2/3").replace(/⅙/g," 1/6").replace(/per ?cent$/i,"%").trim();
+ let pct=false;if(/%$/.test(s)){pct=true;s=s.slice(0,-1).trim()}
+ if(/^\d{1,3}([ ,]\d{3})+(\.\d+)?$/.test(s))s=s.replace(/[ ,]/g,"");
+ s=s.replace(/\s*\/\s*/g,"/").replace(/\s+/g," ");let m;
+ if((m=s.match(/^(\d+) (\d+)\/(\d+)$/)))return+m[3]?{v:+m[1]+m[2]/m[3],kind:"frac",pct}:null;
+ if((m=s.match(/^(\d+)\/(\d+)$/)))return+m[2]?{v:m[1]/m[2],kind:"frac",pct}:null;
+ if(/^-?(\d+(\.\d*)?|\.\d+)$/.test(s)){const d=s.split(".")[1]||"";return{v:+s,kind:"dec",pct,dp:d.length,sig:s.replace(/[-.]/g,"").replace(/^0+/,"").length}}
+ return null}
+const same=(a,b)=>Math.abs(a-b)<=1e-9*(1+Math.abs(b));
+function check(box,raw){
+ const mode=box[2],o=box[3]||{},want=parse(box[1]).v,p=parse(raw);if(!p)return"bad";
+ let x=p.v,dp=p.dp;
+ if(p.pct){if(mode==="n")return"no";if(mode==="p"){x/=100;dp+=2}}
+ if(same(x,want)||(o.alt||[]).some(a=>same(x,parse(a).v)))return"ok";
+ if(o.tol&&Math.abs(x-want)<=o.tol+1e-12)return"ok";
+ if(mode!=="n"&&p.kind==="dec"){const u=(mode==="p"?want:want/100)*1e4;
+  if(Math.abs(u-Math.round(u))>1e-6&&p.sig>=3&&Math.abs(x-want)<=.5*Math.pow(10,-dp)+1e-12)return"ok"}
+ return"no"}
+const fmtAns=b=>(/^\d{5,}$/.test(b[1])?b[1].replace(/\B(?=(\d{3})+$)/g," "):b[1])+(b[2]==="%"?"%":"");
+
+/* ---------- diagrams (SVG) ---------- */
+const INK="#33230f",HL="#f0a63c",SVG=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Trebuchet MS,Arial,sans-serif">${body}</svg>`;
+const tx=(x,y,t,sz,extra)=>`<text x="${x}" y="${y}" font-size="${sz||17}" fill="${INK}" text-anchor="middle" ${extra||""}>${t}</text>`;
+let UID=0;
+function venn(o,rev,hl){const v=rev&&o.r?o.r:o.v,on=r=>rev&&hl&&hl.includes(r),id="vc"+(++UID),base="#fbf4df",f=r=>on(r)?"#f6c56a":base;
+ return SVG(560,250,`<defs><clipPath id="${id}"><circle cx="220" cy="135" r="98"/></clipPath></defs>
+ <rect x="20" y="6" width="520" height="238" fill="${f("n")}" stroke="${INK}" stroke-width="2.5"/>
+ <circle cx="220" cy="135" r="98" fill="${f("a")}"/><circle cx="340" cy="135" r="98" fill="${f("b")}"/>
+ <circle cx="340" cy="135" r="98" fill="${f("ab")}" clip-path="url(#${id})"/>
+ <circle cx="220" cy="135" r="98" fill="none" stroke="${INK}" stroke-width="2.5"/><circle cx="340" cy="135" r="98" fill="none" stroke="${INK}" stroke-width="2.5"/>
+ ${tx(150,30,o.A,19,'font-weight="bold"')}${tx(410,30,o.B,19,'font-weight="bold"')}${tx(172,143,v[0],24)}${tx(280,143,v[1],24)}${tx(388,143,v[2],24)}${tx(500,225,v[3],24)}`)}
+function table(o,rev,hl){const nc=o.h.length,rh=o.r.length>5?29:o.r.length>3?32:36,first=nc>8?60:(o.h[0].length>7||o.r.some(r=>r[0].length>7)?150:100),cw=Math.min(130,(740-first)/(nc-1)),w=first+cw*(nc-1),h=rh*(o.r.length+1);
+ let s="";[o.h,...o.r].forEach((row,ri)=>row.forEach((c,ci)=>{const x=ci?first+cw*(ci-1):0,W=ci?cw:first,head=!ri||!ci,on=rev&&hl&&ri&&ci&&hl.some(z=>z[0]===ri-1&&z[1]===ci-1);
+  s+=`<rect x="${x+1}" y="${ri*rh+1}" width="${W}" height="${rh}" fill="${on?"#f6c56a":head?"#dcc48f":"#fbf4df"}" stroke="${INK}"/>`+tx(x+1+W/2,ri*rh+rh/2+7,c.replace(/>/,"&gt;"),16,head?'font-weight="bold"':"")}));
+ return SVG(w+2,h+2,s)}
+function grid(o,rev,sumsHl){const c=34,w=46;let s="";for(let r=0;r<7;r++)for(let k=0;k<7;k++){const head=!r||!k,val=!r&&!k?"+":!r?k:!k?r:r+k,on=rev&&!head&&sumsHl&&sumsHl.includes(r+k);
+ s+=`<rect x="${k*w+1}" y="${r*c+1}" width="${w}" height="${c}" fill="${on?"#f6c56a":head?"#dcc48f":"#fbf4df"}" stroke="${INK}"/>`+tx(k*w+1+w/2,r*c+23,val,17,head?'font-weight="bold"':"")}
+ return SVG(324,240,s)}
+function tree(o,rev,hl){const leaves=[],D=o.st.length;
+ (function walk(nodes,d,path){nodes.forEach(n=>{const me={lab:n[0],pr:n[1],d,path:path+n[0],kids:[]};n.parent=null;if(n[2]){const at=leaves.length;walk(n[2],d+1,me.path)}else leaves.push(me)})})(o.t,1,"");
+ const n=leaves.length,gap=n<=3?52:n<=6?40:n<=8?32:n<=9?28:21,top=24,H=top+n*gap+4,dx=D===3?180:D===2?230:300,X=d=>50+d*dx;
+ let li=0,s="";const lit=p=>rev&&hl&&hl.some(h=>h.startsWith(p));
+ o.st.forEach((t,i)=>s+=tx(X(i+1),14,t,14,'font-weight="bold"'));
+ const lay=(nodes,d,path)=>nodes.map(nd=>{const p=path+nd[0];let y,sub="";
+   if(nd[2]){const before=s;s="";const ys=lay(nd[2],d+1,p);sub=s;s=before;y=(ys[0]+ys[ys.length-1])/2}else{y=top+gap*(li+++.5)}
+   s+=sub;s+=tx(X(d),y+6,nd[0],gap<30?15:17,'font-weight="bold"');
+   if(!nd[2]){const on=rev&&hl&&hl.includes(p);s+=(on?`<rect x="${X(D)+44}" y="${y-11}" width="90" height="22" rx="5" fill="${HL}"/>`:"")+(p.includes("•")?"":tx(X(D)+89,y+5,p.replace(/([a-z])([A-Z])/,"$1, $2"),gap<30?14:16))}
+   nd._y=y;return y});
+ const lines=(nodes,d,px,py,path)=>nodes.forEach(nd=>{const p=path+nd[0],x=X(d)-(nd[0].length>2?26:14),on=lit(p)&&(!!nd[2]||hl.includes(p));
+   s=`<line x1="${px}" y1="${py}" x2="${x}" y2="${nd._y}" stroke="${on?"#c2581c":"#8a6a3a"}" stroke-width="${on?4:2}"/>`+s;
+   if(nd[1]){const k=.62,mx=px+(x-px)*k,my=py+(nd._y-py)*k;s+=`<rect x="${mx-23}" y="${my-9}" width="46" height="17" rx="4" fill="#efe0bb"/>`+tx(mx,my+4,nd[1],13)}
+   if(nd[2])lines(nd[2],d+1,X(d)+(nd[0].length>2?26:14),nd._y,p)});
+ lay(o.t,1,"");const rootY=(o.t[0]._y+o.t[o.t.length-1]._y)/2;lines(o.t,1,X(0),rootY,"");
+ return SVG(X(D)+140,H,s+`<circle cx="${X(0)}" cy="${rootY}" r="5" fill="${INK}"/>`)}
+function spin(o){let a=-90,s="",leg="";const P=d=>[130+105*Math.cos(d*Math.PI/180),115+105*Math.sin(d*Math.PI/180)];
+ o.s.forEach(([deg,lab,col],i)=>{const [x0,y0]=P(a),[x1,y1]=P(a+deg);s+=`<path d="M130 115L${x0.toFixed(2)} ${y0.toFixed(2)}A105 105 0 ${deg>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${col}" stroke="${INK}" stroke-width="2"/>`;a+=deg;
+  leg+=`<rect x="265" y="${40+i*32}" width="20" height="20" fill="${col}" stroke="${INK}"/><text x="295" y="${56+i*32}" font-size="17" fill="${INK}">${lab}</text>`});
+ return SVG(460,230,s+`<path d="M130 115L160 60" stroke="${INK}" stroke-width="5"/><circle cx="130" cy="115" r="9" fill="${INK}"/>`+leg)}
+function bag(o){const all=[];o.items.forEach(([n,c])=>{for(let i=0;i<n;i++)all.push(c)});const per=all.length>20?10:all.length>12?9:all.length>9?7:5,rows=Math.ceil(all.length/per),H=Math.max(rows*36+20,o.items.length*26+14);
+ let s=`<rect x="4" y="4" width="${per*36+16}" height="${rows*36+12}" rx="22" fill="#c9a86a" stroke="${INK}" stroke-width="2.5"/>`;
+ all.forEach((c,i)=>s+=`<circle cx="${30+(i%per)*36}" cy="${28+Math.floor(i/per)*36}" r="14" fill="${c}" stroke="${INK}" stroke-width="1.5"/>`);
+ o.items.forEach(([n,c,nm],i)=>s+=`<circle cx="${per*36+52}" cy="${20+i*26}" r="9" fill="${c}" stroke="${INK}"/><text x="${per*36+68}" y="${26+i*26}" font-size="16" fill="${INK}">${n} ${nm}</text>`);
+ return SVG(per*36+200,H,s)}
+function chips(a){const w=a[0].length>2?62:44,per=Math.min(a.length,a[0].length>2?8:a.length<=12?12:a.length<=15?15:10),rows=Math.ceil(a.length/per);let s="";
+ a.forEach((c,i)=>{const x=(i%per)*(w+5)+2,y=Math.floor(i/per)*56+4;s+=`<rect x="${x}" y="${y}" width="${w}" height="48" rx="7" fill="#fbf4df" stroke="${INK}" stroke-width="2"/>`+tx(x+w/2,y+31,c,19,'font-weight="bold"')});
+ return SVG(per*(w+5),rows*56+4,s)}
+function doorArt(open){return SVG(220,170,`<path d="M20 170V80a90 76 0 0 1 180 0v90z" fill="#7d7488" stroke="${INK}" stroke-width="3"/><path d="M45 170V84a65 56 0 0 1 130 0v86z" fill="#1c1426"/>
+ <g class="door ${open?"open":""}" id="bigdoor"><path d="M45 170V84a65 56 0 0 1 130 0v86z" fill="#8a5a2b" stroke="${INK}" stroke-width="2"/><path d="M77 40V170M110 29V170M143 40V170" stroke="#5c3a17" stroke-width="3"/><path d="M45 100h130M45 145h130" stroke="#3a3a40" stroke-width="7"/><rect x="140" y="112" width="24" height="22" rx="3" fill="#e6b13f"/><path d="M145 112v-8a7 8 0 0 1 14 0v8" fill="none" stroke="#e6b13f" stroke-width="4"/></g>`)}
+function diagram(it,rev){if(!it.d)return doorArt(false);const[t,o]=it.d;
+ return t==="venn"?venn(o,rev,it.hl):t==="tab"?table(o,rev,it.hl):t==="grid"?grid(o,rev,it.hlg):t==="tree"?tree(o,rev,it.hl):t==="spin"?spin(o):t==="bag"?bag(o):chips(o)}
+
+/* ---------- art ---------- */
+const torch=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><rect x="-3" y="0" width="6" height="16" fill="#6b4a26"/><path class="fl" d="M0 -16C10 -5 7 2 0 3C-7 2 -10 -5 0 -16Z" fill="#ff9d2e"/><path class="fl" d="M0 -8C5 -2 3 2 0 2C-3 2 -5 -2 0 -8Z" fill="#ffe27a"/></g>`;
+const knight=`<circle cx="0" cy="-15" r="10" fill="#c9ced8" stroke="#222" stroke-width="2"/><rect x="-7" y="-17" width="14" height="4" fill="#222"/><path d="M0 -25C3 -34 12 -33 13 -28C9 -30 4 -28 2 -24Z" fill="#e5483a"/><path d="M-11 -5h22l-4 22h-14z" fill="#3f6fc4" stroke="#222" stroke-width="2"/><path d="M-19 -3h10v11l-5 6l-5-6z" fill="#e6b13f" stroke="#222" stroke-width="2"/><path d="M14 8V-16" stroke="#dfe4ee" stroke-width="4"/><path d="M9 4h10" stroke="#6b4a26" stroke-width="3"/>`;
+const chest=(open)=>`<g stroke="#2a1803" stroke-width="2"><rect x="-26" y="-4" width="52" height="28" fill="#8a5a2b"/>${open?'<path d="M-26 -4l6-24h52l-6 24z" fill="#a66f35"/><g fill="#ffd36b"><circle cx="-12" cy="-6" r="7"/><circle cx="3" cy="-9" r="8"/><circle cx="16" cy="-5" r="6"/></g>':'<path d="M-26 -4a26 18 0 0 1 52 0z" fill="#a66f35"/>'}<rect x="-5" y="-2" width="10" height="11" fill="#e6b13f"/></g>`;
+const dragon=`<g stroke="#2a0d0a" stroke-width="3" stroke-linejoin="round"><path d="M95 175C20 90 30 60 12 40C70 55 100 50 135 90L150 160Z" fill="#8e2b23"/><path d="M285 175C360 90 350 60 368 40C310 55 280 50 245 90L230 160Z" fill="#8e2b23"/>
+<path d="M190 320C90 320 90 190 150 160C130 100 150 60 190 58C230 60 250 100 230 160C290 190 290 320 190 320Z" fill="#c4392c"/><path d="M190 305c-42 0-48-80 0-118c48 38 42 118 0 118z" fill="#eab36a"/>
+<path d="M160 72L140 20L178 62ZM220 72L240 20L202 62Z" fill="#e9dfc4"/><path d="M165 103l18 8-18 8zM215 103l-18 8 18 8z" fill="#ffd93b"/><path d="M162 138q28 22 56 0l-8 20l-8-10l-12 12l-12-12l-8 10z" fill="#fff"/><path d="M118 318l-18 14h44l-4-16zM262 318l18 14h-44l4-16z" fill="#c4392c"/></g>`;
+function face(n){const p={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];return`<rect x="1" y="1" width="28" height="28" rx="6" fill="#fffaf0" stroke="${INK}" stroke-width="2"/>`+p.map(i=>`<circle cx="${8+(i%3)*7}" cy="${8+Math.floor(i/3)*7}" r="2.6" fill="${INK}"/>`).join("")}
+function rollDie(){const d=$("die");if(!d)return;d.innerHTML=face(1+Math.floor(Math.random()*6));d.style.transform=`rotate(${(+d.dataset.r||0)+360}deg)`;d.dataset.r=(+d.dataset.r||0)+360}
+
+/* ---------- floor plan ---------- */
+let RUN=null;
+function roomPos(i,count){const rows=Math.ceil(count/3),pitch=Math.min(120,620/rows),r=Math.floor(i/3),c=r%2?2-i%3:i%3;return{x:21+c*129,y:52+r*pitch,w:112,h:pitch-18}}
+function floorPlan(){const lv=RUN.L,N=L[lv].length,c=LEVELS[lv].c,res=RUN.res,cur=RUN.i;
+ let s=`<text x="206" y="30" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="bold" fill="${c}">${LEVELS[lv].nm}</text>`;
+ if(lv===BOSS)return bossPlan();
+ for(let i=0;i<N;i++){const a=roomPos(i,N+1),b=roomPos(i+1,N+1),open=res[i]!==undefined,horiz=a.y===b.y;
+  const dx=horiz?Math.min(a.x,b.x)+a.w:a.x+a.w/2-14,dy=horiz?a.y+a.h/2-14:a.y+a.h,dw=horiz?17:28,dh=horiz?28:18;
+  s+=`<rect x="${dx}" y="${dy}" width="${dw}" height="${dh}" fill="${open?"#4a4056":"#8a5a2b"}" stroke="#1c1426"/>`+(open?"":`<circle cx="${dx+dw/2}" cy="${dy+dh/2}" r="3" fill="#e6b13f"/>`)}
+ for(let i=0;i<=N;i++){const p=roomPos(i,N+1),st=res[i],on=i===cur;
+  s+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8" fill="${on?"#5a4a42":st!==undefined?"#453a52":"#2a2235"}" stroke="${on?c:"#5b4a33"}" stroke-width="${on?4:2}"/>
+  <path d="M${p.x} ${p.y+p.h/2}h${p.w}M${p.x+p.w/3} ${p.y}v${p.h/2}M${p.x+2*p.w/3} ${p.y+p.h/2}v${p.h/2}" stroke="#ffffff0d" stroke-width="2"/>`;
+  if(i<N)s+=`<text x="${p.x+9}" y="${p.y+17}" font-size="12" fill="#b4a68c">${i+1}</text>`;
+  if(on)s+=torch(p.x+p.w-13,p.y+22,.8);
+  const cx=p.x+p.w-20,cy=p.y+p.h-18;
+  if(st==="first"||st==="later")s+=`<circle cx="${cx}" cy="${cy}" r="11" fill="${st==="first"?"#ffd36b":"#cfd3dc"}" stroke="#222" stroke-width="2"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="bold" fill="#222">${st==="first"?"100":"50"}</text>`;
+  if(st==="missed")s+=`<path d="M${cx-16} ${cy+10}l6-18l6 18l6-18l6 18l6-18l4 18z" fill="#e5483a"/>`;
+  if(i===N)s+=`<g transform="translate(${p.x+p.w/2} ${p.y+p.h/2})">${chest(cur===N)}</g>`}
+ const h=roomPos(cur,N+1);
+ s+=`<g id="hero" style="transform:translate(${h.x+h.w/2-(cur===N?38:14)}px,${h.y+h.h/2+4}px)">${knight}</g>`;
+ return SVG(412,684,s)}
+function bossPlan(){const N=L[BOSS].length,hits=Object.values(RUN.res).filter(r=>r!=="missed").length,hp=N-hits;
+ let s=`<text x="206" y="30" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-weight="bold" fill="#e5483a">The Odds Dragon</text>
+ <text x="30" y="62" font-size="14" fill="#f1e6cf">Dragon strength ${hp} of ${N}</text>`;
+ for(let i=0;i<N;i++)s+=`<rect x="${30+i*(352/N)}" y="70" width="${352/N-3}" height="16" fill="${i<hp?"#e5483a":"#3a3045"}"/>`;
+ s+=`<g id="drg" transform="translate(16 96)">${dragon}</g>`+torch(36,470,1.8)+torch(376,470,1.8)+`<g transform="translate(206 560) scale(2)">${knight}</g>
+ <text x="206" y="640" text-anchor="middle" font-size="16" fill="#f1e6cf">Hearts</text>`;
+ for(let i=0;i<3;i++)s+=`<path transform="translate(${170+i*36} 660)" d="M0 14C-22-1-10-16 0-5C10-16 22-1 0 14Z" fill="${i<RUN.hearts?"#e5483a":"#3a3045"}" stroke="#f1e6cf"/>`;
+ return SVG(412,684,s)}
+const drawFloor=()=>$("floor").innerHTML=floorPlan();
+
+/* ---------- play ---------- */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;const sc=$("scroll");sc.scrollTop=sc.scrollHeight}
+function record(lv,i,score,status){const l=S.lv[lv],old=l.res[i];if(!old||score>old.score){l.res[i]={score,status};l.score=Object.values(l.res).reduce((a,r)=>a+r.score,0);save();updGold()}}
+function startLevel(lv){RUN={L:lv,i:0,res:{},hearts:3,gold:0};show("play");room(0)}
+function room(i){const lv=RUN.L,it=L[lv][i],N=L[lv].length;RUN.i=i;RUN.tries=0;RUN.done=false;RUN.it=it;drawFloor();
+ const mc=!!it.o,order=mc?it.o.map((_,j)=>j).sort(()=>Math.random()-.5):null;
+ const pctNote=!mc&&it.b.some(b=>b[2]==="p")?"Fractions, decimals or percentages are fine.":!mc&&it.b.some(b=>b[2]==="%")?"Type a percentage; fractions such as 33 1/3 are fine.":"";
+ $("scroll").innerHTML=`<div class="head"><svg id="die" viewBox="0 0 30 30">${face(5)}</svg><span>${LEVELS[lv].sec} · ${lv===BOSS?"Strike":"Room"} ${i+1} of ${N}</span><span class="tag">${it.src}</span></div>
+ <div id="dg">${diagram(it,false)}</div><div class="q">${it.q}</div>
+ ${mc?'<div id="opts"></div>':it.b.map((b,k)=>`<div class="inrow"><label for="b${k}">${b[0]}</label><input class="bx" id="b${k}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${b[0]}">${b[2]==="%"?"<b>%</b>":""}</div>`).join("")}
+ <div class="row">${mc?"":'<button class="btn" id="chk">Unlock the door</button>'}<button class="btn alt" id="nxt" style="display:none">${i+1<N?(lv===BOSS?"Next strike":"Next room"):"Claim the treasure"}</button><span class="note">${mc?"One try.":"Two tries. "+pctNote}</span></div><div class="fb" id="fbk"></div>`;
+ $("scroll").scrollTop=0;
+ if(mc)order.forEach(j=>{const b=document.createElement("button");b.className="opt";b.textContent=it.o[j];b.dataset.j=j;b.onclick=()=>{if(RUN.done)return;const ok=j===it.a;b.classList.add(ok?"right":"wrong");
+   document.querySelector(`.opt[data-j="${it.a}"]`).classList.add("right");finish(ok?"first":"missed")};$("opts").appendChild(b)});
+ else{$("chk").onclick=submit;$("b0").focus({preventScroll:true})}
+ $("nxt").onclick=()=>{SFX.click();if(i+1<N){if(lv===BOSS&&RUN.hearts<=0)return levelEnd();room(i+1)}else levelEnd()}}
+function submit(){if(RUN.done)return;const it=RUN.it,inp=[...document.querySelectorAll(".bx")];
+ if(inp.some(e=>!e.value.trim()))return fb("info","Fill in every box first.");
+ const r=it.b.map((b,k)=>check(b,inp[k].value));
+ if(r.includes("bad"))return fb("info","Type a number such as 12, 3/4, 0.25 or 25%.");
+ inp.forEach((e,k)=>e.className="bx "+r[k]);RUN.tries++;
+ if(r.every(x=>x==="ok"))return finish(RUN.tries===1?"first":"later");
+ if(RUN.tries<2){SFX.bad();rollDie();shake();return fb("bad","<b>The lock clicks but holds.</b> Check the boxes marked red and try once more.")}
+ finish("missed")}
+function shake(){const f=$("floor");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")}
+function finish(st){const it=RUN.it,lv=RUN.L,i=RUN.i,N=L[lv].length;RUN.done=true;const score=st==="first"?100:st==="later"?50:0;
+ RUN.res[i]=st;RUN.gold+=score;record(lv,i,score,st);
+ document.querySelectorAll(".bx,.opt").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+ $("dg").innerHTML=diagram(it,true);rollDie();
+ if(!it.d)setTimeout(()=>{const d=$("bigdoor");if(d&&st!=="missed")d.classList.add("open")},30);
+ if(st==="missed"){SFX.bad();if(lv===BOSS)RUN.hearts--;shake()}else SFX.good();
+ drawFloor();
+ if(lv===BOSS&&st!=="missed"){const d=$("drg");d&&d.classList.add("pop")}
+ const ans=it.o?"":`<b>Answer:</b> ${it.b.map(b=>(it.b.length>1?b[0]+" = ":"")+fmtAns(b)).join("; ")}. `;
+ const head=st==="missed"?(lv===BOSS?"<b>The dragon breathes fire.</b> ":"<b>A trap springs.</b> "):lv===BOSS?`<b>A direct hit!</b> +${score} gold. `:`<b>The door swings open!</b> +${score} gold. `;
+ const out=lv===BOSS&&RUN.hearts<=0;
+ fb(st==="missed"?"info":"good",head+(st==="missed"?ans:"")+it.w+(out?" <b>You are out of hearts.</b>":""));
+ const n=$("nxt");n.style.display="";if(out){n.textContent="Retreat"}n.focus({preventScroll:true})}
+const stars=lv=>{const s=S.lv[lv].score;return s>=.9*MAXES[lv]?3:s>=.6*MAXES[lv]?2:s>0?1:0};
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+function levelEnd(){const lv=RUN.L,N=L[lv].length,out=lv===BOSS&&RUN.hearts<=0;RUN.i=N;RUN.done=true;
+ if(!out){SFX.win();if(lv!==BOSS)drawFloor();else{$("floor").innerHTML=SVG(412,684,`<g transform="translate(206 300) scale(4)">${chest(true)}</g><g transform="translate(206 520) scale(2)">${knight}</g>`+torch(50,240,2)+torch(362,240,2))}}
+ const got=Object.values(RUN.res).filter(r=>r!=="missed").length;
+ $("scroll").innerHTML=`<div class="head"><span>${LEVELS[lv].nm}</span></div><div id="dg">${SVG(200,150,`<g transform="translate(100 80) scale(2.6)">${chest(!out)}</g>`)}</div>
+ <div class="q" style="text-align:center;font-size:24px">${out?"Knocked out! The dragon still guards the hoard.":lv===BOSS?"The Odds Dragon is beaten. The hoard is yours.":"Level cleared!"}<br><br>
+ This run: <b>${RUN.gold}</b> of ${MAXES[lv]} gold · ${got} of ${N} doors opened<br>Best: <b>${S.lv[lv].score}</b><br><span style="font-size:40px;color:#a8691c;letter-spacing:8px">${starStr(stars(lv))}</span></div>
+ <div class="row" style="justify-content:center">${lv+1<NL?'<button class="btn" id="nx">Go deeper</button>':'<button class="btn" id="nx">Treasure ledger</button>'}<button class="btn alt" id="rp">Replay level</button><button class="btn alt" id="mp">Dungeon map</button></div>`;
+ $("nx").onclick=()=>{SFX.click();lv+1<NL?startLevel(lv+1):showReport()};$("rp").onclick=()=>{SFX.click();startLevel(lv)};$("mp").onclick=()=>{SFX.click();showMap()}}
+
+/* ---------- map, report ---------- */
+function icon(i,c){const a=i===BOSS?`<g transform="translate(62 2) scale(.34)">${dragon}</g>`:
+ `<path d="M45 120V58a55 48 0 0 1 110 0v62z" fill="#6f667a" stroke="#1c1426" stroke-width="3"/><path d="M63 120V62a37 34 0 0 1 74 0v58z" fill="#8a5a2b"/><path d="M82 34v86M100 29v91M118 34v86" stroke="#5c3a17" stroke-width="3"/><circle cx="100" cy="80" r="17" fill="${c}" stroke="#1c1426" stroke-width="2"/><text x="100" y="87" text-anchor="middle" font-size="20" font-weight="bold" fill="#1c1426">${i+1}</text>`+torch(24,64)+torch(176,64);
+ return`<svg width="200" height="118" viewBox="0 0 200 122">${a}</svg>`}
+function showMap(){show("map");const P=$("cards");P.innerHTML="";LEVELS.forEach((l,i)=>{const b=document.createElement("button");b.className="lvl";b.style.cssText=`left:${36+(i%4)*306}px;top:${104+Math.floor(i/4)*278}px;--c:${l.c}`;
+ b.innerHTML=`${icon(i,l.c)}<div class="no">${i===BOSS?"THE LAIR":"LEVEL "+(i+1)+" · "+l.sec}</div><div class="nm">${l.nm}</div><div class="ds">${l.ds}</div><div class="st">${starStr(stars(i))}</div>`;b.onclick=()=>{SFX.click();startLevel(i)};P.appendChild(b)})}
+function showReport(){show("report");const t=total(),M=MAXES.reduce((a,b)=>a+b,0);
+ const rank=t>=.9*M?"Dragon Slayer":t>=.7*M?"Vault Master":t>=.5*M?"Treasure Hunter":t>=.25*M?"Torch Bearer":"New Delver";
+ const rev=[];S.lv.forEach((l,i)=>Object.entries(l.res).forEach(([k,r])=>{if(r.status!=="first")rev.push(`${LEVELS[i].sec} · ${L[i][k].src} (${r.status==="missed"?"missed":"second try"})`)}));
+ $("repbox").innerHTML=`<h3>Treasure ledger</h3><table><tr><th>Level</th><th>Gold</th><th>Stars</th></tr>${LEVELS.map((l,i)=>`<tr><td>${l.sec} ${l.nm}</td><td>${S.lv[i].score} / ${MAXES[i]}</td><td>${starStr(stars(i))}</td></tr>`).join("")}<tr><th>Total</th><th>${t} / ${M}</th><th></th></tr></table>
+ <div class="rank">Rank: ${rank}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join("<br>"):"Nothing yet."}</div><div class="row"><button class="btn" id="rm">Dungeon map</button><button class="btn alt" id="rr">Reset all gold</button></div>`;
+ $("rm").onclick=()=>{SFX.click();showMap()};$("rr").onclick=()=>{const b=$("rr");if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Click again to reset everything";return}S.lv=fix([]);save();updGold();showReport()}}
+
+/* ---------- boot ---------- */
+(function bgArt(){let s='<rect width="1280" height="800" fill="#17121f"/>';for(let r=0;r<17;r++)for(let k=-1;k<14;k++){const sh=((r*7+k*13)%5+5)%5;s+=`<rect x="${k*104+(r%2)*52}" y="${r*48}" width="100" height="44" rx="6" fill="${["#221b2d","#261e31","#1f1929","#2a2135","#231c2f"][sh]}"/>`}$("bg").innerHTML=s})();
+$("art").innerHTML=`<path d="M40 560V250a200 190 0 0 1 400 0v310z" fill="#5d546a" stroke="#0d0a12" stroke-width="6"/><path d="M90 560V262a150 145 0 0 1 300 0v298z" fill="#0d0a12"/>${torch(62,300,2.4)}${torch(418,300,2.4)}
+<g transform="translate(240 270)" stroke="#2a1803" stroke-width="4" stroke-linejoin="round"><path d="M0-130L112-65V65L0 130L-112 65V-65Z" fill="#e8a33d"/><path d="M0-78L68 40H-68Z" fill="#f7c566"/><path d="M0-130V-78M112-65L0-78L-112-65M112 65L68 40L112-65M-112 65L-68 40L-112-65M0 130L68 40M0 130L-68 40M0 130V40" fill="none"/><text x="0" y="20" text-anchor="middle" font-size="44" font-family="Georgia,serif" font-weight="bold" fill="#2a1803" stroke="none">20</text></g>
+<g transform="translate(240 500) scale(2.6)">${knight}</g>`;
+$("play").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const t=e.target;if(t.classList.contains("opt")||(t.tagName==="BUTTON"&&t.id!=="nxt"&&t.id!=="chk"))return;e.preventDefault();if(e.repeat)return;
+ const n=$("nxt");if(RUN&&RUN.done){if(n&&n.style.display!=="none")n.click()}else if($("chk"))submit()});
+function fit(){$("stage").style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/800)})`}
+addEventListener("resize",fit);fit();load();updGold();
+$("start").onclick=()=>{SFX.click();showMap()};$("tomap").onclick=()=>{SFX.click();showMap()};$("torep").onclick=()=>{SFX.click();showReport()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+window.DD={L,LEVELS,S,check,parse,startLevel,room,showMap,showReport,run:()=>RUN};
+</script>
+</body>
+</html>

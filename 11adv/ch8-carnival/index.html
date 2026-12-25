@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnival of Chance · Chapter 8 Probability</title>
+<meta name="claude:search" content="A carnival-themed maths game for Chapter 8 Probability, Year 11 Mathematics Advanced. Seven stall missions cover counting with sets, probability, two-step experiments, conditional probability, independent events, discrete random variables and data, then a timed boss round. Spinners, dice grids, Venn diagrams, tree diagrams and a high-striker score meter under carnival lights.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0d0a1f;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#fff4e0;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;border-radius:10px;background:#140f2e}
+#bg{position:absolute;inset:0}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;background:linear-gradient(#2b1d55ee,#2b1d5500);z-index:5}
+#top .logo{font-family:Georgia,serif;font-weight:700;letter-spacing:2px;font-size:22px;color:#ffd447;text-shadow:0 0 12px #ffd44766}
+#top .sub{font-size:14px;color:#cbbff0}
+#top .grow{flex:1}
+#top .score{font-size:18px;font-weight:700;color:#ffd447;min-width:150px;text-align:right}
+.tbtn{background:#33245f;border:1px solid #6a58a8;color:#fff4e0;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+.tbtn:hover{background:#41307a}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#c2b6e6;display:flex;align-items:center;padding:0 20px;z-index:5;background:#0d0a1fcc}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+#title .box{position:absolute;left:190px;top:60px;width:900px;text-align:center}
+#title h1{font-family:Georgia,serif;font-size:72px;letter-spacing:3px;color:#ffd447;text-shadow:0 0 28px #ff5d7388}
+#title h2{font-size:24px;color:#6ee7d8;margin-top:8px;font-weight:600}
+#title p{font-size:20px;line-height:1.55;color:#f3e9ff;margin:28px auto 0;max-width:780px;background:#140f2ecc;border-radius:12px;padding:12px 18px}
+.big{display:inline-block;margin-top:30px;font-size:24px;font-weight:700;padding:16px 46px;border-radius:40px;border:0;cursor:pointer;color:#2a0d1a;background:linear-gradient(90deg,#ffd447,#ff5d73);box-shadow:0 0 26px #ffd44766}
+.big:hover{filter:brightness(1.08)}
+#map h3{position:absolute;left:0;top:14px;width:1280px;text-align:center;font-family:Georgia,serif;font-size:32px;color:#fff4e0}
+#map .hint{position:absolute;left:0;top:58px;width:1280px;text-align:center;font-size:17px;color:#cbbff0}
+.tent{position:absolute;width:280px;text-align:center;cursor:pointer;padding:6px 0 8px;border-radius:14px;background:#140f2eaa}
+.tent svg{display:block;margin:0 auto;transition:transform .2s}
+.tent:hover svg{transform:translateY(-6px) scale(1.04)}
+.tent .sc{display:inline-block;margin-top:2px;font-size:13px;font-weight:700;color:#1a0f2e;background:var(--c);border-radius:6px;padding:1px 7px}
+.tent .nm{margin-top:4px;font-size:19px;font-weight:700;font-family:Georgia,serif}
+.tent .ds{margin-top:2px;font-size:13px;color:#d8ccf5;line-height:1.3}
+.tent .st{margin-top:3px;font-size:20px;letter-spacing:3px;color:#ffd447}
+#map .rep{position:absolute;left:540px;top:664px;width:200px}
+#gfx{position:absolute;left:20px;top:14px;width:760px;height:570px;border-radius:10px;border:1px solid #6a58a8;background:#1d1640}
+#readout{position:absolute;left:20px;top:594px;width:760px;height:110px;border-radius:10px;border:1px solid #6a58a8;background:#251b4d;padding:12px 16px;font-size:18px;line-height:1.5;color:#f3e9ff;overflow:hidden}
+#readout b{color:#ffd447}
+#panel{position:absolute;left:800px;top:14px;width:460px;height:690px;border-radius:10px;border:1px solid #6a58a8;background:#251b4d;padding:16px 18px;overflow-y:auto}
+#panel h4{font-size:15px;color:#cbbff0;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+#panel .tag{float:right;font-size:13px;color:#ffd447;border:1px solid #8a7a3a;border-radius:6px;padding:2px 7px;text-transform:none;letter-spacing:0}
+#panel .q{font-size:20px;line-height:1.55;margin:10px 0 14px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.25}
+.fr .nu{border-bottom:2px solid currentColor;padding:0 4px 3px}
+.fr .de{padding:3px 4px 0}
+.ov{text-decoration:overline}
+.tpl{font-size:21px;line-height:2.1;margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:#181236;border:1px solid #4e3f88;color:#fff0b8}
+.bx{width:76px;font-size:20px;padding:5px 6px;border-radius:7px;border:1px solid #8a7ac0;background:#0f0b24;color:#fff;text-align:center;vertical-align:middle}
+.sl{font-size:19px;padding:4px 4px;border-radius:7px;border:1px solid #8a7ac0;background:#0f0b24;color:#fff;vertical-align:middle}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-size:17px;font-weight:700;padding:10px 18px;border-radius:9px;border:0;cursor:pointer;background:#ffd447;color:#2a0d1a}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:#41307a;color:#fff4e0}
+.fb{margin-top:12px;font-size:17px;line-height:1.5;padding:10px 12px;border-radius:8px;display:none}
+.fb.on{display:block}
+.fb.good{background:#123f38;border:1px solid #3fd1b0;color:#d4fff4}
+.fb.bad{background:#4a1426;border:1px solid #ff5d73;color:#ffdfe6}
+.fb.info{background:#3a2f12;border:1px solid #c9a640;color:#fff3cf}
+.opt{display:block;width:100%;text-align:left;font-size:19px;padding:11px 14px;margin:7px 0;border-radius:9px;border:1px solid #6a58a8;background:#33245f;color:#fff4e0;cursor:pointer}
+.opt:hover{background:#41307a}
+.opt.right{background:#123f38;border-color:#3fd1b0}
+.opt.wrong{background:#4a1426;border-color:#ff5d73}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chip{min-width:52px;font-size:19px;font-weight:700;padding:9px 12px;border-radius:22px;border:2px solid #8a7ac0;background:#33245f;color:#fff4e0;cursor:pointer}
+.chip.on{background:#ffd447;color:#2a0d1a;border-color:#ffd447}
+.chip:disabled{cursor:default}
+.note{font-size:15px;color:#cbbff0;margin:4px 0 8px}
+#report .box{position:absolute;left:240px;top:6px;width:800px;padding:14px 34px;border-radius:14px;background:#251b4dee;border:1px solid #6a58a8}
+#report h3{font-family:Georgia,serif;font-size:30px;color:#ffd447}
+#report table{width:100%;border-collapse:collapse;margin-top:8px;font-size:17px}
+#report td,#report th{padding:4px 6px;border-bottom:1px solid #41307a;text-align:left}
+#report .rank{font-size:22px;color:#6ee7d8;margin-top:10px}
+#report .rev{margin-top:6px;font-size:14px;color:#f3e9ff;line-height:1.45;max-height:150px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<canvas id="bg" width="1280" height="800"></canvas>
+<div id="top">
+  <div class="logo">CARNIVAL OF CHANCE</div><div class="sub">Chapter 8 Probability</div>
+  <div class="grow"></div>
+  <div class="score" id="score">Tickets 0</div>
+  <button class="tbtn" id="snd" aria-pressed="false">Sound: off</button>
+  <button class="tbtn" id="tomap">Fairground map</button>
+</div>
+<div class="screen on" id="title"><div class="box">
+  <h1>CARNIVAL OF CHANCE</h1>
+  <h2>Year 11 Mathematics Advanced · Chapter 8 Probability</h2>
+  <p>The carnival is in town and every stall runs on probability. Count the crowd, spin the wheels,
+  roll the dice and read the score boards. Each right answer swings the hammer on the high striker and wins you tickets.
+  Clear all seven stalls, then take on the <b>Big Top Showdown</b>.</p>
+  <button class="big" id="start">Enter the carnival</button>
+</div></div>
+<div class="screen" id="map">
+  <h3>The fairground</h3>
+  <div class="hint">One stall for each section, 8A to 8G, then the boss round. Stars show how many tickets you won.</div>
+  <div id="tents"></div>
+  <div class="rep"><button class="btn alt" style="width:200px" id="torep">Prize report</button></div>
+</div>
+<div class="screen" id="play">
+  <canvas id="gfx" width="760" height="570"></canvas>
+  <div id="readout"></div>
+  <div id="panel"></div>
+</div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from 11 Concept Mathematics Advanced</div>
+</div></div>
+<script>
+"use strict";
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+/* ================= numbers ================= */
+function parseAns(s){
+  s=String(s).trim().toLowerCase().replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/^(-?)\./,"$10.");
+  if(/^[-+]?\d+(\.\d+)?%$/.test(s))return parseFloat(s)/100;
+  if(/^[-+]?\d+(\.\d+)?$/.test(s))return parseFloat(s);
+  let m=s.match(/^\(?([-+]?\d+(?:\.\d+)?)\)?\/\(?([-+]?\d+(?:\.\d+)?)\)?$/);
+  if(m&&parseFloat(m[2])!==0)return parseFloat(m[1])/parseFloat(m[2]);
+  return NaN}
+const numv=x=>typeof x==="number"?x:parseAns(x);
+const close=(a,b)=>(a===b)||(isFinite(a)&&isFinite(b)&&Math.abs(a-b)<1e-9*(1+Math.abs(b)));
+// a rounded decimal with at least 3 decimal places is accepted if it rounds the exact value correctly
+function okNum(raw,v,want){if(close(v,want))return true;const m=String(raw).trim().replace(/[−–—]/g,"-").match(/^-?\d*\.(\d{3,})$/);
+  return !!m&&Math.abs(v-want)<=0.5*Math.pow(10,-m[1].length)+1e-12}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const frs=(n,d)=>{const g=gcd(n,d)||1;n/=g;d/=g;return d===1?String(n):n+"/"+d};
+const M="−";const ns=n=>String(n).replace("-",M);
+
+/* ================= checking ================= */
+function checkTpl(it,vals,sels){
+  if(vals.some(v=>v==="")||sels.some(s=>s===""))return{state:"blank"};
+  const v=vals.map(parseAns);if(v.some(x=>Number.isNaN(x)))return{state:"bad"};
+  const selOk=!it.sels||it.sels.every((s,i)=>sels[i]===s);
+  const ok=it.ans.every((a,i)=>okNum(vals[i],v[i],numv(a)))&&selOk;
+  return{state:ok?"ok":"wrong"}}
+const setEq=(A,B)=>A.length===B.length&&A.every(x=>B.map(String).includes(String(x)));
+const VREG2=["a","ab","b","o"],VREG3=["a","b","c","ab","ac","bc","abc","o"];
+const regCode=(a,b,c)=>{const s=(a?"a":"")+(b?"b":"")+(c?"c":"");return s||"o"};
+
+/* ================= state, sound ================= */
+const NL=8,BOSSL=7;
+const LEVELS=[
+ {sec:"8A",nm:"Hoopla Head Count",ds:"Counting elements in sets",c:"#ff5d73"},
+ {sec:"8B",nm:"Lucky Spinner",ds:"Fundamentals of probability",c:"#ffd447"},
+ {sec:"8C",nm:"Double Dice Alley",ds:"Multistage events",c:"#6ee7d8"},
+ {sec:"8D",nm:"Mystery Curtain",ds:"Conditional probability",c:"#b28dff"},
+ {sec:"8E",nm:"Twin Wheels",ds:"Independent events",c:"#ff9f4a"},
+ {sec:"8F",nm:"Duck Pond",ds:"Random variables",c:"#5fb8ff"},
+ {sec:"8G",nm:"High Striker Stats",ds:"Data",c:"#9be564"},
+ {sec:"8A–8G",nm:"Big Top Showdown",ds:"Boss: 3 minutes, 3 balloons",c:"#ff6fb5"}];
+/* ================= MISSION DATA: Chapter 8 Probability ================= */
+const FR=(n,d)=>`<span class="fr"><span class="nu">${n}</span><span class="de">${d}</span></span>`;
+const OV=s=>`<span class="ov">${s}</span>`;
+const PT="P = [0]";
+const IND="{s0:independent|dependent}";
+const TB27=[["∩","A","A̅"],["B","0.21","0.32"],["B̅","0.18","0.29"]];
+const TB8=[["","Library","Cafeteria","Home","Total"],["Year 7","10","3","2","15"],["Year 8","5","4","?","13"],["Year 9","?","?","6","?"],["Total","18","9","?","?"]];
+const TB8F=[["","Library","Cafeteria","Home","Total"],["Year 7","10","3","2","15"],["Year 8","5","4","4","13"],["Year 9","3","2","6","11"],["Total","18","9","12","39"]];
+const TB9=[["","Easy","Medium","Hard","Total"],["Beginner","12","3","0","15"],["Intermediate","4","10","2","16"],["Expert","1","5","8","14"],["Total","17","18","10","45"]];
+const TB14=[["","C","C̅","Total"],["M","33%","22%","55%"],["M̅","27%","18%","45%"],["Total","60%","40%","100%"]];
+const TREE14={heads:["Rain","Train"],l1:[["B",0.4],["B̅",0.6]],l2:[[["A",0.9],["A̅",0.1]],[["A",0.3],["A̅",0.7]]]};
+const D13=[["26","25","22","24","23","25","23","23","22","21"],["25","21","24","25","23","25","26","21","21","24"]];
+const D14=[["7.2","7.9","8.5","8.1","8.9"],["9.1","9.3","9.9","9.6","9.5"]];
+const D15=[["12","14","11","13","12"],["12","11","15","13","12"],["14","11","12","14","15"]];
+const MX=[
+/* ---- 8A Counting elements in sets ---- */
+[{k:"tf",tag:"Book Q1",q:"True or false? |A ∪ B| &gt; |A| always.",big:"|A ∪ B| > |A| always?",a:false,w:"Not always. If B ⊆ A, for example A = {1, 2} and B = {1}, then |A ∪ B| = 2 = |A|."},
+ {k:"tf",tag:"Book Q3",q:"True or false? If A ∩ B = ∅, then |A ∪ B| = |A| + |B|.",big:"A ∩ B = ∅  ⇒  |A ∪ B| = |A| + |B| ?",a:true,w:"With no overlap, nothing is counted twice, so |A ∩ B| = 0 in the inclusion–exclusion formula."},
+ {k:"tpl",tag:"Book Q7",q:"A = {1, 2, 3, 4} ∩ {3, 4, 5, 6}. Find |A|.",big:"{1, 2, 3, 4} ∩ {3, 4, 5, 6}",t:"|A| = [0]",ans:[2],show:"2",w:"Keep only the elements in both sets: A = {3, 4}, so |A| = 2."},
+ {k:"tpl",tag:"Book Q8",q:"A = {2, 4, 6, 8, 10} ∪ {1, 2, 3, 4, 5}. Find |A|.",big:"{2, 4, 6, 8, 10} ∪ {1, 2, 3, 4, 5}",t:"|A| = [0]",ans:[8],show:"8",w:"2 and 4 are in both sets, so count them once: 5 + 5 − 2 = 8."},
+ {k:"tpl",tag:"Book Q10",q:"A = {x ∈ ℤ : −140 ≤ x ≤ 160}. Find |A|.",big:"{x ∈ ℤ : −140 ≤ x ≤ 160}",t:"|A| = [0]",ans:[301],show:"301",w:"Integers from a to b: b − a + 1 = 160 − (−140) + 1 = 301."},
+ {k:"tpl",tag:"Book Q11",q:"X = {1, 2, 3, 4}, Y = {3, 4, 5, 6, 7}. Find |X|, |Y|, |X ∩ Y| and |X ∪ Y|.",big:"X = {1, 2, 3, 4}\nY = {3, 4, 5, 6, 7}",t:"|X| = [0] &nbsp; |Y| = [1]<br>|X ∩ Y| = [2] &nbsp; |X ∪ Y| = [3]",ans:[4,5,2,7],show:"4, 5, 2, 7",w:"X ∩ Y = {3, 4}, and |X ∪ Y| = 4 + 5 − 2 = 7."},
+ {k:"tpl",tag:"Book Q13",q:"X = {3, 4, 5, 6, 7, 8}, Y = {1, 3, 5, 7, 9, 11}. Find |X|, |Y|, |X ∩ Y| and |X ∪ Y|.",big:"X = {3, 4, 5, 6, 7, 8}\nY = {1, 3, 5, 7, 9, 11}",t:"|X| = [0] &nbsp; |Y| = [1]<br>|X ∩ Y| = [2] &nbsp; |X ∪ Y| = [3]",ans:[6,6,3,9],show:"6, 6, 3, 9",w:"X ∩ Y = {3, 5, 7}, and |X ∪ Y| = 6 + 6 − 3 = 9."},
+ {k:"tpl",tag:"Book Q14",q:"The Venn diagram shows how many elements are in each region. Find |A|, |B|, |A ∩ B| and |A ∪ B|.",big:"Count the regions",vis:{venn:{n:2,names:["A","B"],nums:{a:10,ab:3,b:7}}},
+   t:"|A| = [0] &nbsp; |B| = [1]<br>|A ∩ B| = [2] &nbsp; |A ∪ B| = [3]",ans:[13,10,3,20],show:"13, 10, 3, 20",w:"|A| = 10 + 3 = 13, |B| = 3 + 7 = 10, the overlap is 3, and |A ∪ B| = 10 + 3 + 7 = 20."},
+ {k:"tpl",tag:"Book Q15",q:"120 students each attended at least one session: Astronomy (A) or Biology (B). 60 attended Astronomy, and exactly 60 did <b>not</b> attend Biology.",big:"120 students, 60 in A,\n60 not in B",
+   t:"|A| = [0] &nbsp; |B| = [1]<br>|A ∪ B| = [2]<br>Disjoint? {s0:yes|no}",ans:[60,60,120],sels:["yes"],show:"60, 60, 120, yes",w:"|B| = 120 − 60 = 60 and |A ∪ B| = 120. Then 120 = 60 + 60 − |A ∩ B| gives |A ∩ B| = 0, so A and B are disjoint."},
+ {k:"tpl",tag:"Book Q16",q:"Bob and Mary are in a queue with 8 people between them. Bob sees 18 people behind him, including Mary. Mary sees 14 people in front of her, including Bob. How many people are in the queue?",big:"Bob | 8 | Mary",
+   t:"[0] people",ans:[24],show:"24",w:"In front of Bob: 14 − 1 − 8 = 5. Behind Mary: 18 − 8 − 1 = 9. Total 5 + 1 + 8 + 1 + 9 = 24."},
+ {k:"mc",tag:"Book Q5",q:"A = {1, 2, 3}, B = {1, 2, 3, 4, 5}. Bob says |A ∪ B| = 8. Mary says |A ∪ B| = 5. Who is correct?",big:"|A ∪ B| = 8 or 5?",o:["Mary: |A ∪ B| = 5","Bob: |A ∪ B| = 8","Both of them","Neither of them"],a:0,w:"A ⊆ B, so A ∪ B = {1, 2, 3, 4, 5}. Bob counted 1, 2 and 3 twice."}],
+/* ---- 8B Fundamentals of probability ---- */
+[{k:"tf",tag:"Book Q9",q:"True or false? A ∩ B means “A or B occurs”.",big:"A ∩ B = “A or B” ?",a:false,w:"A ∩ B means A <b>and</b> B both occur. “A or B” is A ∪ B."},
+ {k:"venn",n:2,names:["A","B"],tag:"Book Q7(b)",q:"A coin is tossed and a die is rolled. A: heads. B: an even number. Shade the event “tails and an even number”.",big:"tails and an even number",ans:["b"],ex:(a,b)=>!a&&b,show:"A̅ ∩ B, the part of B outside A",w:"Tails is A̅ and even is B, so shade A̅ ∩ B: the part of B outside A."},
+ {k:"venn",n:2,names:["A","B"],tag:"Book Q7(d)",q:"Same coin and die. A: heads. B: an even number. Shade the event “tails or an odd number”.",big:"tails or an odd number",ans:["a","b","o"],ex:(a,b)=>!a||!b,show:"A̅ ∪ B̅, everything except the overlap",w:"Tails or odd is A̅ ∪ B̅. Only “heads and even” (the overlap) is left out."},
+ {k:"tpl",tag:"Book Q16(c)",q:"A die is rolled. E is the event “a number less than 5”. Find P(E).",big:"P(less than 5)",t:PT,ans:["2/3"],show:"2/3",w:"E = {1, 2, 3, 4}, so P(E) = 4/6 = 2/3."},
+ {k:"tpl",tag:"Book Q18",q:"A biased coin is three times as likely to land heads as tails. Find P(heads).",big:"P(H) = 3 × P(T)",t:PT,ans:["3/4"],show:"3/4",w:"Let P(T) = p. Then 3p + p = 1, so p = 1/4 and P(H) = 3/4."},
+ {k:"tpl",tag:"Book Q19(c)",q:"Red, green and blue cards are in the ratio 13 : 17 : 25. A card is drawn. Find P(red or green).",big:"red : green : blue\n13 : 17 : 25",t:PT,ans:["6/11"],show:"6/11",w:"(13 + 17)/55 = 30/55 = 6/11."},
+ {k:"tpl",tag:"Book Q20(c)",q:"Cards are numbered 1 to 100 and one is drawn at random. Find P(the number has no digit 1).",big:"1, 2, 3, …, 100\nno digit 1",t:PT,ans:["4/5"],show:"4/5",w:"Numbers with a 1: 1, 10–19, 21, 31, …, 91 and 100, which is 20 numbers. So P = 1 − 20/100 = 4/5."},
+ {k:"tpl",tag:"Book Q22",q:`There are three more red chairs than blue chairs. P(blue) = ${FR(7,15)}. How many blue chairs are there?`,big:"red = blue + 3\nP(blue) = 7/15",t:"[0] blue chairs",ans:[21],show:"21",w:"b/(2b + 3) = 7/15 gives 15b = 14b + 21, so b = 21."},
+ {k:"tpl",tag:"Book Q24",q:"P(A) = 0.6, P(B) = 0.7 and P(A ∩ B) = 0.4. Find P(A ∪ B).",big:"P(A) = 0.6, P(B) = 0.7\nP(A ∩ B) = 0.4",t:"P(A ∪ B) = [0]",ans:["0.9"],show:"0.9",w:"Addition rule: 0.6 + 0.7 − 0.4 = 0.9."},
+ {k:"tpl",tag:"Book Q26(d)",q:"A card is drawn from a standard deck of 52. A: a King. B: a red card. Find P(A ∪ B).",big:"P(King or red)",t:"P(A ∪ B) = [0]",ans:["7/13"],show:"7/13",w:"4/52 + 26/52 − 2/52 = 28/52 = 7/13. The two red Kings are counted once."},
+ {k:"tpl",tag:"Book Q27(e)(f)",q:"Each cell of the table is the probability of its row and column happening together. Find P(A) and P(B).",big:"Read the table",vis:{table:TB27},t:"P(A) = [0] &nbsp; P(B) = [1]",ans:["0.39","0.53"],show:"0.39, 0.53",w:"P(A) = 0.21 + 0.18 = 0.39 (column A). P(B) = 0.21 + 0.32 = 0.53 (row B)."}],
+/* ---- 8C Multistage events ---- */
+[{k:"mc",tag:"Book Q1(b)",q:"Two fair six-sided dice are rolled. Which diagram suits this experiment best?",big:"Two dice: which diagram?",o:["An array diagram (6 × 6 grid)","A tree diagram","A Venn diagram","No diagram at all"],a:0,w:"Two stages with 6 outcomes each: a 6 × 6 array shows all 36 pairs at once."},
+ {k:"tpl",tag:"Book Q4",q:"Bob flips a coin and rolls a die. Find P(heads and an odd number).",big:"P(heads and odd)",t:PT,ans:["1/4"],show:"1/4",w:"Multiply along the path: 1/2 × 3/6 = 1/4."},
+ {k:"tpl",tag:"Book Q6",q:"A fair coin is flipped five times. Find P(at least one head).",big:"5 flips\nat least one head",t:PT,ans:["31/32"],show:"31/32",w:"Complement: P(no heads) = (1/2)⁵ = 1/32, so P = 1 − 1/32 = 31/32."},
+ {k:"tpl",tag:"Book Q7(a)",q:"A fair coin is flipped six times. Find P(exactly one head).",big:"6 flips\nexactly one head",t:PT,ans:["3/32"],show:"3/32",w:"The head can be in any of 6 places: 6 × (1/2)⁶ = 6/64 = 3/32."},
+ {k:"tpl",tag:"Book Q8(b)",q:"Two dice are rolled. Find P(at least one die shows a 3).",big:"at least one 3",vis:{grid:"pair"},t:PT,ans:["11/36"],show:"11/36",w:"Row 3 has 6 pairs and column 3 has 6, but (3, 3) is in both: 6 + 6 − 1 = 11 out of 36."},
+ {k:"tpl",tag:"Book Q8(e)",q:"Two dice are rolled. Find P(the sum is greater than 8).",big:"sum > 8",vis:{grid:"sum"},t:PT,ans:["5/18"],show:"5/18",w:"Sums 9, 10, 11, 12 appear 4 + 3 + 2 + 1 = 10 times: 10/36 = 5/18."},
+ {k:"tpl",tag:"Book Q8(f)",q:"Two dice are rolled. Find P(the product is even).",big:"product is even",vis:{grid:"prod"},t:PT,ans:["3/4"],show:"3/4",w:"The product is odd only when both dice are odd: 3 × 3 = 9 pairs. So P = 1 − 9/36 = 27/36 = 3/4."},
+ {k:"tpl",tag:"Book Q9",q:"Mary draws a card from a standard deck of 52, then rolls a die. Find P(the number on the die matches the number on the card). An Ace counts as 1.",big:"card number = die number",t:PT,ans:["1/13"],show:"1/13",w:"Only Ace to 6 can match: 24 cards. P = 24/52 × 1/6 = 1/13."},
+ {k:"tpl",tag:"Book Q10(d)",q:"Two cards are drawn from a deck of 52 <b>with</b> replacement. Find P(both are face cards). There are 12 face cards.",big:"with replacement\nboth face cards",t:PT,ans:["9/169"],show:"9/169",w:"(12/52)² = (3/13)² = 9/169."},
+ {k:"tpl",tag:"Book Q11(a)",q:"Two cards are drawn from a deck of 52 <b>without</b> replacement. Find P(both cards are the same colour).",big:"without replacement\nsame colour",t:PT,ans:["25/51"],show:"25/51",w:"The first card can be anything. Of the 51 cards left, 25 match its colour: 25/51."},
+ {k:"tpl",tag:"Book Q11(d)",q:"Two cards are drawn from a deck of 52 <b>without</b> replacement. Find P(both are face cards).",big:"without replacement\nboth face cards",t:PT,ans:["11/221"],show:"11/221",w:"12/52 × 11/51 = 132/2652 = 11/221."},
+ {k:"tpl",tag:"Book Q13(a)",q:"The Venn diagram shows 200 students taking History (H), Music (M) and Geography (G). Two different students are chosen at random. Find P(both do only Music).",big:"Two students: both Music only",vis:{venn:{n:3,names:["H","M","G"],nums:{a:45,b:25,c:50,ab:35,ac:15,bc:20,abc:10}}},
+   t:PT,ans:["3/199"],show:"3/199",w:"25 students do only Music: 25/200 × 24/199 = 3/199."}],
+/* ---- 8D Conditional probability ---- */
+[{k:"mc",tag:"Book Q1(a)",q:"A: Bob takes the bus. B: it rains. Write “Bob takes the bus, given that it rains” in symbols.",big:"bus, given rain",o:["P(A | B)","P(B | A)","P(A ∩ B)","P(A̅ | B)"],a:0,w:"The event comes first and the condition after the bar: P(A | B)."},
+ {k:"tf",tag:"Book Q3",q:"True or false? It is always the case that P(A | B) ≤ P(A).",big:"P(A | B) ≤ P(A) always?",a:false,w:"Not always. Hold raffle tickets 1–10 of 100: P(A) = 0.1. If tickets 21–100 are disqualified, P(A | B) = 10/20 = 1/2."},
+ {k:"tf",tag:"Book Q6(c)",q:"P(driven | cold) = 0.4 and P(cold) = 0.2. True or false? P(driven ∩ cold) = 0.4.",big:"P(A | B) = 0.4, P(B) = 0.2\nP(A ∩ B) = 0.4 ?",a:false,w:"P(A ∩ B) = P(A | B) × P(B) = 0.4 × 0.2 = 0.08."},
+ {k:"tpl",tag:"Book Q7(b)",q:"In a class of 30, 15 study French (F), 22 study German (G) and 3 study neither. The Venn diagram is shown. Find P(F | G).",big:"P(F | G)",vis:{venn:{n:2,names:["F","G"],nums:{a:5,ab:10,b:12,o:3}}},t:"P(F | G) = [0]",ans:["5/11"],show:"5/11",w:"Given G, only the 22 German students count. 10 of them also study French: 10/22 = 5/11."},
+ {k:"tpl",tag:"Book Q8(a)",q:"A library survey recorded year group and study place. Complete the table: find the missing values.",big:"Fill the gaps (?)",vis:{table:TB8},t:"Year 8, Home: [0]<br>Year 9, Library: [1]<br>Year 9, Cafeteria: [2]<br>Year 9, Total: [3]<br>Home, Total: [4]<br>Grand total: [5]",ans:[4,3,2,11,12,39],show:"4, 3, 2, 11, 12, 39",
+   w:"Year 8 Home 13 − 5 − 4 = 4. Year 9 Library 18 − 10 − 5 = 3, Cafeteria 9 − 3 − 4 = 2, total 3 + 2 + 6 = 11. Home total 2 + 4 + 6 = 12. Grand total 15 + 13 + 11 = 39."},
+ {k:"tpl",tag:"Book Q8(c)",q:"Using the completed table, find P(Home | not Year 7).",big:"P(Home | not Year 7)",vis:{table:TB8F},t:PT,ans:["5/12"],show:"5/12",w:"Not Year 7 means Years 8 and 9: 13 + 11 = 24 students. Of those, 4 + 6 = 10 chose Home: 10/24 = 5/12."},
+ {k:"tpl",tag:"Book Q9(b)",q:"Students on a field trip recorded their skiing level and starting slope. Find P(hard | expert).",big:"P(hard | expert)",vis:{table:TB9},t:PT,ans:["4/7"],show:"4/7",w:"Expert row: 8 of 14 chose Hard, so 8/14 = 4/7."},
+ {k:"tpl",tag:"Book Q9(c)",q:"Same table. Find P(expert | hard).",big:"P(expert | hard)",vis:{table:TB9},t:PT,ans:["4/5"],show:"4/5",w:"Hard column: 8 of the 10 are experts, so 8/10 = 4/5. Swapping the condition changes the answer."},
+ {k:"tpl",tag:"Book Q9(d)",q:"Same table. Find P(not expert | medium).",big:"P(not expert | medium)",vis:{table:TB9},t:PT,ans:["13/18"],show:"13/18",w:"Medium column: 18 students, of whom 3 + 10 = 13 are not experts: 13/18."},
+ {k:"tpl",tag:"Book Q13(a)",q:"Two four-sided dice (faces 1 to 4) are rolled. Find P(the sum is even | at least one die shows 1).",big:"P(even sum | at least one 1)",t:PT,ans:["3/7"],show:"3/7",w:"At least one 1: (1,1), (1,2), (1,3), (1,4), (2,1), (3,1), (4,1), so 7 pairs. Even sums: (1,1), (1,3), (3,1). P = 3/7."},
+ {k:"tpl",tag:"Book Q14(a)",q:"P(rain) = 0.4. Bob catches the train on 90% of rainy days and 30% of dry days. A: Bob catches the train. Find P(A).",big:"P(train)",vis:{tree:TREE14},t:"P(A) = [0]",ans:["0.54"],show:"0.54",w:"Add the two train paths: 0.4 × 0.9 + 0.6 × 0.3 = 0.36 + 0.18 = 0.54."},
+ {k:"tpl",tag:"Book Q14(b)",q:"Same tree. Bob caught the train. Find P(it rained | Bob caught the train), that is P(B | A).",big:"P(rain | train)",vis:{tree:TREE14},t:"P(B | A) = [0]",ans:["2/3"],show:"2/3",w:"P(B ∩ A)/P(A) = 0.36/0.54 = 2/3."}],
+/* ---- 8E Independent events ---- */
+[{k:"mc",tag:"Book Q1(c)",q:"A day of the year is picked at random. A: the day is cold. B: the day is in June. Are A and B independent?",big:"cold day / June day",o:["Dependent","Independent"],a:0,w:"Dependent. In Australia June is winter, so knowing the day is in June makes a cold day more likely."},
+ {k:"mc",tag:"Book Q1(d)",q:"A card is chosen from a standard deck. A: a picture card. B: a spade. Are A and B independent?",big:"picture card / spade",o:["Independent","Dependent"],a:0,w:"P(A) = 12/52 = 3/13 and P(A | B) = 3/13 too: each suit has 3 picture cards."},
+ {k:"tf",tag:"Book Q3",q:"A and B are independent. True or false? P(A | B) = P(B).",big:"independent: P(A | B) = P(B) ?",a:false,w:"Independence gives P(A | B) = P(A), not P(B)."},
+ {k:"tf",tag:"Book Q7",q:"A and B are independent. True or false? P(A ∩ B) = P(A)P(B).",big:"independent: P(A ∩ B) = P(A)P(B) ?",a:true,w:"This is the product rule for independent events."},
+ {k:"tf",tag:"Book Q10",q:"True or false? If A and B are independent, and B and C are independent, then A and C must be independent.",big:"A–B and B–C independent\n⇒ A–C independent?",a:false,w:"One card: A greater than 5, B red, C less than 8. A and C share only 6 and 7: P(A ∩ C) = 2/13, but P(A)P(C) = 56/169."},
+ {k:"tpl",tag:"Book Q11(c)",q:"A and B are independent, P(A) = 0.4 and P(B) = 0.25. Find P(A̅ ∩ B̅).",big:"P(A̅ ∩ B̅)",t:"P(A̅ ∩ B̅) = [0]",ans:["0.45"],show:"0.45",w:"A̅ and B̅ are also independent: 0.6 × 0.75 = 0.45."},
+ {k:"tpl",tag:"Book Q12",q:"A and B are independent, P(A) = 0.2 and P(A ∪ B) = 0.8. Find P(B).",big:"P(A) = 0.2, P(A ∪ B) = 0.8",t:"P(B) = [0]",ans:["0.75"],show:"0.75",w:"0.8 = 0.2 + p − 0.2p, so 0.6 = 0.8p and p = 0.75."},
+ {k:"tpl",tag:"Book Q13",q:"A number is chosen from {1, 2, …, 12}. A: divisible by 3. B: greater than 6. Find the probabilities, then decide.",big:"A: divisible by 3\nB: greater than 6",t:"P(A) = [0] &nbsp; P(B) = [1]<br>P(A ∩ B) = [2]<br>A and B are "+IND,ans:["1/3","1/2","1/6"],sels:["independent"],show:"1/3, 1/2, 1/6, independent",w:"A ∩ B = {9, 12}, so P(A ∩ B) = 1/6 = 1/3 × 1/2. Independent."},
+ {k:"tpl",tag:"Book Q14",q:"The table gives the percentages of students who join the Chess club (C) and who prefer morning classes (M). Is joining Chess independent of preferring mornings?",big:"Chess club and mornings",vis:{table:TB14},t:"P(C ∩ M) = [0]<br>P(C) × P(M) = [1]<br>C and M are "+IND,ans:["0.33","0.33"],sels:["independent"],show:"0.33, 0.33, independent",w:"0.6 × 0.55 = 0.33 = P(C ∩ M), so C and M are independent."},
+ {k:"tpl",tag:"Book Q15",q:"P(A ∪ B) = 0.76, P(A) = 0.2 and P(B) = 0.7. Are A and B independent?",big:"P(A ∪ B) = 0.76\nP(A) = 0.2, P(B) = 0.7",t:"P(A ∩ B) = [0]<br>A and B are "+IND,ans:["0.14"],sels:["independent"],show:"0.14, independent",w:"P(A ∩ B) = 0.2 + 0.7 − 0.76 = 0.14, and 0.2 × 0.7 = 0.14. Independent."},
+ {k:"mc",tag:"Book Q16",q:"A two-digit number from 10 to 99 is chosen. A: divisible by 15. B: the last digit is 5. Are A and B independent?",big:"A: divisible by 15\nB: last digit 5",o:["Dependent","Independent"],a:0,w:"P(A) = 6/90 = 1/15, P(B) = 9/90 = 1/10, but P(A ∩ B) = 3/90 = 1/30, not 1/150."},
+ {k:"tpl",tag:"Book Q18",q:"A and B are independent, P(B) = 2P(A) and P(A ∪ B) = 0.72. Find P(A).",big:"P(B) = 2P(A)\nP(A ∪ B) = 0.72",t:"P(A) = [0]",ans:["0.3"],show:"0.3",w:"0.72 = a + 2a − 2a², so 2a² − 3a + 0.72 = 0 and a = 0.3 or 1.2. Only 0.3 works, since 2a ≤ 1."}],
+/* ---- 8F Introduction to random variables ---- */
+[{k:"mc",tag:"Book Q1(a)",q:"A red die and a blue die are rolled (r and b). Which random variable has the range {1, 4, 9, 16, 25, 36}?",big:"{1, 4, 9, 16, 25, 36}",o:["IV: b²","I: the sum","II: b − r","III: |b − r|","V: 3b"],a:0,w:"These are the squares of 1 to 6, so X = b²."},
+ {k:"mc",tag:"Book Q3(b)",q:"Is the height of a person discrete, continuous or neither?",big:"height of a person",o:["Continuous","Discrete","Neither"],a:0,w:"Height is measured and can take any value in an interval."},
+ {k:"mc",tag:"Book Q3(c)",q:"Is the colour of a person's eyes discrete, continuous or neither?",big:"eye colour",o:["Neither","Discrete","Continuous"],a:0,w:"Eye colour is not a number, so it is neither."},
+ {k:"mc",tag:"Book Q3(j)",q:"Is the number of minutes a train is late, rounded to the nearest minute, discrete, continuous or neither?",big:"minutes late (rounded)",o:["Discrete","Continuous","Neither"],a:0,w:"Rounding leaves only whole numbers of minutes, so it is discrete."},
+ {k:"tf",tag:"Book Q8",q:"True or false? If X is discrete, it has finitely many values.",big:"discrete ⇒ finitely many values?",a:false,w:"The number of flips until the first head is discrete but can be 1, 2, 3, … with no end."},
+ {k:"pick",tag:"Book Q13(a)",q:"Marbles: red 1, yellow 1, blue 2, blue 3, green 5, green 8. X is the number on a marble. Pick every value in the range of X.",big:"range of X = number",chips:[1,2,3,4,5,6,7,8],ans:[1,2,3,5,8],pred:v=>[1,2,3,5,8].includes(v),show:"{1, 2, 3, 5, 8}",w:"List each number once: {1, 2, 3, 5, 8}."},
+ {k:"pick",tag:"Book Q15(a)",q:"Two dice are rolled. X is the absolute difference of the two numbers. Pick every value in the range of X.",big:"X = |difference|",chips:[0,1,2,3,4,5,6],ans:[0,1,2,3,4,5],pred:v=>v<=5,show:"{0, 1, 2, 3, 4, 5}",w:"The difference is 0 for a double and at most 6 − 1 = 5."},
+ {k:"pick",tag:"Book Q14(b)",q:"Two dice are rolled. X is the product of the two numbers. Pick every outcome in the event X = 4.",big:"X = product = 4",vis:{grid:"prod"},chips:["(1, 4)","(4, 1)","(2, 2)","(1, 3)","(2, 1)","(3, 2)","(4, 4)","(2, 4)"],ans:["(1, 4)","(4, 1)","(2, 2)"],pred:s=>{const m=s.match(/\d/g).map(Number);return m[0]*m[1]===4},show:"(1, 4), (4, 1), (2, 2)",w:"1 × 4, 4 × 1 and 2 × 2 all give 4."},
+ {k:"tpl",tag:"Book Q16(e)",q:"A red die and a blue die are rolled. X = red ÷ blue. How many of the 36 pairs give a whole-number value of X?",big:"X = red ÷ blue\nwhole number",t:"[0] pairs",ans:[14],show:"14",w:"Blue 1: 6 pairs. Blue 2: red 2, 4, 6. Blue 3: red 3, 6. Blue 4, 5, 6: one each. 6 + 3 + 2 + 1 + 1 + 1 = 14."},
+ {k:"tpl",tag:"Book Q17(b)",q:"Five test tubes turned green, red, yellow, blue and grey. X = 1 for success, 0 otherwise. Success means “not red”. How many outcomes are in the event X = 1?",big:"success = not red",t:"[0] outcomes",ans:[4],show:"4",w:"Every tube except the red one: green, yellow, blue and grey, so 4."},
+ {k:"pick",tag:"Book Q19(b)",q:"A ten-sided die (1 to 10) is rolled. X is the remainder when the number is divided by 3. Pick every roll in the event X &lt; 2.",big:"remainder ÷ 3 is less than 2",chips:[1,2,3,4,5,6,7,8,9,10],ans:[1,3,4,6,7,9,10],pred:v=>v%3<2,show:"1, 3, 4, 6, 7, 9, 10",w:"X = 0 for 3, 6, 9 and X = 1 for 1, 4, 7, 10."}],
+/* ---- 8G Data ---- */
+[{k:"tf",tag:"Book Q1",q:"True or false? The median is the same whether the scores are put in ascending or descending order.",big:"median: up or down the same?",a:true,w:"Reversing the list keeps the middle score in the middle."},
+ {k:"tf",tag:"Book Q2",q:"True or false? The median must be one of the actual scores.",big:"median always a score?",a:false,w:"For 2, 3, 5, 7 the median is (3 + 5)/2 = 4, which is not a score."},
+ {k:"mc",tag:"Book Q7(a)",q:"A discrete data set has n scores and n is odd. Where is the median?",big:"n odd: median position",o:["At position (n + 1)/2","At position n/2","At position n","Average of positions n/2 and n/2 + 1"],a:0,w:"For n = 7 the middle score is the 4th, and (7 + 1)/2 = 4."},
+ {k:"mc",tag:"Book Q8",q:"A marble is drawn and replaced many times. X is the colour of the marble. Why can a frequency histogram not be drawn?",big:"X = colour",o:["X is non-numeric","There are too many colours","The draws are not independent","Colours are continuous"],a:0,w:"A histogram needs a number line. Use a column or bar graph instead."},
+ {k:"tpl",tag:"Book Q11",q:"The histogram has bars of width 1. Find the frequency of each interval.",big:"Read the bar heights",vis:{hist:{bars:[[4,5,1],[5,6,4],[6,7,5],[7,8,2],[8,9,3]],lab:"edge",y:"f"}},
+   t:"[4, 5): [0] &nbsp; [5, 6): [1]<br>[6, 7): [2] &nbsp; [7, 8): [3]<br>[8, 9): [4]",ans:[1,4,5,2,3],show:"1, 4, 5, 2, 3",w:"Width 1, so each height is the frequency. Total 15 scores."},
+ {k:"tpl",tag:"Book Q12",q:"The histogram shows integer scores. Find the frequency of each score.",big:"Read the bar heights",vis:{hist:{bars:[[2.5,3.5,4],[3.5,4.5,2],[4.5,5.5,1],[5.5,6.5,5],[6.5,7.5,7]],lab:"mid",y:"f"}},
+   t:"X = 3: [0] &nbsp; X = 4: [1]<br>X = 5: [2] &nbsp; X = 6: [3]<br>X = 7: [4]",ans:[4,2,1,5,7],show:"4, 2, 1, 5, 7",w:"Each bar is centred on one integer score. Total 19 scores."},
+ {k:"tpl",tag:"Book Q13",q:"Twenty scores are shown. Find the frequencies of 21 and 25, and the mode.",big:"Twenty scores",vis:{data:D13},t:"f(21) = [0] &nbsp; f(25) = [1]<br>mode = [2]",ans:[4,5,25],show:"4, 5, 25",w:"Frequencies 21: 4, 22: 2, 23: 4, 24: 3, 25: 5, 26: 2. The highest is 5, so the mode is 25."},
+ {k:"tpl",tag:"Book Q14",q:"Sort the ten scores into the unit intervals [7, 8), [8, 9) and [9, 10). Then choose the modal class.",big:"Ten scores",vis:{data:D14},t:"[7, 8): [0] &nbsp; [8, 9): [1]<br>[9, 10): [2]<br>Modal class {s0:[7, 8)|[8, 9)|[9, 10)}",ans:[2,3,5],sels:["[9, 10)"],show:"2, 3, 5, [9, 10)",w:"7.2, 7.9 | 8.5, 8.1, 8.9 | the five 9-point scores. The modal class is [9, 10)."},
+ {k:"tpl",tag:"Book Q15(a)",q:"Fifteen scores are shown. Find the cumulative frequency (cf) for each score.",big:"Fifteen scores",vis:{data:D15},t:"cf(11) = [0] &nbsp; cf(12) = [1]<br>cf(13) = [2] &nbsp; cf(14) = [3]<br>cf(15) = [4]",ans:[3,8,10,13,15],show:"3, 8, 10, 13, 15",w:"Frequencies 3, 5, 2, 3, 2. Keep a running total: 3, 8, 10, 13, 15."},
+ {k:"tpl",tag:"Book Q15(c)",q:"This is the cumulative frequency histogram for the same 15 scores. Find the median.",big:"Find the median",vis:{hist:{bars:[[10.5,11.5,3],[11.5,12.5,8],[12.5,13.5,10],[13.5,14.5,13],[14.5,15.5,15]],lab:"mid",y:"cf"}},t:"median = [0]",ans:[12],show:"12",w:"Half of 15 is 7.5. The first bar to pass 7.5 is X = 12 (cf 8), so the median is 12."},
+ {k:"tpl",tag:"Book Q16",q:"The cumulative frequency histogram is shown. Find each frequency, then choose the modal class.",big:"cf histogram",vis:{hist:{bars:[[3,4,3],[4,5,4],[5,6,8],[6,7,10]],lab:"edge",y:"cf"}},t:"[3, 4): [0] &nbsp; [4, 5): [1]<br>[5, 6): [2] &nbsp; [6, 7): [3]<br>Modal class {s0:[3, 4)|[4, 5)|[5, 6)|[6, 7)}",ans:[3,1,4,2],sels:["[5, 6)"],show:"3, 1, 4, 2, [5, 6)",w:"Subtract each cf from the next: 3, 4 − 3 = 1, 8 − 4 = 4, 10 − 8 = 2. The largest frequency is in [5, 6)."}]];
+
+const MAXES=MX.map(l=>l.length*100).concat([0]);
+const S={lv:Array.from({length:NL},()=>({score:0,res:{}})),boss:0,sound:false};
+function fixLv(lv){const out=Array.from({length:NL},()=>({score:0,res:{}}));(lv||[]).forEach((l,i)=>{if(i<NL&&l&&typeof l.score==="number")out[i]=l});return out}
+function save(){try{localStorage.setItem("carnival8",JSON.stringify({lv:S.lv,boss:S.boss}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem("carnival8")||"null");if(o){S.lv=fixLv(o.lv);S.boss=o.boss||0}}catch(e){}}
+function total(){return S.lv.slice(0,BOSSL).reduce((s,l)=>s+l.score,0)+S.boss}
+function updScore(){document.getElementById("score").textContent="Tickets "+total()}
+let AC=null;
+function tone(f,dur,type,vol,when,slide){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+const SFX={click:()=>tone(660,.05,"triangle",.05),pop:()=>tone(880,.06,"sine",.08,0,1200),
+  good:()=>{tone(300,.25,"square",.05,0,1400);[1568,2093].forEach((f,i)=>tone(f,.5,"sine",.1,.22+i*.1))},bad:()=>tone(220,.4,"sawtooth",.05,0,90),
+  fan:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.2,"triangle",.09,i*.1)),hit:()=>tone(110,.4,"square",.08,0,50)};
+
+/* ================= background ================= */
+const bg=document.getElementById("bg"),bx=bg.getContext("2d");
+const STARS=Array.from({length:110},()=>({x:Math.random()*1280,y:Math.random()*500,r:Math.random()*1.4+.3,p:Math.random()*6}));
+const BULBC=["#ffd447","#ff5d73","#6ee7d8","#b28dff"];
+function drawBg(t){const g0=bx.createLinearGradient(0,0,0,800);g0.addColorStop(0,"#0d0a1f");g0.addColorStop(1,"#2b1748");bx.fillStyle=g0;bx.fillRect(0,0,1280,800);
+  for(const s of STARS){bx.globalAlpha=.3+.4*Math.abs(Math.sin(t*.0012+s.p));bx.fillStyle="#fff";bx.beginPath();bx.arc(s.x,s.y,s.r,0,6.3);bx.fill()}bx.globalAlpha=1;
+  // ferris wheel
+  const cx=1080,cy=430,R=230,a0=t*.00012;bx.strokeStyle="#6a58a888";bx.lineWidth=4;bx.beginPath();bx.arc(cx,cy,R,0,6.3);bx.stroke();bx.beginPath();bx.arc(cx,cy,R-24,0,6.3);bx.stroke();
+  for(let i=0;i<12;i++){const a=a0+i*Math.PI/6,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);bx.lineWidth=2;bx.beginPath();bx.moveTo(cx,cy);bx.lineTo(x,y);bx.stroke();
+    bx.fillStyle=BULBC[i%4]+"aa";bx.beginPath();bx.roundRect(x-14,y,28,22,5);bx.fill()}
+  bx.strokeStyle="#6a58a8aa";bx.lineWidth=8;bx.beginPath();bx.moveTo(cx-120,800);bx.lineTo(cx,cy);bx.lineTo(cx+120,800);bx.stroke();
+  // big top tent
+  bx.fillStyle="#3a1d4a";bx.beginPath();bx.moveTo(40,800);bx.lineTo(230,560);bx.lineTo(420,800);bx.fill();
+  for(let i=0;i<6;i++){bx.fillStyle=i%2?"#7a2240aa":"#e9e0ff22";bx.beginPath();bx.moveTo(230,560);bx.lineTo(40+i*63,800);bx.lineTo(40+(i+1)*63,800);bx.fill()}
+  // bulb string
+  for(let i=0;i<40;i++){const x=i*33,y=96+18*Math.sin(i*.55);bx.globalAlpha=.45+.5*Math.abs(Math.sin(t*.003+i));bx.fillStyle=BULBC[i%4];bx.beginPath();bx.arc(x,y,4,0,6.3);bx.fill()}bx.globalAlpha=1}
+
+/* ================= stall scene ================= */
+const gc=document.getElementById("gfx"),g=gc.getContext("2d");const W=760,H=570;
+let SC={type:"none"};const PARTS=[];
+function burst(x,y,n){for(let i=0;i<(n||70);i++){const a=Math.random()*6.3,s=1+Math.random()*5;PARTS.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,l:60+Math.random()*50,c:BULBC[i%4],sz:4,rot:Math.random()*6})}}
+function puff(x,y){for(let i=0;i<26;i++)PARTS.push({x:x+(Math.random()-.5)*30,y,vx:(Math.random()-.5)*1.2,vy:-1-Math.random()*1.2,l:60+Math.random()*30,c:"#8a80a8",sz:7})}
+function drawParts(){for(let i=PARTS.length-1;i>=0;i--){const p=PARTS[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.sz>5?-.01:.08;p.l--;g.globalAlpha=Math.max(0,Math.min(1,p.l/60));g.fillStyle=p.c;g.fillRect(p.x,p.y,p.sz,p.sz*1.6);if(p.l<=0)PARTS.splice(i,1)}g.globalAlpha=1}
+function stallBack(t){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#241a4e");gr.addColorStop(1,"#17112f");g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const col=SC.col||"#ff5d73",n=12,w=W/n;
+  for(let i=0;i<n;i++){g.fillStyle=i%2?"#fff4e0":col;g.beginPath();g.moveTo(i*w,0);g.lineTo((i+1)*w,0);g.lineTo((i+1)*w,46);g.arc(i*w+w/2,46,w/2,0,Math.PI,false);g.closePath();g.fill()}
+  for(let i=0;i<=n;i++){g.globalAlpha=.5+.5*Math.abs(Math.sin(t*.004+i*1.7));g.fillStyle=BULBC[i%4];g.beginPath();g.arc(i*w,48,5,0,6.3);g.fill()}g.globalAlpha=1;
+  g.fillStyle="#5a3418";g.fillRect(0,H-22,W,22);g.fillStyle="#7a4a24";g.fillRect(0,H-22,W,4)}
+function meter(t){const x=688,top=96,bot=528,lv=Math.max(0,Math.min(1,SC.level||0));
+  g.fillStyle="#120d28";g.beginPath();g.roundRect(x,top,48,bot-top,10);g.fill();g.strokeStyle="#6a58a8";g.lineWidth=2;g.stroke();
+  for(let i=0;i<=10;i++){const y=bot-8-i*(bot-top-24)/10;g.fillStyle=i%5?"#6a58a8":"#cbbff0";g.fillRect(x+6,y,i%5?10:16,2)}
+  const fy=bot-8-lv*(bot-top-24);const lg=g.createLinearGradient(0,bot,0,top);lg.addColorStop(0,"#6ee7d8");lg.addColorStop(.6,"#ffd447");lg.addColorStop(1,"#ff5d73");
+  g.fillStyle=lg;g.fillRect(x+26,fy,14,bot-8-fy);g.fillStyle="#fff";g.beginPath();g.roundRect(x+18,fy-7,30,14,6);g.fill();
+  const ring=lv>.985;g.save();g.shadowColor="#ffd447";g.shadowBlur=ring?24+8*Math.sin(t*.02):0;g.fillStyle=ring?"#ffd447":"#8a7a3a";
+  g.beginPath();g.arc(x+24,top-6,15,Math.PI,0);g.lineTo(x+42,top+4);g.lineTo(x+6,top+4);g.closePath();g.fill();g.restore();
+  g.fillStyle="#cbbff0";g.font="bold 13px Arial";g.textAlign="center";g.fillText("PRIZE",x+24,bot+18)}
+function ticket(txt,x,y,w,h){g.save();g.fillStyle="#fff2cc";g.shadowColor="#0008";g.shadowBlur=12;g.beginPath();
+  const r=12;g.moveTo(x,y);g.lineTo(x+w,y);g.lineTo(x+w,y+h/2-r);g.arc(x+w,y+h/2,r,-Math.PI/2,Math.PI/2,true);g.lineTo(x+w,y+h);g.lineTo(x,y+h);g.lineTo(x,y+h/2+r);g.arc(x,y+h/2,r,Math.PI/2,-Math.PI/2,true);g.closePath();g.fill();g.shadowBlur=0;
+  g.setLineDash([6,5]);g.strokeStyle="#c98a2a";g.lineWidth=2;g.strokeRect(x+18,y+7,w-36,h-14);g.setLineDash([]);
+  const lines=String(txt||"").split("\n");let fs=h>120?40:Math.min(30,(h-18)/lines.length/1.2);g.font=`bold ${fs}px Georgia`;
+  while(fs>14&&(lines.some(l=>g.measureText(l).width>w-60)||lines.length*fs*1.22>h-16)){fs-=2;g.font=`bold ${fs}px Georgia`}
+  g.fillStyle="#3a1530";g.textAlign="center";const lh=fs*1.22,y0=y+h/2-(lines.length-1)*lh/2+fs*.35;
+  lines.forEach((l,i)=>g.fillText(l,x+w/2,y0+i*lh));g.restore()}
+// Venn geometry (shared by shading and counting pictures)
+const VG={2:{U:[30,140,620,390],C:[[250,335,138,"A"],[430,335,138,"B"]],P:{a:[175,335],ab:[340,335],b:[505,335],o:[70,505]}},
+  3:{U:[30,140,620,390],C:[[280,268,112,"A"],[400,268,112,"B"],[340,372,112,"C"]],P:{a:[225,240],b:[455,240],c:[340,430],ab:[340,222],ac:[290,335],bc:[390,335],abc:[340,300],o:[70,505]}}};
+function vennHit(n,x,y){const G=VG[n],[ux,uy,uw,uh]=G.U;if(x<ux||y<uy||x>ux+uw||y>uy+uh)return null;
+  const ins=G.C.map(c=>(x-c[0])**2+(y-c[1])**2<=c[2]*c[2]);return regCode(ins[0],ins[1],n===3?ins[2]:false)}
+const OC=document.createElement("canvas");OC.width=W;OC.height=H;const oc=OC.getContext("2d");
+function vennPic(n,names,sel,nums,col){const G=VG[n],[ux,uy,uw,uh]=G.U;
+  g.fillStyle="#140f2e";g.fillRect(ux,uy,uw,uh);
+  for(const r of (sel||[])){oc.clearRect(0,0,W,H);oc.globalCompositeOperation="source-over";oc.fillStyle=col;
+    const inc=r==="o"?[]:r.split(""),idx={a:0,b:1,c:2};
+    if(r==="o"){oc.fillRect(ux,uy,uw,uh)}else{oc.save();inc.forEach(k=>{const c=G.C[idx[k]];oc.beginPath();oc.arc(c[0],c[1],c[2],0,6.3);oc.clip()});oc.fillRect(0,0,W,H);oc.restore()}
+    oc.globalCompositeOperation="destination-out";G.C.forEach((c,i)=>{if(!inc.includes("abc"[i])){oc.beginPath();oc.arc(c[0],c[1],c[2],0,6.3);oc.fill()}});
+    oc.globalCompositeOperation="source-over";g.globalAlpha=.72;g.drawImage(OC,0,0);g.globalAlpha=1}
+  g.strokeStyle="#fff4e0";g.lineWidth=3;g.strokeRect(ux,uy,uw,uh);g.font="bold 22px Georgia";g.fillStyle="#fff4e0";g.textAlign="left";g.fillText("S",ux+10,uy+28);
+  G.C.forEach((c,i)=>{g.beginPath();g.arc(c[0],c[1],c[2],0,6.3);g.stroke();const nm=(names||[])[i]||c[3];
+    const lx=n===2?(i?c[0]+c[2]-30:c[0]-c[2]+10):(i===2?c[0]+c[2]-12:i?c[0]+c[2]-24:c[0]-c[2]+6),ly=n===2?c[1]-c[2]+34:(i===2?c[1]+c[2]-14:c[1]-c[2]+30);g.fillText(nm,lx,ly)});
+  if(nums){g.font="bold 26px Arial";g.textAlign="center";g.fillStyle="#ffd447";for(const k in nums){const p=G.P[k];g.fillText(String(nums[k]),p[0],p[1]+9)}}}
+function table(rows,x,y,w,h){const nr=rows.length,nc=rows[0].length,plain=!!rows.plain;const cw0=plain?w/nc:Math.min(170,w*.3),cw=plain?w/nc:nc>1?(w-cw0)/(nc-1):w,rh=Math.min(52,h/nr);
+  const fs=Math.min(22,rh*.45,cw*.3);
+  for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){const cx=plain?x+c*(w/nc):c?x+cw0+(c-1)*cw:x,ww=plain?w/nc:c?cw:cw0,cy=y+r*rh,v=String(rows[r][c]);
+    const head=!plain&&(r===0||c===0);g.fillStyle=v==="?"?"#5a4a10":head?"#33245f":"#1d1640";g.fillRect(cx,cy,ww,rh);g.strokeStyle="#8a7ac0";g.lineWidth=1.5;g.strokeRect(cx,cy,ww,rh);
+    g.fillStyle=v==="?"?"#ffd447":head?"#cbbff0":"#fff4e0";g.font=(head||v==="?"?"bold ":"")+fs+"px Arial";g.textAlign="center";g.fillText(v,cx+ww/2,cy+rh/2+fs*.36)}}
+function dice(op,x,y,w,h){const f={sum:(i,j)=>i+j,prod:(i,j)=>i*j,diff:(i,j)=>Math.abs(i-j),pair:(i,j)=>i+","+j}[op],sym={sum:"+",prod:"×",diff:"|−|",pair:"(r, b)"}[op];
+  const rows=[[sym,1,2,3,4,5,6]];for(let i=1;i<=6;i++){const r=[i];for(let j=1;j<=6;j++)r.push(f(i,j));rows.push(r)}
+  const s=Math.min(w,h)/7,x0=x+(w-7*s)/2;const fs=Math.min(22,s*.4);
+  rows.forEach((row,r)=>row.forEach((v,c)=>{const cx=x0+c*s,cy=y+r*s,head=r===0||c===0;g.fillStyle=head?"#33245f":"#1d1640";g.fillRect(cx,cy,s,s);g.strokeStyle="#8a7ac0";g.lineWidth=1;g.strokeRect(cx,cy,s,s);
+    g.fillStyle=head?"#ffd447":"#fff4e0";g.font=(head?"bold ":"")+(r===0&&c===0&&op==="pair"?fs*.6:fs)+"px Arial";g.textAlign="center";g.fillText(String(v),cx+s/2,cy+s/2+fs*.36)}));
+  g.fillStyle="#cbbff0";g.font="14px Arial";g.textAlign="left";g.fillText("rows: red die, columns: blue die",x0,y+7*s+18)}
+function tree(T,x,y,w,h){const X0=x+30,X1=x+w*.42,X2=x+w*.82,Ym=y+h/2+10,Y1=[y+h*.3+10,y+h*.78+10],Y2=[y+h*.14+10,y+h*.44+10,y+h*.64+10,y+h*.94];
+  g.fillStyle="#cbbff0";g.font="bold 18px Arial";g.textAlign="center";g.fillText(T.heads[0],X1,y+16);g.fillText(T.heads[1],X2,y+16);
+  const seg=(a,b,c,d,p,lab)=>{g.strokeStyle="#fff4e0";g.lineWidth=2.5;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke();g.fillStyle="#ffd447";g.font="bold 19px Arial";g.textAlign="center";
+    g.fillText(String(p),(a+c)/2,(b+d)/2-8);g.fillStyle="#fff4e0";g.font="bold 21px Georgia";g.fillText(lab,c+18,d+7)};
+  T.l1.forEach((b,i)=>{seg(X0,Ym,X1-6,Y1[i],b[1],b[0]);T.l2[i].forEach((c,j)=>seg(X1+36,Y1[i],X2-6,Y2[i*2+j],c[1],c[0]))});
+  g.fillStyle="#fff4e0";g.beginPath();g.arc(X0,Ym,5,0,6.3);g.fill()}
+function hist(Hs,x,y,w,h){const bars=Hs.bars,lo=bars[0][0]-1,hi=bars[bars.length-1][1]+1,fm=Math.max(...bars.map(b=>b[2]));const ym=fm+1;
+  const X=v=>x+50+(v-lo)/(hi-lo)*(w-70),Y=v=>y+h-30-v/ym*(h-50);
+  g.strokeStyle="#fff4e0";g.lineWidth=2;g.beginPath();g.moveTo(X(lo),Y(0));g.lineTo(X(hi),Y(0));g.moveTo(X(lo),Y(0));g.lineTo(X(lo),Y(ym));g.stroke();
+  const step=ym>12?2:1;g.font="15px Arial";g.fillStyle="#cbbff0";g.textAlign="right";
+  for(let v=0;v<=ym;v+=step){g.fillText(v,X(lo)-8,Y(v)+5);g.strokeStyle="#6a58a855";g.lineWidth=1;g.beginPath();g.moveTo(X(lo),Y(v));g.lineTo(X(hi),Y(v));g.stroke()}
+  bars.forEach(b=>{g.fillStyle=(SC.col||"#6ee7d8")+"cc";g.fillRect(X(b[0]),Y(b[2]),X(b[1])-X(b[0]),Y(0)-Y(b[2]));g.strokeStyle="#fff4e0";g.lineWidth=2;g.strokeRect(X(b[0]),Y(b[2]),X(b[1])-X(b[0]),Y(0)-Y(b[2]))});
+  g.fillStyle="#fff4e0";g.textAlign="center";g.font="16px Arial";
+  if(Hs.lab==="edge"){const e=[...new Set(bars.flatMap(b=>[b[0],b[1]]))];e.forEach(v=>g.fillText(v,X(v),Y(0)+20))}else bars.forEach(b=>g.fillText((b[0]+b[1])/2,X((b[0]+b[1])/2),Y(0)+20));
+  g.font="bold 18px Arial";g.fillStyle="#ffd447";g.textAlign="left";g.fillText(Hs.y,X(lo)-30,Y(ym)-6);g.fillText("X",X(hi)+4,Y(0)+6)}
+function frame(t){drawBg(t);
+  if(document.getElementById("play").classList.contains("on")){stallBack(t);
+    SC.level=(SC.level||0)+((SC.levelT||0)-(SC.level||0))*.07;
+    const v=SC.vis;
+    if(SC.type==="venn"){ticket(SC.big,30,72,620,60);vennPic(SC.n,SC.names,[...SC.sel],null,SC.col);
+      g.font="15px Arial";g.fillStyle="#cbbff0";g.textAlign="center";g.fillText(SC.locked?"":"Click a region to shade it. Click again to clear it.",340,546)}
+    else if(SC.type==="lab"){
+      if(v&&v.venn){ticket(SC.big,30,72,620,60);vennPic(v.venn.n,v.venn.names,null,v.venn.nums,SC.col)}
+      else if(v){ticket(SC.big,30,72,620,70);const bx0=30,by0=158,bw=620,bh=378;
+        if(v.table)table(v.table,bx0,by0+10,bw,Math.min(bh-20,v.table.length*52));
+        if(v.data){const r=v.data.slice();r.plain=true;table(r,bx0+40,by0+90,bw-80,r.length*56)}
+        if(v.grid)dice(v.grid,bx0,by0,bw,bh-24);if(v.tree)tree(v.tree,bx0,by0,bw,bh-10);if(v.hist)hist(v.hist,bx0,by0,bw,bh)}
+      else ticket(SC.big,40,150,600,240)}
+    if(SC.type!=="none")meter(t);
+    if(BOSS&&!BOSS.over&&SC.type!=="none"){const left=Math.max(0,BOSS.dur-(performance.now()-BOSS.t0));if(left<=0)endBoss();
+      g.fillStyle="#120d28ee";g.fillRect(0,0,W,58);g.font="bold 24px Arial";g.textAlign="left";g.fillStyle="#ffd447";g.fillText("Time "+Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0"),20,40);
+      g.fillStyle="#ff6fb5";g.fillText("Balloons "+"●".repeat(BOSS.lives)+"○".repeat(3-BOSS.lives),190,40);g.textAlign="right";g.fillStyle="#fff";g.fillText("Tickets "+BOSS.score,W-20,40)}
+    drawParts()}
+  requestAnimationFrame(frame)}
+gc.addEventListener("click",e=>{if(SC.type!=="venn"||SC.locked)return;const r=gc.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  const code=vennHit(SC.n,x,y);if(!code)return;SFX.pop();SC.sel.has(code)?SC.sel.delete(code):SC.sel.add(code);const c=document.getElementById("vcount");if(c)c.textContent=SC.sel.size});
+
+/* ================= DOM helpers ================= */
+const $=id=>document.getElementById(id);
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id)}
+function el(html){const d=document.createElement("div");d.innerHTML=html;return d.firstElementChild}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{f.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}
+const panel=()=>$("panel");
+function readout(h){$("readout").innerHTML=h}
+function record(L,i,score,status,tag,txt){const lv=S.lv[L];const old=lv.res[i];if(old&&old.score>=score)return;lv.res[i]={score,status,tag,txt};
+  lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0);save();updScore()}
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function renderTpl(t){return t.replace(/\{s(\d+):([^}]+)\}/g,(_,i,o)=>`<select class="sl" data-i="${i}"><option value="">?</option>${o.split("|").map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}</select>`)
+  .replace(/\[(\d+)\]/g,(_,i)=>`<input class="bx" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text">`)}
+const HINT={tpl:"Not quite. Check your working and try once more.",pick:"Not quite. Some values are missing or extra. Try once more.",venn:"Not quite. Check each region again and try once more."};
+
+/* ================= one question ================= */
+function renderItem(it,o){panel().onkeydown=null;
+  const plainQ=it.q.replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">");
+  SC=it.k==="venn"?{type:"venn",n:it.n,names:it.names,sel:new Set(),col:o.col,big:it.big,level:o.level,levelT:o.level}:{type:"lab",big:it.big,vis:it.vis,col:o.col,level:o.level,levelT:o.level};
+  let body="";
+  if(it.k==="tpl")body=`<div class="tpl">${renderTpl(it.t)}</div>`;
+  if(it.k==="pick")body=`<div class="note">Click to choose. Click again to remove.</div><div class="chips">${it.chips.map(c=>`<button class="chip" data-v="${esc(c)}">${ns(c)}</button>`).join("")}</div>`;
+  if(it.k==="venn")body=`<div class="note">Shade on the diagram. Regions shaded: <b id="vcount">0</b></div>`;
+  if(it.k==="mc"||it.k==="tf")body=`<div id="opts"></div>`;
+  const hasChk=it.k==="tpl"||it.k==="pick"||it.k==="venn";
+  panel().innerHTML=`<h4>${o.head} <span class="tag">${it.tag}</span></h4><div class="q">${it.q}</div>${body}
+    <div class="row">${hasChk?`<button class="btn" id="chk">Play</button>`:""}${it.k==="venn"?`<button class="btn alt" id="clr">Clear</button>`:""}<button class="btn alt" id="nxt" style="display:none">Next</button></div>
+    <div class="fb" id="fbk"></div>`;
+  let tries=0,done=false;
+  const finish=status=>{done=true;panel().querySelectorAll("input,select,.chip,.opt").forEach(e=>e.disabled=true);SC.locked=true;if($("chk"))$("chk").style.display="none";if($("clr"))$("clr").style.display="none";
+    if(status!=="missed"){SC.levelT=Math.min(1,o.level+o.step)}
+    o.onDone(status,plainQ);if(o.auto)return;const n=$("nxt");n.style.display="";n.focus();n.onclick=()=>{SFX.click();o.next()}};
+  const good=()=>{SFX.good();burst(710,110);fb("good",`<b>Ding! You win tickets.</b> ${it.w}`)};
+  const reveal=()=>{SFX.bad();puff(340,300);
+    if(it.k==="venn"){SC.sel=new Set(it.ans)}if(it.k==="pick")panel().querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",it.ans.map(String).includes(c.dataset.v)));
+    fb("info",`<b>The answer:</b> ${it.show}. ${it.w}`)};
+  if(it.k==="mc"||it.k==="tf"){const opts=it.k==="tf"?["True","False"]:it.o,right=it.k==="tf"?(it.a?0:1):it.a;
+    const ord=it.k==="tf"?[0,1]:shuffle(opts.map((_,j)=>j));const btns=[];
+    ord.forEach(j=>{const b=el(`<button class="opt">${opts[j]}</button>`);btns[j]=b;$("opts").appendChild(b);
+      b.onclick=()=>{if(done)return;const ok=j===right;b.classList.add(ok?"right":"wrong");btns[right].classList.add("right");
+        if(ok)good();else{SFX.bad();puff(340,300);fb("bad",`<b>Not this one.</b> ${it.w}`)}finish(ok?"first":"missed")}});return}
+  if(it.k==="pick")panel().querySelectorAll(".chip").forEach(c=>c.onclick=()=>{if(done)return;SFX.pop();c.classList.toggle("on")});
+  if(it.k==="venn")$("clr").onclick=()=>{if(done)return;SFX.click();SC.sel.clear();$("vcount").textContent=0};
+  const first=panel().querySelector("input,select");if(first)first.focus();
+  $("chk").onclick=()=>{if(done)return;let r;
+    if(it.k==="tpl"){const vals=[...panel().querySelectorAll(".bx")].sort((a,b)=>a.dataset.i-b.dataset.i).map(e=>e.value.trim());
+      const sels=[...panel().querySelectorAll(".sl")].sort((a,b)=>a.dataset.i-b.dataset.i).map(e=>e.value);r=checkTpl(it,vals,sels)}
+    else if(it.k==="pick"){const got=[...panel().querySelectorAll(".chip.on")].map(c=>c.dataset.v);r={state:got.length?(setEq(got,it.ans.map(String))?"ok":"wrong"):"blank"}}
+    else{const got=[...SC.sel];r={state:got.length?(setEq(got,it.ans)?"ok":"wrong"):"blank"}}
+    if(r.state==="blank"){fb("info",it.k==="tpl"?"Fill in every box and choose every option first.":"Choose something first.");return}
+    if(r.state==="bad"){fb("info","Type numbers like 3, 5/18, 0.45 or 45%.");return}
+    tries++;
+    if(r.state==="ok"){good();finish(tries===1?"first":"later");return}
+    if(tries<o.tries){SFX.bad();puff(340,300);fb("bad",`<b>Missed!</b> ${it.hint||HINT[it.k]}`);return}
+    reveal();finish("missed")};
+  let lastEnter=0;panel().onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const now=performance.now();if(now-lastEnter<400)return;lastEnter=now;
+    const n=$("nxt");if(n&&n.style.display!=="none")n.click();else if($("chk")&&!done)$("chk").click()}}
+
+/* ================= missions ================= */
+function lvM(L,i){const list=MX[L],it=list[i],N=list.length,lv=LEVELS[L];
+  readout(`<b>Stall ${L+1} · ${lv.nm}</b> · ${lv.sec} ${lv.ds} · game ${i+1} of ${N}<br>${it.k==="mc"||it.k==="tf"?"Choose the right answer. One try only.":it.k==="venn"?"Shade the regions, then press Play. Two tries.":it.k==="pick"?"Pick the values, then press Play. Two tries.":"Fill the boxes, then press Play. Two tries. Fractions like 5/18 or exact decimals are fine."}`);
+  renderItem(it,{head:`${lv.sec} · ${i+1} of ${N}`,tries:2,col:lv.c,level:i/N,step:1/N,
+    onDone:(st,txt)=>record(L,i,st==="first"?100:st==="later"?50:0,st,it.tag,txt.length>70?txt.slice(0,68)+"…":txt),
+    next:()=>i+1<N?lvM(L,i+1):levelEnd(L)})}
+function stars(L){if(L===BOSSL){const b=S.boss;return b>=3000?3:b>=1800?2:b>0?1:0}const s=S.lv[L].score;return s>=.9*MAXES[L]?3:s>=.6*MAXES[L]?2:s>0?1:0}
+function tentSVG(c,n,s){let st="";for(let i=0;i<6;i++)st+=`<path d="M70 14 L${10+i*20} 96 L${30+i*20} 96 Z" fill="${i%2?"#fff4e0":c}"/>`;
+  return`<svg width="140" height="118" viewBox="0 0 140 118"><line x1="70" y1="0" x2="70" y2="16" stroke="#fff4e0" stroke-width="3"/><path d="M70 2 l16 6 l-16 6z" fill="${c}"/>
+  ${st}<path d="M4 96 h132 v18 h-132z" fill="${c}"/><path d="M58 114 v-20 a12 12 0 0 1 24 0 v20z" fill="#140f2e"/>
+  <text x="70" y="72" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="28" fill="#1a0f2e" stroke="#fff" stroke-width="3" paint-order="stroke">${n}</text></svg>`}
+function showMap(){show("map");SC={type:"none"};const P=$("tents");P.innerHTML="";
+  LEVELS.forEach((l,i)=>{const s=stars(i),row=i<4?0:1,x=20+(i%4)*315,y=row?380:92;
+    const d=el(`<div class="tent" style="left:${x}px;top:${y}px;--c:${l.c}">${tentSVG(l.c,i<BOSSL?l.sec:"★",s)}<div class="sc">${l.sec}</div><div class="nm">${l.nm}</div><div class="ds">${l.ds}</div><div class="st">${"★".repeat(s)}${"☆".repeat(3-s)}</div></div>`);
+    d.onclick=()=>{SFX.click();startLevel(i)};P.appendChild(d)})}
+function startLevel(i){show("play");BOSS=null;if(i===BOSSL)lvBoss();else lvM(i,0)}
+function levelEnd(L){panel().onkeydown=null;SFX.fan();const s=stars(L);SC={type:"lab",big:LEVELS[L].nm+"\ncleared!",col:LEVELS[L].c,level:1,levelT:1};
+  burst(340,250,140);readout(`<b>Stall ${L+1} cleared!</b> Your ${LEVELS[L].nm} tickets are in the bank.`);
+  panel().innerHTML=`<h4>Stall ${L+1} · ${LEVELS[L].nm}</h4><div class="q">Tickets: <b style="color:#ffd447;font-size:30px">${S.lv[L].score}</b> / ${MAXES[L]}<br>
+   <span style="font-size:40px;color:#ffd447;letter-spacing:6px">${"★".repeat(s)}${"☆".repeat(3-s)}</span></div>
+   <div class="row"><button class="btn" id="nx">Next stall</button><button class="btn alt" id="rp">Replay</button><button class="btn alt" id="mp">Fairground map</button></div>`;
+  $("nx").onclick=()=>{SFX.click();startLevel(L+1)};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()}}
+
+/* ================= boss ================= */
+const COLS=["red","green","blue","yellow"];
+function genBoss(){const k=pick(["bag","bag","add","ind","dice","coins","cond","count","venn"]);
+  if(k==="bag"){const n=[ri(1,9),ri(1,9),ri(1,9)],T=n[0]+n[1]+n[2],j=ri(0,2),not=Math.random()<.5,num=not?T-n[j]:n[j];
+    return{k:"tpl",tag:"Simple probability",q:`A bag holds ${n[0]} red, ${n[1]} green and ${n[2]} blue marbles. One is drawn. Find P(${not?"not ":""}${COLS[j]}).`,big:`${n[0]} red, ${n[1]} green, ${n[2]} blue\nP(${not?"not ":""}${COLS[j]})`,
+      t:PT,ans:[frs(num,T)],show:frs(num,T),w:`${num} of the ${T} marbles are ${not?"not ":""}${COLS[j]}.`}}
+  if(k==="add"){const a=ri(3,8),b=ri(3,8),c=ri(1,Math.min(a,b)-1),u=a+b-c;if(u>10)return genBoss();const f=v=>String(v/10);
+    return{k:"tpl",tag:"Addition rule",q:`P(A) = ${f(a)}, P(B) = ${f(b)} and P(A ∩ B) = ${f(c)}. Find P(A ∪ B).`,big:`P(A) = ${f(a)}, P(B) = ${f(b)}\nP(A ∩ B) = ${f(c)}`,t:"P(A ∪ B) = [0]",ans:[f(u)],show:f(u),w:`${f(a)} + ${f(b)} − ${f(c)} = ${f(u)}.`}}
+  if(k==="ind"){const a=ri(1,9),b=ri(1,9),comp=Math.random()<.4,A=comp?10-a:a,B=comp?10-b:b,p=String(A*B/100);
+    return{k:"tpl",tag:"Independent events",q:`A and B are independent, P(A) = ${a/10} and P(B) = ${b/10}. Find ${comp?"P(A̅ ∩ B̅)":"P(A ∩ B)"}.`,big:`independent\nP(A) = ${a/10}, P(B) = ${b/10}`,t:comp?"P(A̅ ∩ B̅) = [0]":"P(A ∩ B) = [0]",ans:[p],show:p,
+      w:comp?`${A/10} × ${B/10} = ${p}.`:`Multiply: ${a/10} × ${b/10} = ${p}.`}}
+  if(k==="dice"){const s=ri(2,12),c=6-Math.abs(7-s);return{k:"tpl",tag:"Two dice",q:`Two dice are rolled. Find P(the sum is ${s}).`,big:`sum = ${s}`,vis:{grid:"sum"},t:PT,ans:[frs(c,36)],show:frs(c,36),w:`${c} of the 36 pairs have sum ${s}.`}}
+  if(k==="coins"){const n=ri(2,6),d=2**n;return{k:"tpl",tag:"Multistage",q:`A fair coin is flipped ${n} times. Find P(at least one tail).`,big:`${n} flips\nat least one tail`,t:PT,ans:[(d-1)+"/"+d],show:(d-1)+"/"+d,w:`1 − (1/2)^${n} = ${d-1}/${d}.`}}
+  if(k==="cond"){const c=[ri(1,9),ri(1,9),ri(1,9),ri(1,9)],rows=[["","B","B̅"],["A",String(c[0]),String(c[1])],["A̅",String(c[2]),String(c[3])]],q=pick(["A|B","B|A","A|B̅"]);
+    const num=q==="A|B"?c[0]:q==="B|A"?c[0]:c[1],den=q==="A|B"?c[0]+c[2]:q==="B|A"?c[0]+c[1]:c[1]+c[3],lab=q==="A|B"?"P(A | B)":q==="B|A"?"P(B | A)":"P(A | B̅)";
+    return{k:"tpl",tag:"Conditional",q:`The table shows counts. Find ${lab}.`,big:lab,vis:{table:rows},t:lab+" = [0]",ans:[frs(num,den)],show:frs(num,den),w:`Keep only the condition's ${den} outcomes; ${num} of them are in the event.`}}
+  if(k==="count"){const a=ri(8,30),b=ri(8,30),c=ri(1,Math.min(a,b)-1);return{k:"tpl",tag:"Counting",q:`|A| = ${a}, |B| = ${b} and |A ∩ B| = ${c}. Find |A ∪ B|.`,big:`|A| = ${a}, |B| = ${b}\n|A ∩ B| = ${c}`,t:"|A ∪ B| = [0]",ans:[a+b-c],show:String(a+b-c),w:`Inclusion–exclusion: ${a} + ${b} − ${c} = ${a+b-c}.`}}
+  const V=pick([["A ∪ B",["a","ab","b"]],["A ∩ B",["ab"]],["A ∩ B̅",["a"]],["A̅ ∩ B",["b"]],["A̅ ∩ B̅",["o"]],["A̅ ∪ B̅",["a","b","o"]],["A̅",["b","o"]],["B̅",["a","o"]]]);
+  return{k:"venn",n:2,names:["A","B"],tag:"Venn",q:`Shade ${V[0]} on the Venn diagram.`,big:V[0],ans:V[1],show:"the shaded regions",w:`${V[0]} is shown shaded.`}}
+let BOSS=null;
+function lvBoss(){panel().onkeydown=null;BOSS=null;SC={type:"lab",big:"Big Top\nShowdown",col:"#ff6fb5",level:0,levelT:0};
+  readout(`<b>Stall 8 · Big Top Showdown</b><br>3 minutes, 3 balloons. Each right answer wins 100 tickets × your streak bonus (up to ×3). A wrong answer pops a balloon.`);
+  panel().innerHTML=`<h4>Big Top Showdown</h4><div class="q">Answer as many as you can in 3 minutes. Mixed games from the whole of Chapter 8. One try each.</div>
+    <button class="big" id="bgo" style="margin-top:10px;font-size:22px">Start the show</button><div class="q" style="margin-top:24px;font-size:17px;color:#cbbff0">Best score so far: ${S.boss}</div>`;
+  $("bgo").onclick=()=>{SFX.click();BOSS={t0:performance.now(),dur:180000,lives:3,streak:0,score:0,n:0,right:0,over:false};nextBoss()}}
+function nextBoss(){if(!BOSS||BOSS.over)return;const it=genBoss();BOSS.it=it;const mult=BOSS.streak>=6?3:BOSS.streak>=3?2:1;
+  renderItem(it,{head:`Big Top · streak ×${mult}`,tries:1,col:"#ff6fb5",level:Math.min(1,BOSS.right/20),step:.05,auto:true,
+    onDone:async st=>{if(!BOSS||BOSS.over)return;BOSS.n++;
+      if(st==="first"){BOSS.streak++;BOSS.right++;const m=BOSS.streak>=6?3:BOSS.streak>=3?2:1;BOSS.score+=100*m;await new Promise(r=>setTimeout(r,900))}
+      else{BOSS.streak=0;BOSS.lives--;SFX.hit();await new Promise(r=>setTimeout(r,2200))}
+      if(!BOSS||BOSS.over)return;if(BOSS.lives<=0)return endBoss();nextBoss()}})}
+function endBoss(){if(!BOSS||BOSS.over)return;BOSS.over=true;S.boss=Math.max(S.boss,BOSS.score);save();updScore();SFX.fan();panel().onkeydown=null;
+  panel().innerHTML=`<h4>Show's over</h4><div class="q">Tickets: <b style="color:#ffd447;font-size:30px">${BOSS.score}</b><br>${BOSS.right} right out of ${BOSS.n}.<br>Best: ${S.boss}</div>
+   <div class="row"><button class="btn" id="again">Play again</button><button class="btn alt" id="rep">Prize report</button></div>`;
+  $("again").onclick=()=>{SFX.click();lvBoss()};$("rep").onclick=()=>{SFX.click();showReport()}}
+
+/* ================= report ================= */
+function rank(t){const Mx=MAXES.reduce((a,b)=>a+b,0);return t>=.85*Mx+1500?"Carnival Legend":t>=.7*Mx?"Ringmaster":t>=.5*Mx?"Showstopper":t>=.25*Mx?"Stallholder":"Visitor"}
+function showReport(){show("report");SC={type:"none"};const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>${i+1}. ${l.sec} ${l.nm}</td><td>${i<BOSSL?S.lv[i].score+" / "+MAXES[i]:"best "+S.boss}</td><td style="color:#ffd447">${"★".repeat(stars(i))}${"☆".repeat(3-stars(i))}</td></tr>`).join("");
+  const rev=[];S.lv.slice(0,BOSSL).forEach((lv,L)=>Object.values(lv.res).forEach(r=>{if(r.status!=="first")rev.push(`Stall ${L+1} · ${r.tag} · ${esc(r.txt)} <span style="color:${r.status==="missed"?"#ff8fa3":"#ffd447"}">(${r.status==="missed"?"missed":"needed a second try"})</span>`)}));
+  $("repbox").innerHTML=`<h3>Prize report</h3><table><tr><th>Stall</th><th>Tickets</th><th>Stars</th></tr>${rows}<tr><th>Total</th><th>${t}</th><th></th></tr></table>
+   <div class="rank">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join("<br>"):"Nothing yet: every game so far was right on the first try."}</div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="rmap">Fairground map</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";b.style.background="#ff5d73";return}
+    S.lv=fixLv([]);S.boss=0;save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();load();
+try{const Hh=window.claude&&window.claude.hot;if(Hh){Hh.snapshot(()=>({lv:S.lv,boss:S.boss}));const apply=d=>{if(d&&d.lv){S.lv=fixLv(d.lv);S.boss=d.boss||0}updScore()};Hh.ready?Hh.ready(apply):apply(Hh.data)}}catch(e){}
+updScore();
+$("start").onclick=()=>{SFX.click();showMap()};$("tomap").onclick=()=>{SFX.click();if(BOSS&&!BOSS.over)endBoss();BOSS=null;showMap()};$("torep").onclick=()=>{SFX.click();showReport()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+requestAnimationFrame(frame);
+window.CL={MX,MAXES,LEVELS,checkTpl,genBoss,parseAns,regCode,VREG2,VREG3,S,startLevel,showMap,showReport,lvM,vennHit,VG,sc:()=>SC};
+</script>
+</body>
+</html>

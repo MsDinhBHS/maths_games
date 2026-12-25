@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Detective · Chapter 5 Bivariate data analysis</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#14100d;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#2a2118;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;background:#2b201a radial-gradient(circle at 50% 30%,#4a3628,#1d1511 75%)}
+.tw{font-family:"Courier New",Courier,monospace;font-weight:700}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;background:#17110e;border-bottom:3px solid #b3261e;color:#f4e9d0}
+#top .logo{font-size:25px;letter-spacing:4px}
+#top .sub{font-size:14px;color:#c9b99a}
+.grow{flex:1}
+#score{font-size:19px;color:#ffd66b}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:default}
+.tbtn{background:#33261d;border:1px solid #6d5844;color:#f4e9d0;border-radius:6px;padding:7px 12px;font-size:14px}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:26px;font-size:12px;color:#c9b99a;display:flex;align-items:center;padding:0 20px;background:#17110e}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:718px;display:none}
+.screen.on{display:block}
+.btn{font-size:18px;font-weight:700;padding:10px 20px;border-radius:6px;border:2px solid #6e150f;background:#b3261e;color:#fff6e6}
+.btn:hover{filter:brightness(1.12)}
+.btn.alt{background:#efe1bd;color:#2a2118;border-color:#8a744c}
+.btn:disabled{opacity:.45;filter:none}
+/* title */
+#title .art{position:absolute;left:0;top:0}
+#title .box{position:absolute;left:90px;top:80px;width:640px}
+#title h1{font-size:76px;line-height:1.02;color:#f4e9d0;letter-spacing:5px;text-shadow:4px 4px 0 #b3261e}
+#title h2{font-size:20px;color:#ffd66b;margin-top:18px}
+#title p{font-size:19px;line-height:1.6;color:#efe4cc;margin-top:22px}
+#title .btn{margin-top:30px;font-size:23px;padding:15px 40px}
+/* case board */
+#map{background:#a9774a radial-gradient(#8c5f37 1.4px,transparent 1.6px) 0 0/13px 13px;border-top:10px solid #5a3a22;border-bottom:10px solid #5a3a22}
+#map h3{position:absolute;left:390px;top:12px;width:500px;text-align:center;font-size:27px;background:#f4e9d0;padding:6px;box-shadow:0 4px 8px #0006;transform:rotate(-.8deg)}
+#string{position:absolute;left:0;top:0;pointer-events:none}
+.folder{position:absolute;width:270px;height:232px;background:#e8cf93;border-radius:4px 10px 8px 8px;box-shadow:0 8px 16px #0007;cursor:pointer;padding:16px 16px 10px;text-align:center;transition:transform .15s}
+.folder::before{content:"";position:absolute;left:0;top:-20px;width:120px;height:22px;background:#e8cf93;border-radius:9px 14px 0 0}
+.folder:hover{transform:translateY(-5px) rotate(.4deg)}
+.folder .pin{position:absolute;left:126px;top:-9px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8d7d,#a5130b);box-shadow:0 3px 3px #0006}
+.folder .no{font-size:14px;color:#7b5b25;letter-spacing:2px}
+.folder .nm{font-size:20px;margin-top:8px;height:48px;line-height:1.2}
+.folder .ds{font-size:14px;line-height:1.35;height:40px;margin-top:6px}
+.folder .st{height:36px;margin-top:6px}
+.folder .pr{font-size:13px;color:#5d4a2c;margin-top:4px}
+.stamp{position:absolute;border:4px solid #b3261e;color:#b3261e;border-radius:8px;padding:3px 10px;font-size:21px;letter-spacing:2px;transform:rotate(-11deg);background:#fff6e0d8;pointer-events:none}
+.folder .stamp{right:6px;top:66px;font-size:17px}
+#torep{position:absolute;left:1055px;top:640px}
+/* play */
+#board{position:absolute;left:14px;top:12px;width:780px;height:696px;border-radius:8px;background:#a9774a radial-gradient(#8c5f37 1.4px,transparent 1.6px) 0 0/13px 13px;border:8px solid #5a3a22}
+#paper{position:absolute;left:16px;top:44px;width:732px;height:622px;background:#fbf7ea;box-shadow:0 8px 18px #0007;padding:6px}
+#exh{position:absolute;left:28px;top:8px;font-size:15px;background:#f4e9d0;padding:4px 12px;box-shadow:0 3px 6px #0005}
+#clues{position:absolute;right:14px;top:9px;display:flex;gap:4px}
+#clues i{display:block;width:17px;height:23px;background:#e9dcbb;border:1px solid #6d5844;box-shadow:0 2px 3px #0005}
+#clues i.ok{background:#2f8a4c}#clues i.half{background:#e2a317}#clues i.no{background:#b3261e}#clues i.cur{outline:3px solid #fff6c0}
+#paper svg{display:block}
+.stars svg{display:inline-block !important}
+#paper table{border-collapse:collapse;margin:4px auto 0;font-size:15px}
+#paper td,#paper th{border:1px solid #9c8c6a;padding:2px 0;text-align:center;width:42px}
+#paper th{background:#efe1bd}
+#bigstamp{left:250px;top:250px;font-size:42px;display:none;z-index:4}
+#panel{position:absolute;left:808px;top:12px;width:458px;height:696px;background:#f3e6c4;border-radius:8px;padding:16px 20px;overflow-y:auto;box-shadow:0 8px 18px #0007}
+#panel h4{font-size:16px;color:#7b5b25;letter-spacing:1px}
+#panel .tag{display:inline-block;margin-top:8px;font-size:13px;border:1px solid #8a744c;border-radius:4px;padding:2px 8px;background:#fbf4df}
+#panel .q{font-size:20px;line-height:1.5;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;font-size:18px;padding:10px 13px;margin:7px 0;border-radius:6px;border:2px solid #b7a074;background:#fffaec;color:#2a2118;line-height:1.35}
+.opt:hover:not(:disabled){background:#fff;border-color:#6e150f}
+.opt.right{background:#cfeccf;border-color:#2f8a4c}
+.opt.wrong{background:#f6cac5;border-color:#b3261e}
+.opt:disabled{color:#2a2118}
+.tpl{font-size:22px;line-height:2.2;padding:8px 12px;margin-bottom:12px;background:#fffaec;border:2px dashed #8a744c;border-radius:8px}
+.bx{width:118px;font-size:20px;padding:5px 8px;border-radius:5px;border:2px solid #6d5844;background:#fff;text-align:center;font-family:"Courier New",monospace;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{margin-top:12px;font-size:17px;line-height:1.5;padding:10px 12px;border-radius:6px;display:none;border:2px solid}
+.fb.on{display:block}
+.fb.good{background:#d8f0d6;border-color:#2f8a4c}
+.fb.bad{background:#f8d6d1;border-color:#b3261e}
+.fb.info{background:#fff3c4;border-color:#b58a12}
+.pt{cursor:pointer}
+.hd{cursor:grab}
+/* report */
+#report .box{position:absolute;left:220px;top:14px;width:840px;height:690px;padding:18px 34px;background:#f3e6c4;box-shadow:0 8px 24px #0009;border-radius:6px}
+#report h3{font-size:28px}
+#report table{width:100%;border-collapse:collapse;margin-top:8px;font-size:17px}
+#report td,#report th{padding:5px 6px;border-bottom:1px solid #b7a074;text-align:left}
+#report .rank{font-size:23px;margin-top:12px;color:#8a1b14}
+#report .rev{margin-top:8px;font-size:15px;line-height:1.5;height:220px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="top">
+  <div class="logo tw">DATA DETECTIVE</div><div class="sub">Chapter 5 · Bivariate data analysis</div>
+  <div class="grow"></div>
+  <div class="tw" id="score">Points 0</div>
+  <button class="tbtn" id="snd" aria-pressed="false">Sound: off</button>
+  <button class="tbtn" id="tomap">Case board</button>
+</div>
+<div class="screen on" id="title"><div id="art"></div><div class="box">
+  <h1 class="tw">DATA<br>DETECTIVE</h1>
+  <h2>Year 12 Mathematics Standard 2 · Chapter 5 Bivariate data analysis</h2>
+  <p>The city is full of puzzles and only the evidence tells the truth. Read the scatter plots, spot the outliers,
+  draw lines of best fit and put numbers on every hunch. Crack four case files, then face the
+  <b>Mastermind</b> in the final case.</p>
+  <button class="btn tw" id="start">Open the case files</button>
+</div></div>
+<div class="screen" id="map"></div>
+<div class="screen" id="play">
+  <div id="board"><div class="tw" id="exh"></div><div id="clues"></div><div id="paper"></div><div class="stamp tw" id="bigstamp"></div></div>
+  <div id="panel"></div>
+</div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 12 Mathematics Standard 2</div>
+</div>
+<script>
+"use strict";
+const LEVELS=[
+ {sec:"5.01",nm:"The Scattered Clues",ds:"Scatter plots: pattern, direction, strength, outliers"},
+ {sec:"5.02",nm:"Guilt by Association",ds:"Correlation, causality and Pearson's r"},
+ {sec:"5.03",nm:"The Line of Inquiry",ds:"Line of best fit, interpolation and extrapolation"},
+ {sec:"5.04",nm:"The Least-Squares Lab",ds:"Regression lines and predictions"},
+ {sec:"Boss",nm:"The Mastermind",ds:"The whole chapter. One try per clue."}];
+const BOSSL=4;
+/* ===== scatter data copied from the Chapter 5 video scripts (book figures and tables) ===== */
+const G={"out":[[1,1.6],[2,2.3],[3,3.4],[4,4.1],[5,5.2],[6,5.8],[7,7.1],[8,7.7],[9,8.8],[7.5,2.2,"r"]],"q1":[[4.05,5.52],[2.85,6.1],[2.33,6.36],[8.31,1.95],[5.62,5.35],[6.52,4.18],[5.42,5.67],[4.07,5.79],[6.85,3.8],[5.61,4.16],[7.25,3.19],[6.29,3.12],[7.71,3.56],[4.52,5.82],[2.24,7.71],[2.2,7.72]],"q2a":[[1,1],[2.33,2.33],[3.67,3.67],[5,5],[6.33,6.33],[7.67,7.67],[9,9]],"q2c":[[1.34,6.92],[5.72,3.29],[1.15,4.98],[5.11,4.85],[8.81,2.63],[3.32,5.2],[8.79,5],[6.09,6.42],[8.07,5.23],[1.16,8.77],[6.89,2.75],[5.13,6.54],[5.83,4.16],[4.02,5.36],[8.82,2.97],[6.24,4.94]],"q2e":[[3.18,5.01],[4.9,5.86],[1.66,3.36],[3.71,3.94],[1.58,3.79],[1.09,3.64],[3.27,4.84],[1.94,2.7],[3.49,4.95],[6.95,6.99],[1.29,3.45],[6,5.91],[2.08,3.23],[7.36,7.74],[6.9,6.84],[2.69,3.63],[7.78,7.89],[6.74,6.21]],"sw":[[190,192],[192,194],[199,202],[188,189],[197,200],[187,188],[194,196],[198,202],[193,197],[199,200]],"wh":[[83,170],[85,175],[90,174],[95,178],[99,189],[101,183],[102,185],[110,187],[115,190]],"car":[[1,54600],[3,44600],[3,39600],[4,39600],[5,39600],[3,35500],[8,31700],[6,22600],[8,24800],[9,21700],[11,18800],[14,12600],[16,8800]],"gym":[[150,54],[151,55],[156,61],[163,62],[178,76],[157,64],[160,60],[165,65],[175,84],[153,60],[162,55],[168,70]],"eng":[[85,91],[93,48],[91,80],[60,62],[64,58],[59,64],[43,71],[42,58],[73,58],[88,52],[39,65],[90,71],[63,60],[51,54],[57,84],[48,65],[70,72],[80,70]],"m3a":[[1,1],[1.89,1.89],[2.78,2.78],[3.67,3.67],[4.56,4.56],[5.44,5.44],[6.33,6.33],[7.22,7.22],[8.11,8.11],[9,9]],"m3b":[[1.57,6.21],[4.48,6.32],[2.97,6],[4.57,4.11],[3.05,6.7],[7.89,2.85],[5.48,4.22],[6.95,4.31],[8.41,2.36],[4.96,5.48],[4.75,5.57],[2.02,8.46],[7.27,4.78],[1.56,6.97],[3.91,5.83],[2.34,6],[6.83,3.37],[4.66,5.8],[5.04,5.22],[5.23,4.77],[7.74,2.28],[8.84,2.39]],"m3e":[[4.85,7.27],[6.33,6.03],[5.96,4.27],[6.6,7.23],[8.22,6.84],[7.01,3.92],[2.3,7.53],[2.77,3.57],[4.64,6.18],[4.12,5.54],[8.7,4.12],[6.83,3.52],[4.75,8.04],[3.81,5.16],[2.82,4.07],[5.82,3.7],[8.39,4.11],[2.34,4.94],[4.62,4.23],[3.76,4.8],[5.88,3.12],[3.03,1.81]],"pie":[[21,49],[22,41.6],[23,47.3],[24,37.9],[25,42.5],[26,36],[26,30.4],[27,37],[28,30.4],[30,28.6],[31,31.3],[32,27.6],[33,27.6],[35,22]],"bp":[[15,117],[20,120],[25,121],[30,122],[35,123],[40,125],[45,127],[50,129],[55,131],[60,134]],"pulse":[[45,71],[20,79],[15,83],[62,70],[35,68],[49,67],[18,86],[38,72],[55,68],[24,86]],"q7a":[[4.85,7.18],[6.33,6.21],[5.96,4.41],[6.6,7.43],[8.22,7.31],[7.01,4.24],[2.3,7],[2.77,3.2],[4.64,6.07],[4.12,5.36],[8.7,4.73],[6.83,3.83],[4.75,7.91],[3.81,4.94],[2.82,3.7],[5.82,3.83],[8.39,4.66],[2.34,4.47],[4.62,4.16],[3.76,4.57],[5.88,3.27],[3.03,1.51]],"q7b":[[4.97,4.74],[7.85,7.98],[1.71,3.84],[4.03,6.27],[1.39,2.63],[6.2,6.85],[2.51,4.62],[3.47,3.95],[7.55,6.76],[1.44,3.48],[2.23,4.51],[3.41,3.66],[7.49,6.31],[4.8,4.52],[6.01,6.33],[8.21,7.24],[2.84,2.99],[4.57,6.04],[2.33,3.01],[7.25,5.94],[1.16,2.35],[7.06,5.97]],"q7c":[[2.6,8.02],[5.92,3.61],[1.86,6.36],[8.24,2.4],[2.54,3.98],[4.69,6.62],[7.17,3.29],[8.26,3.62],[5.66,4.11],[6.45,4.58],[5.29,5.66],[7.77,1.78],[2.8,6.68],[6.47,6.94],[5.81,3.48],[4.73,5.44],[4.45,5.85],[1.04,6.89],[5.5,4.6],[4.45,6.55],[5.95,5.16],[4.62,4.37]],"q7d":[[3.96,6.36],[8.26,3.91],[4.17,3.71],[2.65,3.39],[7.54,7.47],[7.07,6.2],[6.59,6.05],[1.17,1.22],[4.26,6.51],[3.52,3.54],[3.04,5.29],[3.71,5.39],[3.21,5.17],[5.03,4.36],[1.09,3.96],[5.61,2.57],[8.85,6.28],[4.87,7.63],[3.54,4.49],[6.51,6.99],[3.77,4.02],[8.27,5.5]],"hr":[[70,118],[76,124],[86,134],[72,115],[79,125],[88,133],[82,128],[74,120],[91,136],[78,120],[76,121],[68,116],[80,122],[83,124]],"coo":[[10.8,58.9],[10.2,53.8],[11.8,48],[14,54],[14.7,44.7],[17.7,43.8],[18.1,48.9],[20.6,42.9],[22,44.8],[23.2,40.8],[24.8,43.8],[25.3,39.9]],"tree":[[1,5],[4,28],[3,39],[5,63],[2,12],[10,130],[14,177],[2,20],[12,142],[7,78]],"chimp":[[2,12],[5,18],[8,24],[10,30],[13,43],[15,53]],"nrg":[[56.9,1023],[63.3,1078],[70,1140],[86,1303],[95,1371],[104,1460]],"pop":[[1985,15.9],[1990,17.2],[1995,18.1],[2000,19.1],[2005,20.3],[2010,22.2],[2015,24],[2020,25.6],[2025,27.6]],"pan":[[195,84],[184,74],[168,60],[173,70],[178,62],[170,68],[187,64],[180,72],[185,110],[180,70],[175,60],[182,75],[175,75]],"ice":[[16,495],[18,510],[21,620],[20,615],[21,560],[22,720],[23,870],[26,990],[27,940],[28,1050],[32,1250],[34,1540]],"ex6":[[184,196],[157,164],[120,125],[123,134],[132,140],[186,190],[152,161],[130,128],[167,170],[145,152],[180,187]],"wc":[[64,84],[80,93],[90,103],[79,94],[75,90],[68,85],[88,102],[63,84],[89,100],[72,73],[79,96],[87,100],[70,88],[95,105],[89,89]],"str":[[165,105],[140,85],[180,111],[176,104],[160,98],[164,95],[178,108],[170,102],[148,92],[157,97],[150,88],[162,100]],"cri":[[31,20],[22,16],[34,20],[29,18],[27,17],[24,16],[20,15],[27,17],[20,15],[28,16],[26,15],[28,17],[27,16],[28,17],[24,14]],"trc":[[196,79],[190,75],[178,69],[185,65],[174,62],[193,96],[169,63],[174,70],[181,67],[178,68]],"day":[[7.3,12.2],[5.9,12.4],[8.8,11.3],[9.3,9.5],[10.6,10.4],[9.6,10.3],[12.3,8.8],[14.7,6],[12.1,7.5],[9.3,9.9],[5.6,13],[7.3,12.2]],"koi":[[14.5,24.1],[15,23.8],[15.7,23],[13.3,22.4],[12.3,21.1],[11.4,21.8],[10.4,20.2],[10.6,20.1],[14.3,23.3],[15.3,23.4],[16,27.4],[9.7,20.2]],"rhr":[[17.9,52.1],[21.9,49.9],[23.7,57.9],[29.9,64],[35.1,60.1],[39.8,69.9],[44.1,64],[46.9,69.9],[55.8,74.8],[65,71.7],[72.1,73.9],[60,64,"r"]],"inf":[[2006,4.7],[2008,4.1],[2010,4.1],[2012,3.3],[2014,3.4],[2016,3.1],[2018,3.1],[2020,3.2],[2021,3.3],[2022,3.2],[2023,3.2],[2024,3.3]],"study":[[5,53.6],[7,53.1],[8,56.4],[9,55],[10,68.1],[11,65.3],[12,75.1],[13,75.1],[14,82.5],[11,74,"r"]],"hsc":[[65,88],[80,100],[90,108],[78,102],[75,95],[68,88],[84,102],[63,89],[89,102],[72,78],[79,101],[87,105],[74,95],[95,109],[88,101]],"t1a":[[4.85,7.27],[6.33,6.03],[5.96,4.27],[6.6,7.23],[8.22,6.84],[7.01,3.92],[2.3,7.53],[2.77,3.57],[4.64,6.18],[4.12,5.54],[8.7,4.12],[6.83,3.52],[4.75,8.04],[3.81,5.16],[2.82,4.07],[5.82,3.7],[8.39,4.11],[2.34,4.94],[4.62,4.23],[3.76,4.8],[5.88,3.12],[3.03,1.81]],"t1f":[[1,7.79],[1.62,6.25],[2.23,3.93],[2.85,3.7],[3.46,2.72],[4.08,1.38],[4.69,1.84],[5.31,1.84],[5.92,1.51],[6.54,2.87],[7.15,3.13],[7.77,4.36],[8.38,6.01],[9,7.77]],"t2":[[145,146],[151,150],[154,153],[158,158],[160,159],[161,160],[163,164],[165,163],[169,170],[170,167],[172,170],[180,178],[145,142,"r"],[151,131,"r"],[154,153,"r"],[158,159,"r"],[160,157,"r"],[161,159,"r"],[163,160,"r"],[165,162,"r"],[169,167,"r"],[170,166,"r"],[172,168,"r"],[180,176,"r"]],"t3c":[[4.87,4.85],[2.59,5.38],[8.87,5.03],[8.29,2.09],[6.97,3.09],[7.69,5.02],[1.22,8.65],[7.1,3.11],[1.88,5.64],[4.1,4.19],[4.92,6.32],[2.99,7.4],[5.37,4.75],[4.65,4.04],[1.24,7.81],[3.3,4.35],[5.13,6.58],[7.32,3.64],[6.8,3.02],[3.21,5.82],[8.25,4.67],[6.97,4.55]],"t3a":[[1,1],[2.14,2.14],[3.29,3.29],[4.43,4.43],[5.57,5.57],[6.71,6.71],[7.86,7.86],[9,9]],"t3b":[[4.85,7.27],[6.33,6.03],[5.96,4.27],[6.6,7.23],[8.22,6.84],[7.01,3.92],[2.3,7.53],[2.77,3.57],[4.64,6.18],[4.12,5.54],[8.7,4.12],[6.83,3.52],[4.75,8.04],[3.81,5.16],[2.82,4.07],[5.82,3.7],[8.39,4.11],[2.34,4.94],[4.62,4.23],[3.76,4.8],[5.88,3.12],[3.03,1.81]],"t3d":[[8.95,6.15],[1.61,3.27],[3.08,1.67],[7.81,7.62],[8.17,5.39],[5.53,5.57],[5.78,5.86],[7.72,5.35],[8.8,5.08],[8.09,4.16],[7.5,6.25],[5.09,5.63],[3.53,1.68],[6.27,3.85],[8.2,4.01],[7.17,5.82],[7.69,6.8],[7.43,7.59],[4.37,4.57],[6.27,6.32],[5.54,4.28],[6.24,3.09]],"t5":[[560,90],[980,75],[1330,57],[1750,44],[2380,19],[2800,8]],"t6":[[150,52],[175,70],[193,86],[180,70],[165,60],[154,71],[170,58],[159,62],[171,72],[185,80]],"t7":[[1975,32],[1980,34],[1985,37],[1990,42],[1995,40],[2000,45],[2005,50],[2010,51],[2015,53],[2020,55],[2025,59]],"t8":[[174,10],[170,7.5],[178,12],[179,11],[182,11.5],[173,9.5],[176,9.5],[175,10.5],[180,11],[177,10]],"t4":[[45,71],[20,79],[15,83],[62,70],[35,68],[49,67],[18,86],[38,72],[55,68],[24,86]]};
+/* ===== case data ===== */
+G.age=[[14,162],[18,180],[15,182],[13,163],[16,171],[16,175],[17,187],[11,146],[13,151],[11,134],[12,153],[14,166]];
+// plots: S = schematic (no numbers), R = axes with numbers
+const SP=(k,o)=>Object.assign({xr:[0,10],yr:[0,10],noax:1,p:G[k]},o||{});
+const R=(k,xr,yr,xs,ys,xl,yl,o)=>Object.assign({xr,yr,xs,ys,xl,yl,p:G[k]},o||{});
+const L=(m,c,d,col)=>({m,c,d,col:col||"#1f5fbf"});
+const mc=(tag,q,o,w,ex)=>Object.assign({k:"mc",tag,q,o,a:0,w},ex||{});
+// boxes: ans = [[value, tolerance], ...]; t = template with [i] boxes
+const nu=(tag,q,t,ans,show,w,ex)=>Object.assign({k:"num",tag,q,t,ans,show,w},ex||{});
+// tap the named point on the plot
+const tap=(tag,q,pl,pt,show,w)=>({k:"pt",tag,q,pl,pt,show,w});
+// drag two handles to fit a line of best fit by eye
+const fit=(tag,q,pl,w)=>({k:"fit",tag,q,pl,show:"a line close to the least-squares line",w});
+const PAT=["strong negative","strong positive","moderate negative","perfect negative"];
+const HR=R("hr",[62,98],[110,142],5,5,"heart rate h (bpm)","blood pressure s (mmHg)");
+const hrT=[["h",70,76,86,72,79,88,82,74,91,78,76,68,80,83],["s",118,124,134,115,125,133,128,120,136,120,121,116,122,124]];
+const HRL=Object.assign({},HR,{lines:[L(.9,53,[64,97],"#c0392b")]});
+const COO=R("coo",[5,36],[20,72],5,10,"temperature t (°C)","humidity h (%)",{lines:[L(-.8,61,[6,29],"#c0392b")],m:[[10,53,"(10, 53)"],[25,41,"(25, 41)"]]});
+const EX6=R("ex6",[110,195],[115,200],10,10,"height x (cm)","arm span y (cm)");
+const ex6T=[["x",184,157,120,123,132,186,152,130,167,145,180],["y",196,164,125,134,140,190,161,128,170,152,187]];
+const WC=R("wc",[60,98],[70,108],5,5,"waist w (cm)","chest c (cm)");
+const HSC=R("hsc",[60,98],[75,112],5,5,"waist w (cm)","hip h (cm)");
+const hscT=[["w",65,80,90,78,75,68,84,63,89,72,79,87,74,95,88],["h",88,100,108,102,95,88,102,89,102,78,101,105,95,109,101]];
+const PULSE=R("pulse",[10,65],[62,90],5,4,"age A (years)","pulse B (beats/min)");
+const puT=[["A",45,20,15,62,35,49,18,38,55,24],["B",71,79,83,70,68,67,86,72,68,86]];
+const TV=R("t5",[0,3200],[0,120],400,10,"price P ($)","demand D (%)",{lines:[L(-.0375,112,[0,2990],"#c0392b")]});
+const POPT=R("t7",[1970,2035],[28,64],10,4,"year Y","population P (thousands)",{lines:[L(.5364,-1027.5,[1972,2033])]});
+const MX=[
+/* ---- 5.01 Scatter plots ---- */
+[mc("Book 5.01 theory","Data about <b>2 variables</b>, such as the height and arm span of each person, is called:",["bivariate data","categorical data","census data","continuous data"],"Data relating to two variables is bivariate data.",{pl:R("sw",[185,201],[186,204],2,2,"height h (cm)","arm span s (cm)")}),
+ mc("Book 5.01 Q1(a)","Evidence exhibit: describe the association shown on this scatter plot.",PAT,"The points fall from left to right and stay close to a line: strong negative.",{pl:SP("q1")}),
+ mc("Book 5.01 Q1(b)","Using the same exhibit: as the value of x increases, what happens to y?",["y decreases","y increases","y stays the same","there is no pattern"],"The points fall from left to right.",{pl:SP("q1")}),
+ mc("Book 5.01 Q2(a)","Which description fits this plot?",["perfect positive","strong positive","moderate positive","no relationship"],"Every point lies exactly on a rising line.",{pl:SP("q2a")}),
+ mc("Book 5.01 Q2(c)","Which description fits this plot?",["moderate negative","perfect negative","strong positive","no relationship"],"The points fall, but are spread out: moderate negative.",{pl:SP("q2c")}),
+ mc("Book 5.01 Q2(e)","Which description fits this plot?",["strong positive","moderate negative","perfect positive","no relationship"],"The points rise and lie close to a line: strong positive.",{pl:SP("q2e")}),
+ tap("Book 5.01 theory","One point does not fit the story. <b>Tap the outlier.</b>",SP("out",{one:1}),[7.5,2.2],"the point low on the right","An outlier lies well away from the pattern of the other points. Check it is not a mistake in the data."),
+ nu("Book 5.01 Q5(a)","Waist and height of some people. What is the waist measurement of the person who is <b>189 cm</b> tall?","waist = [0] cm",[[99,.1]],"99 cm","Read across from 189 on the height axis to the point, then down: 99 cm.",{pl:R("wh",[80,120],[165,195],5,5,"waist w (cm)","height h (cm)",{grid:1})}),
+ nu("Book 5.01 Q5(b)","What is the height of the person whose waist is <b>90 cm</b>?","height = [0] cm",[[174,.1]],"174 cm","Read up from 90 on the waist axis: the point is at 174 cm.",{pl:R("wh",[80,120],[165,195],5,2,"waist w (cm)","height h (cm)")}),
+ mc("Book 5.01 Q4(a)","The bacteria in this sample were counted every 3 hours. Is the data linear or non-linear?",["non-linear","linear","no pattern"],"The count doubles every 3 hours, so the points curve upwards.",{pl:{xr:[-.5,16],yr:[0,1700],xs:3,ys:200,xl:"time H (hours)",yl:"bacteria n",p:[[0,50],[3,100],[6,200],[9,400],[12,800],[15,1600]]}}),
+ nu("Book 5.01 Q6(a)","The selling price of a used car at different ages. About what is the price of the <b>11 year old</b> car? Answer to the nearest $1000.","$ [0]",[[19000,500]],"about $19 000","Read up from 11 years: the point is just under $20 000, about $19 000.",{pl:R("car",[0,21],[0,62000],1,5000,"age A (years)","price P ($)")}),
+ mc("Book 5.01 Q8(b)","English and Mathematics marks of 18 students. What does the evidence show?",["no association between the results","a strong positive association","a strong negative association","a perfect positive association"],"The points are spread all over the plane, so there is no association.",{pl:R("eng",[35,100],[40,100],10,10,"English","Mathematics")}),
+ mc("Book 5.01 Q7(b)(c)","Heights and weights of 12 gymnasts. Which description is correct?",["linear, positive and strong","linear, negative and strong","non-linear","no association"],"The points rise close to a straight line: taller gymnasts tend to be heavier.",{pl:R("gym",[145,182],[45,90],5,5,"height H (cm)","weight W (kg)")})],
+/* ---- 5.02 Correlation ---- */
+[mc("Book 5.02 Q2","Which pair of variables has <b>no</b> correlation?",["number of pies eaten for lunch and handspan","engine size and towing capacity","height and reaching the ceiling","age and visits to the doctor"],"The number of pies you eat has nothing to do with the size of your hand."),
+ mc("Book 5.02 Example 2(a)","The height and weight of a person are strongly correlated. Is the relationship causal?",["No: external factors such as age, fat and muscle are involved","Yes: growing taller causes the weight","Yes: gaining weight causes the height"],"Correlation does not mean causation; external factors explain it."),
+ mc("Book 5.02 Example 2(c)","The price of petrol and the amount of petrol sold are correlated. What is the relationship?",["causal, with negative correlation","causal, with positive correlation","not causal: it depends on the crowd size"],"A higher price causes lower sales."),
+ mc("Book 5.02 Example 3(a)","Match the correlation coefficient <b>r</b> to this plot.",["1","0.7","0.3","−1"],"All points lie exactly on a rising line: r = 1.",{pl:SP("m3a")}),
+ mc("Book 5.02 Example 3(b)","Match the correlation coefficient <b>r</b> to this plot.",["−0.9","−0.2","0.8","−1"],"A narrow falling band: strong negative, r = −0.9.",{pl:SP("m3b")}),
+ mc("Book 5.02 Example 3(e)","Match the correlation coefficient <b>r</b> to this plot.",["0","0.8","−1","−0.9"],"There is no trend at all, so r = 0.",{pl:SP("m3e")}),
+ mc("Book 5.02 Q6","Daily temperature and pies sold at a café over a fortnight. Which value is closest to r?",["−0.9","−0.7","−0.1","0.8"],"The points fall in a fairly narrow band, so r is close to −0.9.",{pl:R("pie",[19,37],[20,52],2,4,"temperature t (°C)","pies sold P")}),
+ {k:"gm",tag:"Book 5.02 Q7(c)",q:"Which plot could have <b>r = −0.7</b>?",plots:[SP("q7c"),SP("q7a"),SP("q7b"),SP("q7d")],w:"r = −0.7 is a falling band, moderately spread. The other three rise."},
+ nu("Book 5.02 Example 4","Use your calculator to find Pearson's correlation coefficient for the heights and arm spans of 10 swimmers, to 2 decimal places.","r = [0]",[[.98,.005]],"r ≈ 0.98","r = 0.9805..., a strong positive correlation.",{pl:R("sw",[185,201],[186,204],2,2,"height h (cm)","arm span s (cm)"),tbl:[["h",190,192,199,188,197,187,194,198,193,199],["s",192,194,202,189,200,188,196,202,197,200]]}),
+ nu("Book 5.02 Q8(d)","Victor's blood pressure was measured every 5 years. Calculate r to 2 decimal places.","r = [0]",[[.99,.005]],"r ≈ 0.99","The calculator gives r = 0.9896...",{pl:R("bp",[10,65],[114,136],5,2,"age A (years)","blood pressure B"),tbl:[["A",15,20,25,30,35,40,45,50,55,60],["B",117,120,121,122,123,125,127,129,131,134]]}),
+ nu("Book 5.02 Q9(d)","A gym recorded age and pulse rate. Calculate r to 2 decimal places.","r = [0]",[[-.84,.005]],"r ≈ −0.84","r = −0.8416..., a fairly strong negative correlation.",{pl:PULSE,tbl:puT}),
+ nu("Book 5.02 Q11(a)","Age and height of 12 students. Calculate r to 3 decimal places.","r = [0]",[[.912,.0005]],"r ≈ 0.912","r = 0.9122..., a strong positive correlation.",{pl:R("age",[10,19],[125,195],1,10,"age (years)","height (cm)"),tbl:[["age",14,18,15,13,16,16,17,11,13,11,12,14],["ht",162,180,182,163,171,175,187,146,151,134,153,166]]}),
+ mc("Book 5.02 Q11(b)","The two rows are swapped, so height is x and age is y. What happens to r?",["It stays the same","It becomes negative","It becomes 1 − r","It gets smaller"],"The correlation between height and age is the same as between age and height.")],
+/* ---- 5.03 Line of best fit ---- */
+[mc("Book 5.03 theory","Predicting a value <b>within</b> the range of the data is called:",["interpolation","extrapolation","correlation","causation"],"Interpolation is inside the data; extrapolation is beyond it and less reliable."),
+ fit("Book 5.03 Example 5(a)","Draw a line of best fit by eye. <b>Drag the two round handles</b> until the line runs through the middle of the points, then lodge it.",HR,"A good line has about the same number of points above and below it. The book's line is s = 0.9h + 53."),
+ nu("Book 5.03 Example 5(b)","The line of best fit passes through (80, 125) and (90, 134). Find its equation.","s = [0] h + [1]",[[.9,.001],[53,.01]],"s = 0.9h + 53","m = (134 − 125) ÷ (90 − 80) = 0.9, then 134 = 0.9 × 90 + c gives c = 53.",{pl:Object.assign({},HRL,{m:[[80,125,"(80, 125)"],[90,134,"(90, 134)"]]}),tbl:hrT}),
+ nu("Book 5.03 Example 5(c)","Using s = 0.9h + 53, predict the blood pressure for a heart rate of 85 bpm (nearest whole number).","s = [0] mmHg",[[130,.5]],"130 mmHg","0.9 × 85 + 53 = 129.5, about 130.",{pl:HRL}),
+ nu("Book 5.03 Example 5(d)","Using s = 0.9h + 53, what heart rate gives a blood pressure of 115? (nearest whole number)","h = [0] bpm",[[69,.5]],"69 bpm","115 = 0.9h + 53, so h = 62 ÷ 0.9 = 68.9, about 69.",{pl:HRL}),
+ mc("Book 5.03 Example 5(e)(i)","A witness asks you to predict the blood pressure for a heart rate of <b>55 bpm</b>. Should you?",["No: 55 is well below the range of the data","Yes: the equation works for any number","Yes: it is interpolation"],"That is extrapolation far below the data.",{pl:HRL}),
+ nu("Book 5.03 Q1(a)","Cooma: temperature and relative humidity. The line of best fit passes through (10, 53) and (25, 41). Find its equation.","h = [0] t + [1]",[[-.8,.001],[61,.01]],"h = −0.8t + 61","m = (41 − 53) ÷ (25 − 10) = −0.8, then 53 = −0.8 × 10 + c gives c = 61.",{pl:COO}),
+ nu("Book 5.03 Q1(b)","Using h = −0.8t + 61, predict the humidity when the temperature is 26°C.","h = [0] %",[[40.2,.05]],"40.2%","−0.8 × 26 + 61 = 40.2.",{pl:COO}),
+ nu("Book 5.03 Q1(c)","Using h = −0.8t + 61, at what temperature is the humidity 50%?","t = [0] °C",[[13.75,.05]],"13.75°C","50 = −0.8t + 61, so t = 11 ÷ 0.8 = 13.75.",{pl:COO}),
+ nu("Book 5.03 Q2(c)","Ice cream sales at a beach food truck follow S = 57.1t − 514. Predict the sales at 30°C (nearest $10).","$ [0]",[[1200,5]],"about $1200","57.1 × 30 − 514 = 1199, about $1200.",{pl:R("ice",[14,36],[300,1600],2,100,"temperature t (°C)","sales S ($)",{lines:[L(57.1,-514,[15,35],"#c0392b")]})}),
+ nu("Book 5.03 Q3(c)","The age of an oak tree and its trunk circumference follow C = 13a − 8. Find C for an 8 year old tree.","C = [0] cm",[[96,.1]],"96 cm","13 × 8 − 8 = 96.",{pl:R("tree",[0,15],[0,190],1,20,"age a (years)","circumference C (cm)",{lines:[L(13,-8,[.8,15],"#c0392b")]})}),
+ nu("Book 5.03 Q4(c)","A chimpanzee's weight follows w = 3.27a + 0.49. Predict the weight at age 18 (nearest kg).","w = [0] kg",[[59,.5]],"59 kg","3.27 × 18 + 0.49 = 59.35, about 59 kg.",{pl:R("chimp",[0,20],[0,70],2,10,"age a (years)","weight w (kg)",{lines:[L(3.27,.49,[0,19],"#c0392b")]})}),
+ nu("Book 5.03 Q7(f)","Australia's population (millions) follows P = 0.29Y − 560.25. In about which year will it reach 50 million?","year [0]",[[2104,.5]],"about 2104","50 = 0.29Y − 560.25, so Y = 610.25 ÷ 0.29 = 2104.3. This is a long way past the data, so it is not reliable.",{pl:R("pop",[1980,2030],[14,29],5,2,"year Y","population P (millions)",{lines:[L(.29,-560.25,[1982,2028],"#c0392b")]})}),
+ tap("Book 5.03 Q8(a)","Length and weight of a sample of panthers. <b>Tap the outlier</b> that should be ignored when drawing the line.",R("pan",[164,200],[55,115],5,5,"length l (cm)","weight w (kg)",{one:1}),[185,110],"(185, 110)","(185, 110) is far above the other panthers.")],
+/* ---- 5.04 Least-squares regression line ---- */
+[mc("Book 5.04 theory","The least-squares regression line is the line that makes which total as <b>small</b> as possible?",["the sum of the squares of the vertical distances of the points from the line","the number of points on the line","the number of points below the line","the sum of the x values"],"Square each vertical distance and add: that sum is as small as possible."),
+ fit("Book 5.04 Example 6(a)","Heights and arm spans of 11 students. <b>Drag the two handles</b> to draw your own line of best fit by eye, then lodge it.",EX6,"Lines by eye differ slightly from person to person. The least-squares line is y = 1.021x + 3.26."),
+ nu("Book 5.04 Example 6(b)","Use your calculator (linear regression) to find the least-squares line. Give m to 3 decimal places and c to 2.","y = [0] x + [1]",[[1.021,.0005],[3.26,.005]],"y = 1.021x + 3.26","The calculator gives B = 1.02099 (gradient) and A = 3.2559 (intercept).",{pl:EX6,tbl:ex6T}),
+ nu("Book 5.04 Example 6(e)(i)","Using y = 1.021x + 3.26, predict the arm span of a student 160 cm tall (nearest cm).","[0] cm",[[167,.5]],"167 cm","1.021 × 160 + 3.26 = 166.62, about 167.",{pl:Object.assign({},EX6,{lines:[L(1.021,3.26,[112,192])]})}),
+ nu("Book 5.04 Example 6(e)(ii)","Using y = 1.021x + 3.26, estimate the height of a student with an arm span of 140 cm (nearest cm).","[0] cm",[[134,.5]],"134 cm","140 = 1.021x + 3.26, so x = 136.74 ÷ 1.021 = 133.9.",{pl:Object.assign({},EX6,{lines:[L(1.021,3.26,[112,192])]})}),
+ nu("Book 5.04 Q1(b)","Waist and chest of 15 people. Find the least-squares line, m and c to 2 decimal places.","c = [0] w + [1]",[[.70,.0051],[36.66,.005]],"c = 0.70w + 36.66","The calculator gives c = 0.7038w + 36.6627.",{pl:WC,tbl:[["w",64,80,90,79,75,68,88,63,89,72,79,87,70,95,89],["c",84,93,103,94,90,85,102,84,100,73,96,100,88,105,89]]}),
+ nu("Book 5.04 Q2(b)","Height and stride length of 12 students. Find the least-squares line, each value to 4 decimal places.","s = [0] h + [1]",[[.5963,.00005],[1.8511,.00005]],"s = 0.5963h + 1.8511","Read B (gradient) and A (intercept) from the regression menu.",{pl:R("str",[135,185],[80,115],5,5,"height h (cm)","stride s (cm)"),tbl:[["h",165,140,180,176,160,164,178,170,148,157,150,162],["s",105,85,111,104,98,95,108,102,92,97,88,100]]}),
+ nu("Book 5.04 Q4(b)(i)","For 10 trees, C = 0.847H − 82.660 (C in mm, H in cm). Find the circumference of a 200 cm tree (nearest mm).","[0] mm",[[87,.5]],"87 mm","0.847 × 200 − 82.660 = 86.7, about 87.",{pl:R("trc",[165,205],[55,100],5,5,"height H (cm)","circumference C (mm)",{lines:[L(.847,-82.66,[166,203])]})}),
+ nu("Book 5.04 Q5(a)","Clear and cloudy days per month at Sydney Airport. Find the least-squares line: m to 3 decimal places, c to 2.","y = [0] x + [1]",[[-.747,.0005],[17.32,.005]],"y = −0.747x + 17.32","The gradient is negative: more clear days go with fewer cloudy days.",{pl:R("day",[4,16],[4,14],1,1,"clear days x","cloudy days y"),tbl:[["x",7.3,5.9,8.8,9.3,10.6,9.6,12.3,14.7,12.1,9.3,5.6,7.3],["y",12.2,12.4,11.3,9.5,10.4,10.3,8.8,6,7.5,9.9,13,12.2]]}),
+ mc("Book 5.04 Q7(b)","Ryan is 60 years old and his resting heart rate is 64 bpm. The regression line is y = 0.421x + 47.266. How does Ryan compare?",["His 64 bpm is much lower than the 73 bpm predicted","His 64 bpm is much higher than the 53 bpm predicted","His 64 bpm matches the prediction"],"0.421 × 60 + 47.266 = 72.5, about 73 bpm.",{pl:R("rhr",[0,92],[30,85],10,10,"age x","heart rate y (bpm)",{lines:[L(.421,47.266,[0,78])],m:[[60,64,"Ryan"]]})}),
+ mc("Book 5.04 Q8(b)","Infant deaths per 1000 births follow y = −0.0674x + 139.48. What does the gradient tell you?",["Deaths per 1000 are falling by about 0.07 each year","Deaths per 1000 are rising by about 0.07 each year","There were 139 deaths per 1000 in the first year","About 7 more babies are born each year"],"A negative gradient is a rate of decrease.",{pl:R("inf",[2004,2026],[2.5,5],2,.5,"year","deaths per 1000",{lines:[L(-.0674,139.482,[2005,2025])]})}),
+ mc("Book 5.04 Q9(d)","Serafim studied 3 hours and scored 65. If this point is added and the line is refitted, the gradient will:",["decrease","increase","stay the same","become zero"],"The point is high on the left, so it pulls that end of the line up and makes it less steep.",{pl:R("study",[0,15.5],[20,92],1,10,"study time x (hours)","test result y",{lines:[L(3.333,31.333,[0,14.5])],m:[[3,65,"Serafim"]]})})],
+/* ---- Boss: The Final Case ---- */
+[mc("Book Test yourself Q1(a)","Describe the correlation on this plot.",["no correlation","strong positive","strong negative","non-linear"],"The points are scattered with no trend.",{pl:SP("t1a")}),
+ mc("Book Test yourself Q1(f)","Describe the pattern on this plot.",["non-linear","linear, strong negative","linear, strong positive","no correlation"],"The points follow a curve.",{pl:SP("t1f")}),
+ {k:"gm",tag:"Book Test yourself Q3(c)",q:"Which plot could have <b>r = −0.7</b>?",plots:[SP("t3c"),SP("t3a"),SP("t3b"),SP("t3d")],w:"A falling band, moderately spread, has r of about −0.7."},
+ tap("Book Test yourself Q2(e)","Heights (H) and arm spans (A) of 12 boys and 12 girls. <b>Tap the outlier.</b>",R("t2",[140,185],[125,182],5,5,"height H (cm)","arm span A (cm)",{one:1}),[151,131],"(151, 131)","A girl 151 cm tall with an arm span of only 131 cm."),
+ nu("Book Sample HSC (a)","Waist and hip sizes of 15 people. Calculate Pearson's correlation coefficient to 2 decimal places.","r = [0]",[[.85,.005]],"r ≈ 0.85","r = 0.8484..., strong and positive.",{pl:HSC,tbl:hscT}),
+ nu("Book Sample HSC (c)","Find the equation of the least-squares regression line, m and c to 3 decimal places.","h = [0] w + [1]",[[.754,.0005],[37.874,.0005]],"h = 0.754w + 37.874","Enter waist as x and hip as y, then read B and A.",{pl:HSC,tbl:hscT}),
+ nu("Book Sample HSC (d)(i)","Using h = 0.754w + 37.874, estimate the hip size for a 70 cm waist (nearest cm).","[0] cm",[[91,.5]],"91 cm","0.754 × 70 + 37.874 = 90.65, about 91.",{pl:Object.assign({},HSC,{lines:[L(.754,37.874,[61,97])]})}),
+ nu("Book Sample HSC (d)(ii)","Using h = 0.754w + 37.874, estimate the waist for a 100 cm hip (nearest cm).","[0] cm",[[82,.5]],"82 cm","100 = 0.754w + 37.874, so w = 62.126 ÷ 0.754 = 82.4.",{pl:Object.assign({},HSC,{lines:[L(.754,37.874,[61,97])]})}),
+ nu("Book Test yourself Q4(d)","A gym recorded age and resting pulse rate. Calculate r to 2 decimal places.","r = [0]",[[-.84,.005]],"r ≈ −0.84","r = −0.8416...",{pl:PULSE,tbl:puT}),
+ nu("Book Test yourself Q5(c)","Demand for a smart TV follows D = −0.0375P + 112. Find the demand at a price of $2000.","D = [0] %",[[37,.5]],"37%","−0.0375 × 2000 + 112 = 37.",{pl:TV}),
+ mc("Book Test yourself Q5(e)","The vertical intercept of D = −0.0375P + 112 is 112. Why is this a problem?",["It means 112% demand at a price of $0, which is impossible","It means the TV costs $112","It shows the correlation is positive","It is not a problem at all"],"Demand cannot be more than 100%.",{pl:TV}),
+ nu("Book Test yourself Q6(c)","Length and weight of mountain lions. The line of best fit passes through (150, 56) and (190, 80). Find its equation.","w = [0] l + [1]",[[.6,.001],[-34,.01]],"w = 0.6l − 34","m = 24 ÷ 40 = 0.6 and c = 56 − 0.6 × 150 = −34.",{pl:R("t6",[145,200],[45,92],5,5,"length l (cm)","weight w (kg)",{m:[[150,56,"(150, 56)"],[190,80,"(190, 80)"]]})}),
+ nu("Book Test yourself Q7(e)(ii)","A town's population (thousands) follows P = 0.5364Y − 1027.5. Estimate the number of <b>people</b> in 2030, to the nearest 1000.","[0] people",[[61000,450]],"61 000 people","0.5364 × 2030 − 1027.5 = 61.4 thousand, about 61 000.",{pl:POPT}),
+ mc("Book Test yourself Q7(f)","Should the line be used to find the town's population in 1960 or 2040?",["No: both years are outside the range of the data","Yes: the line works for every year","Only 2040, because it is in the future","Only 1960, because it is in the past"],"Both would be extrapolation.",{pl:POPT}),
+ mc("Book Test yourself Q8(d)","Heights and shoe sizes of Year 12 students have r = 0.8557. Is height causing shoe size?",["No: some tall people have small feet; both depend on overall growth","Yes: r is close to 1, so it is causal","Yes: shoe size causes height"],"A strong correlation is not proof of cause.",{pl:R("t8",[168,184],[6,13],2,1,"height H (cm)","shoe size S",{lines:[L(.3059,-43.719,[168.5,183.5])]})})]
+];
+
+const MAXES=MX.map(l=>l.length*100);
+const $=id=>document.getElementById(id);
+/* ================= numbers and checking ================= */
+function parseAns(s){
+  s=String(s).trim().toLowerCase().replace(/[−–—]/g,"-").replace(/^(about|approximately|≈|~)/,"").replace(/[$\s, ]/g,"")
+   .replace(/(%|°c|°|mmhg|bpm|cm|mm|kg|years|year|people|chirps)$/,"").replace(/^-\$/,"-");
+  if(/^[-+]?(\d+(\.\d*)?|\.\d+)$/.test(s))return parseFloat(s);
+  const m=s.match(/^([-+]?\d*\.?\d+)\/([-+]?\d*\.?\d+)$/);
+  if(m&&parseFloat(m[2])!==0)return parseFloat(m[1])/parseFloat(m[2]);
+  return NaN}
+function checkNum(it,vals){
+  if(vals.some(v=>String(v).trim()===""))return"blank";
+  const v=vals.map(parseAns);if(v.some(x=>Number.isNaN(x)))return"bad";
+  return it.ans.every((a,i)=>Math.abs(v[i]-a[0])<=a[1]+1e-9)?"ok":"wrong"}
+function lsq(p){const n=p.length,mx=p.reduce((s,q)=>s+q[0],0)/n,my=p.reduce((s,q)=>s+q[1],0)/n;let a=0,b=0;p.forEach(q=>{a+=(q[0]-mx)*(q[1]-my);b+=(q[0]-mx)**2});const m=a/b;return{m,c:my-m*mx}}
+const rms=(p,m,c)=>Math.sqrt(p.reduce((s,q)=>s+(q[1]-m*q[0]-c)**2,0)/p.length);
+function checkFit(pl,m,c){const best=lsq(pl.p);return rms(pl.p,m,c)<=1.35*rms(pl.p,best.m,best.c)}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ================= SVG plots ================= */
+const fmt=v=>String(+v.toFixed(4)).replace("-","−");
+function scale(pl,W,H){const M=pl.noax?{l:30,r:20,t:20,b:30}:{l:78,r:22,t:14,b:54};
+  const X=x=>M.l+(x-pl.xr[0])/(pl.xr[1]-pl.xr[0])*(W-M.l-M.r),Y=y=>H-M.b-(y-pl.yr[0])/(pl.yr[1]-pl.yr[0])*(H-M.t-M.b);
+  return{M,X,Y,ix:px=>pl.xr[0]+(px-M.l)/(W-M.l-M.r)*(pl.xr[1]-pl.xr[0]),iy:py=>pl.yr[0]+(H-M.b-py)/(H-M.t-M.b)*(pl.yr[1]-pl.yr[0])}}
+const tx=(x,y,s,a,sz,ex)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a||"middle"}" font-size="${sz||14}" font-family="Arial" fill="#2a2118" ${ex||""}>${s}</text>`;
+const ln=(a,b,c,d,col,w,ex)=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="${col}" stroke-width="${w||1}" ${ex||""}/>`;
+let CLIP=0;
+function plotSVG(pl,W,H,o){o=o||{};const{M,X,Y}=scale(pl,W,H);let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-n="${pl.p.length}">`;
+  const x0=M.l,x1=W-M.r,y0=H-M.b,y1=M.t;
+  if(!pl.noax){const sx=pl.xs,sy=pl.ys;const nx=Math.floor((pl.xr[1]-pl.xr[0])/sx);const every=nx>14?2:1;
+    for(let i=0,v=Math.ceil(pl.xr[0]/sx-1e-9)*sx;v<=pl.xr[1]+1e-9;v+=sx,i++){s+=ln(X(v),y0,X(v),y1,"#cfc4a6");if(i%every===0)s+=tx(X(v),y0+19,fmt(v),"middle",13)}
+    for(let v=Math.ceil(pl.yr[0]/sy-1e-9)*sy;v<=pl.yr[1]+1e-9;v+=sy){s+=ln(x0,Y(v),x1,Y(v),"#cfc4a6")+tx(x0-8,Y(v)+5,fmt(v),"end",13)}
+    s+=tx((x0+x1)/2,H-10,pl.xl,"middle",16,'font-weight="bold"')+tx(18,(y0+y1)/2,pl.yl,"middle",16,`font-weight="bold" transform="rotate(-90 18 ${(y0+y1)/2})"`)}
+  s+=ln(x0,y0,x1,y0,"#2a2118",2)+ln(x0,y0,x0,y1,"#2a2118",2);
+  if(pl.noax)s+=tx(x1,y0+20,"x","end",o.mini?14:18,'font-style="italic"')+tx(x0-14,y1+12,"y","middle",o.mini?14:18,'font-style="italic"');
+  const cid="cl"+(++CLIP);s+=`<clipPath id="${cid}"><rect x="${x0}" y="${y1}" width="${x1-x0}" height="${y0-y1}"/></clipPath><g clip-path="url(#${cid})">`;
+  (pl.lines||[]).concat(o.lines||[]).forEach(L=>{const d=L.d||pl.xr;s+=ln(X(d[0]),Y(L.m*d[0]+L.c),X(d[1]),Y(L.m*d[1]+L.c),L.col,3,L.dash?'stroke-dasharray="9 7"':"")});s+="</g>";
+  const r=o.mini?4.2:pl.p.length>18?5:6;
+  pl.p.forEach((q,i)=>{const col=q[2]==="r"&&!(pl.one&&!o.rev)?"#c0392b":"#1f3f7a";s+=`<circle class="dot${pl.one?" pt":""}" data-i="${i}" cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="${r}" fill="${col}" stroke="#fff" stroke-width="1.2"/>`});
+  (pl.m||[]).forEach(q=>{const left=X(q[0])>W-150;s+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="7" fill="#e8890c" stroke="#2a2118" stroke-width="2"/>`+tx(X(q[0])+(left?-12:12),Y(q[1])-11,q[2],left?"end":"start",15,'font-weight="bold" stroke="#fbf7ea" stroke-width="4" paint-order="stroke"')});
+  (o.ring||[]).forEach(([q,col])=>{s+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="15" fill="none" stroke="${col}" stroke-width="4"/>`+tx(X(q[0]),Y(q[1])-21,`(${fmt(q[0])}, ${fmt(q[1])})`,"middle",15,'font-weight="bold"')});
+  return s+"</svg>"}
+function tableHTML(T){const n=T[0].length-1,per=n>12?8:n;let h="";
+  for(let a=0;a<n;a+=per)h+=`<table>${T.map(r=>`<tr><th>${r[0]}</th>${Array.from({length:per},(_,i)=>`<td>${r[1+a+i]===undefined?"":fmt(r[1+a+i])}</td>`).join("")}</tr>`).join("")}</table>`;
+  return h}
+const tblH=it=>{if(!it.tbl)return 0;const n=it.tbl[0].length-1,rows=n>12?2:1;return rows*(it.tbl.length*24+6)+4};
+const PW=720;
+/* evidence drawing; state: rev, ring, lines */
+function drawEvidence(it,o){o=o||{};const P=$("paper");
+  if(it.k==="gm"){P.innerHTML=`<div style="display:grid;grid-template-columns:360px 360px;row-gap:2px">${o.perm.map((k,j)=>`<div class="gm" data-j="${j}" style="height:303px;border:${o.mark&&o.mark[j]?"5px solid "+o.mark[j]:"1px solid #cfc4a6"};cursor:pointer;position:relative"><b class="tw" style="position:absolute;left:44px;top:4px;font-size:20px">Plot ${"ABCD"[j]}</b>${plotSVG(it.plots[k],350,292,{mini:true})}</div>`).join("")}</div>`;return}
+  if(!it.pl){P.innerHTML=caseArt(it);return}
+  const H=606-tblH(it);P.innerHTML=plotSVG(it.pl,PW,H,o)+(it.tbl?tableHTML(it.tbl):"");o.H=H}
+function caseArt(it){let d="";const R=(i)=>{const x=Math.sin(i*91.7+it.q.length)*43758.5;return x-Math.floor(x)};
+  for(let i=0;i<26;i++)d+=`<circle cx="${230+R(i)*200}" cy="${170+R(i+40)*170}" r="6" fill="#1f3f7a" opacity=".35"/>`;
+  return`<svg width="720" height="606" viewBox="0 0 720 606">${d}<circle cx="330" cy="255" r="150" fill="#cfe3f433" stroke="#5a3a22" stroke-width="18"/><line x1="438" y1="363" x2="545" y2="470" stroke="#5a3a22" stroke-width="34" stroke-linecap="round"/><text x="330" y="300" text-anchor="middle" font-size="130" font-family="Courier New" font-weight="bold" fill="#b3261e">?</text><text x="360" y="540" text-anchor="middle" font-size="22" font-family="Courier New" font-weight="bold" fill="#2a2118">WITNESS STATEMENT: read it carefully</text></svg>`}
+/* ================= state, sound ================= */
+const S={lv:LEVELS.map(()=>({res:{}})),sound:false};
+const KEY="datadetective12c5";
+function fixLv(lv){return LEVELS.map((_,i)=>lv&&lv[i]&&lv[i].res?lv[i]:{res:{}})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({lv:S.lv}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)S.lv=fixLv(o.lv)}catch(e){}}
+const lvScore=i=>Object.values(S.lv[i].res).reduce((s,r)=>s+r.score,0);
+const total=()=>LEVELS.reduce((s,_,i)=>s+lvScore(i),0);
+function updScore(){$("score").textContent="Points "+total()}
+let AC=null;
+function tone(f,dur,type,vol,when){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.1,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+const SFX={click:()=>tone(520,.05,"triangle",.05),good:()=>[523,659,784].forEach((f,i)=>tone(f,.2,"triangle",.09,i*.09)),bad:()=>{tone(180,.3,"sawtooth",.05);tone(130,.4,"sawtooth",.05,.15)},win:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,.3,"triangle",.1,i*.1))};
+/* ================= screens ================= */
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id);$("bigstamp").style.display="none"}
+const starCount=i=>{const s=lvScore(i);return s>=.85*MAXES[i]?3:s>=.55*MAXES[i]?2:s>0?1:0};
+function starsSVG(n,sz){let h="";for(let k=0;k<3;k++)h+=`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z" fill="${k<n?"#c8911a":"#00000018"}" stroke="#7b5b25"/></svg>`;return`<span class="stars" data-n="${n}">${h}</span>`}
+const POS=[[80,104],[505,82],[930,104],[240,410],[680,410]];
+function showMap(){show("map");const M=$("map");
+  const pins=POS.map(([x,y])=>[x+135,y]);
+  M.innerHTML=`<svg id="string" width="1280" height="700"><polyline points="${[0,1,2,3,4].map(i=>pins[i].join(",")).join(" ")}" fill="none" stroke="#b3261e" stroke-width="3"/></svg><h3 class="tw">THE CASE BOARD</h3>`;
+  LEVELS.forEach((l,i)=>{const[x,y]=POS[i],done=Object.keys(S.lv[i].res).length;const d=document.createElement("div");d.className="folder";d.style.left=x+"px";d.style.top=y+"px";
+    if(i===BOSSL){d.style.background="#d9b2a4"}
+    d.innerHTML=`<div class="pin"></div><div class="no tw">${i===BOSSL?"FINAL CASE":"CASE FILE "+l.sec}</div><div class="nm tw">${l.nm}</div><div class="ds">${l.ds}</div><div class="st">${starsSVG(starCount(i),34)}</div><div class="pr">${done} of ${MX[i].length} clues examined · ${lvScore(i)} points</div>${done===MX[i].length?'<div class="stamp tw">CLOSED</div>':""}`;
+    d.onclick=()=>{SFX.click();startLevel(i)};M.appendChild(d)});
+  const b=document.createElement("button");b.className="btn alt";b.id="torep";b.textContent="Detective record";b.onclick=()=>{SFX.click();showReport()};M.appendChild(b)}
+/* ================= play ================= */
+let CUR=null,RUN=[];
+function startLevel(i){RUN=[];show("play");question(i,0)}
+function clueStrip(L,i){$("clues").innerHTML=MX[L].map((_,k)=>`<i class="${[RUN[k]||"",k===i?"cur":""].join(" ")}"></i>`).join("")}
+function record(L,i,score){const old=S.lv[L].res[i];if(!old||score>old.score){S.lv[L].res[i]={score};save()}updScore()}
+function stamp(text,good){const s=$("bigstamp");s.textContent=text;s.style.display="block";s.style.color=s.style.borderColor=good?"#2f8a4c":"#b3261e";clearTimeout(stamp.t);stamp.t=setTimeout(()=>s.style.display="none",1100)}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;f.scrollIntoView({block:"nearest"})}
+function question(L,i){show("play");const it=MX[L][i],N=MX[L].length,boss=L===BOSSL,tries=boss||!(it.k==="num"||it.k==="fit")?1:2;
+  const state={};CUR={L,i,it,state,done:false};
+  $("exh").textContent=(boss?"Final case":"Case "+LEVELS[L].sec)+" · Exhibit "+(i+1);clueStrip(L,i);
+  if(it.k==="gm")state.perm=shuffle([0,1,2,3]);
+  const help={mc:"Choose one answer. One try.",gm:"Choose a plot (tap it or use the buttons). One try.",pt:"Tap a point on the plot. One try.",num:tries>1?"Type your answer, then submit. Two tries.":"Type your answer, then submit. One try.",fit:tries>1?"Two tries.":"One try."}[it.k];
+  $("panel").innerHTML=`<h4 class="tw">${LEVELS[L].nm.toUpperCase()}</h4><div style="font-size:14px;margin-top:4px">Clue ${i+1} of ${N}${boss?` · Mastermind's alibi: <b id="alibi">${alibi()}%</b>`:""}</div>
+   <span class="tag">${it.tag}</span><div class="q">${it.q}</div><div id="body"></div>
+   <div class="row">${it.k==="num"?'<button class="btn tw" id="chk">Submit evidence</button>':it.k==="fit"?'<button class="btn tw" id="chk">Lodge my line</button>':""}<button class="btn alt tw" id="nxt" style="display:none">${i+1<N?"Next clue":"Close the case"}</button></div>
+   <div style="font-size:13px;color:#7b5b25;margin-top:8px">${help}</div><div class="fb" id="fbk"></div>`;
+  $("panel").scrollTop=0;
+  let used=0;
+  const next=()=>{SFX.click();if(i+1<N)question(L,i+1);else levelEnd(L)};
+  const finish=ok=>{CUR.done=true;const score=ok?(used===1?100:50):0;RUN[i]=ok?(used===1?"ok":"half"):"no";record(L,i,score);clueStrip(L,i);
+    $("panel").querySelectorAll("input,.opt").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+    if(boss&&$("alibi"))$("alibi").textContent=alibi()+"%";
+    if(ok){SFX.good();stamp("CLUE FOUND",true);fb("good",`<b>Case note:</b> ${it.w}`)}
+    else{SFX.bad();stamp("FALSE LEAD",false);fb("bad",`<b>The answer: ${answerText()}.</b> ${it.w}`)}
+    const n=$("nxt");n.style.display="";n.focus({preventScroll:true})};
+  const answerText=()=>it.k==="mc"?it.o[it.a]:it.k==="gm"?"Plot "+"ABCD"[state.perm.indexOf(0)]:it.show;
+  $("nxt").onclick=next;
+  if(it.k==="mc"){drawEvidence(it,state);const ord=shuffle(it.o.map((_,j)=>j)),btns=[];
+    ord.forEach(j=>{const b=document.createElement("button");b.className="opt";b.textContent=it.o[j];btns[j]=b;$("body").appendChild(b);
+      b.onclick=()=>{if(CUR.done)return;used=1;b.classList.add(j===it.a?"right":"wrong");btns[it.a].classList.add("right");finish(j===it.a)}})}
+  else if(it.k==="gm"){const right=state.perm.indexOf(0),btns=[];
+    const choose=j=>{if(CUR.done)return;used=1;state.mark={[right]:"#2f8a4c"};if(j!==right){state.mark[j]="#b3261e";btns[j].classList.add("wrong")}btns[right].classList.add("right");drawEvidence(it,state);finish(j===right)};
+    drawEvidence(it,state);
+    [0,1,2,3].forEach(j=>{const b=document.createElement("button");b.className="opt";b.textContent="Plot "+"ABCD"[j];btns[j]=b;$("body").appendChild(b);b.onclick=()=>choose(j)});
+    $("paper").onclick=e=>{const d=e.target.closest(".gm");if(d&&CUR.it===it)choose(+d.dataset.j)};return}
+  else if(it.k==="pt"){drawEvidence(it,state);
+    $("paper").onclick=e=>{if(CUR.it!==it||CUR.done)return;const svg=$("paper").querySelector("svg"),bb=svg.getBoundingClientRect(),k=bb.width/PW,x=(e.clientX-bb.left)/k,y=(e.clientY-bb.top)/k,{X,Y}=scale(it.pl,PW,state.H);
+      let best=-1,bd=30;it.pl.p.forEach((q,j)=>{const d=Math.hypot(X(q[0])-x,Y(q[1])-y);if(d<bd){bd=d;best=j}});if(best<0)return;
+      used=1;const q=it.pl.p[best],ok=q[0]===it.pt[0]&&q[1]===it.pt[1];state.rev=true;state.ring=[[it.pt,"#2f8a4c"]];if(!ok)state.ring.push([q,"#b3261e"]);drawEvidence(it,state);finish(ok)};return}
+  else if(it.k==="fit"){fitGame(it,state);
+    $("chk").onclick=()=>{if(CUR.done)return;const f=state.fit;used++;const ok=checkFit(it.pl,f.m,f.c);
+      if(ok||used>=tries){const b=lsq(it.pl.p);state.lines=[{m:b.m,c:b.c,col:"#1f5fbf",dash:1}];f.redraw();finish(ok);if(ok)fb("good",`<b>Good line.</b> Yours: gradient ${f.m.toFixed(2)}. Least squares (dashed): ${b.m.toFixed(2)}. ${it.w}`)}
+      else{SFX.bad();fb("info","Not quite. The line should follow the trend with about as many points above as below. Adjust it and try once more.")}}}
+  else{drawEvidence(it,state);
+    $("body").innerHTML=`<div class="tpl tw">${it.t.replace(/\[(\d+)\]/g,(_,k)=>`<input class="bx" data-i="${k}" inputmode="text" autocomplete="off" spellcheck="false">`)}</div>`;
+    const boxes=()=>[...$("body").querySelectorAll(".bx")];boxes()[0].focus({preventScroll:true});
+    $("chk").onclick=()=>{if(CUR.done)return;const r=checkNum(it,boxes().map(e=>e.value));
+      if(r==="blank"){fb("info","Fill in every box first.");return}
+      if(r==="bad"){fb("info","Type numbers like 129.5, −0.8 or 19 000.");return}
+      used++;if(r==="ok")finish(true);else if(used<tries){SFX.bad();stamp("FALSE LEAD",false);fb("info","Check your working and the rounding asked for, then try once more.")}else finish(false)}}
+  if(it.k!=="pt"&&it.k!=="gm")$("paper").onclick=null}
+function fitGame(it,state){const pl=it.pl,x1=pl.xr[0]+.12*(pl.xr[1]-pl.xr[0]),x2=pl.xr[0]+.82*(pl.xr[1]-pl.xr[0]),mid=(pl.yr[0]+pl.yr[1])/2;
+  const h=[[x1,mid],[x2,mid]];const H=606-tblH(it);const f=state.fit={h};
+  const calc=()=>{f.m=(h[1][1]-h[0][1])/(h[1][0]-h[0][0]);f.c=h[0][1]-f.m*h[0][0]};
+  f.redraw=()=>{calc();const{X,Y}=scale(pl,PW,H);let s=plotSVG(pl,PW,H,{lines:[{m:f.m,c:f.c,col:"#c0392b"}].concat(state.lines||[])});
+    s=s.replace("</svg>",h.map((p,k)=>`<circle class="hd" data-k="${k}" cx="${X(p[0])}" cy="${Y(p[1])}" r="17" fill="#e8890c55" stroke="#a85f00" stroke-width="3"/>`).join("")+"</svg>");
+    $("paper").innerHTML=s;$("paper").querySelector("svg").style.touchAction="none"};
+  f.set=(a,b)=>{h[0]=a.slice();h[1]=b.slice();f.redraw()};
+  f.redraw();
+  let drag=-1;const P=$("paper");
+  const at=e=>{const bb=P.querySelector("svg").getBoundingClientRect(),k=bb.width/PW;return[(e.clientX-bb.left)/k,(e.clientY-bb.top)/k]};
+  P.style.touchAction="none";
+  P.onpointerdown=e=>{if(CUR.it!==it||CUR.done)return;const[x,y]=at(e),{X,Y}=scale(pl,PW,H);let bd=50;drag=-1;h.forEach((p,k)=>{const d=Math.hypot(X(p[0])-x,Y(p[1])-y);if(d<bd){bd=d;drag=k}});if(drag>=0){e.preventDefault();try{P.setPointerCapture(e.pointerId)}catch(_){}}};
+  P.onpointermove=e=>{if(drag<0||CUR.it!==it||CUR.done)return;const[x,y]=at(e),s=scale(pl,PW,H),span=pl.xr[1]-pl.xr[0];
+    let nx=Math.max(pl.xr[0],Math.min(pl.xr[1],s.ix(x)));const other=h[1-drag][0];if(Math.abs(nx-other)<.2*span)nx=drag===0?other-.2*span:other+.2*span;
+    h[drag]=[nx,Math.max(pl.yr[0],Math.min(pl.yr[1],s.iy(y)))];f.redraw()};
+  P.onpointerup=P.onpointercancel=()=>{drag=-1}}
+function alibi(){const n=MX[BOSSL].length;return Math.round(100-100*RUN.filter(r=>r==="ok"||r==="half").length/n)}
+function levelEnd(L){show("play");SFX.win();const n=MX[L].length,right=RUN.filter(r=>r&&r!=="no").length,boss=L===BOSSL;
+  $("exh").textContent=boss?"Final case report":"Case "+LEVELS[L].sec+" report";clueStrip(L,-1);CUR={L,end:true,done:true};
+  const verdict=boss?(right>=.8*n?"MASTERMIND CAUGHT":"STILL AT LARGE"):(right>=.6*n?"CASE CLOSED":"CASE STILL OPEN");
+  $("paper").onclick=null;$("paper").onpointerdown=null;
+  $("paper").innerHTML=`<div style="text-align:center;padding-top:90px" class="tw"><div style="font-size:54px;letter-spacing:4px;color:#b3261e;border:7px solid #b3261e;display:inline-block;padding:14px 30px;transform:rotate(-6deg)">${verdict}</div>
+    <div style="font-size:30px;margin-top:70px">${LEVELS[L].nm}</div><div style="margin-top:20px">${starsSVG(starCount(L),70)}</div>
+    <div style="font-size:24px;margin-top:20px">${right} of ${n} clues cracked${boss?` · alibi left: ${alibi()}%`:""}</div></div>`;
+  $("panel").innerHTML=`<h4 class="tw">CASE SUMMARY</h4><div class="q">Points this case file (your best): <b id="final" style="font-size:30px">${lvScore(L)}</b> / ${MAXES[L]}</div>
+   <div class="row">${boss?'<button class="btn tw" id="nx">Detective record</button>':'<button class="btn tw" id="nx">Next case</button>'}<button class="btn alt tw" id="rp">Replay</button><button class="btn alt tw" id="mp">Case board</button></div>`;
+  $("nx").onclick=()=>{SFX.click();boss?showReport():startLevel(L+1)};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()};$("nx").focus({preventScroll:true})}
+/* ================= score screen ================= */
+function rank(t){const M=MAXES.reduce((a,b)=>a+b,0);return t>=.85*M?"Chief Inspector":t>=.65*M?"Detective Sergeant":t>=.45*M?"Detective":t>=.2*M?"Constable":"Cadet"}
+function showReport(){show("report");const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>${i===BOSSL?"Final case":l.sec} ${l.nm}</td><td>${lvScore(i)} / ${MAXES[i]}</td><td>${starsSVG(starCount(i),22)}</td></tr>`).join("");
+  const rev=[];S.lv.forEach((lv,L)=>Object.entries(lv.res).forEach(([i,r])=>{if(r.score<100&&MX[L][i])rev.push(`${MX[L][i].tag} (${r.score?"needed a second try":"missed"})`)}));
+  $("repbox").innerHTML=`<h3 class="tw">DETECTIVE RECORD</h3><table><tr><th>Case</th><th>Points</th><th>Stars</th></tr>${rows}<tr><th>Total</th><th id="tot">${t}</th><th></th></tr></table>
+   <div class="rank tw">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join(" · "):"Nothing so far."}</div>
+   <div class="row" style="margin-top:12px"><button class="btn tw" id="rmap">Case board</button><button class="btn alt tw" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Press again to erase every score";return}
+    S.lv=fixLv();save();updScore();showReport()}}
+/* ================= boot ================= */
+function titleArt(){let d="";const p=G.ex6,X=x=>760+(x-112)*5.6,Y=y=>610-(y-118)*5.6;p.forEach(q=>d+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="8" fill="#1f3f7a"/>`);
+  $("art").innerHTML=`<svg width="1280" height="718"><g transform="rotate(3 990 340)"><rect x="730" y="100" width="500" height="540" fill="#fbf7ea"/><line x1="750" y1="620" x2="1210" y2="620" stroke="#2a2118" stroke-width="3"/><line x1="750" y1="620" x2="750" y2="130" stroke="#2a2118" stroke-width="3"/>${d}<line x1="${X(112)}" y1="${Y(117.6)}" x2="${X(190)}" y2="${Y(197.2)}" stroke="#b3261e" stroke-width="4"/>
+   <circle cx="1010" cy="320" r="108" fill="#cfe3f433" stroke="#5a3a22" stroke-width="16"/><line x1="1088" y1="398" x2="1180" y2="500" stroke="#5a3a22" stroke-width="30" stroke-linecap="round"/><circle cx="980" cy="112" r="13" fill="#a5130b"/></g></svg>`}
+function fit_(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit_);fit_();load();updScore();titleArt();
+$("start").onclick=()=>{SFX.click();showMap()};$("tomap").onclick=()=>{SFX.click();showMap()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;if(!$("play").classList.contains("on"))return;
+  const a=document.activeElement;if(a&&a.classList&&(a.classList.contains("opt")||a.classList.contains("tbtn")))return;
+  e.preventDefault();if(e.repeat)return;const n=$("nxt");
+  if(n&&n.style.display!=="none")n.click();else if($("chk")&&CUR&&!CUR.done)$("chk").click();else if(CUR&&CUR.end&&a&&a.tagName==="BUTTON")a.click()});
+window.CL={MX,MAXES,LEVELS,G,S,checkNum,checkFit,parseAns,lsq,scale,startLevel,question,showMap,showReport,levelEnd,cur:()=>CUR};
+</script>
+</body>
+</html>

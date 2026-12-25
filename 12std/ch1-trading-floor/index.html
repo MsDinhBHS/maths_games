@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Floor · Chapter 1 Investment and depreciation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#05080d;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#e8f0ea;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;border-radius:10px;
+  background:radial-gradient(ellipse at 50% -10%,#1b3350 0,#0a1220 55%,#070b13 100%)}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 18px;gap:12px;background:#08101c;border-bottom:2px solid #c9a227}
+.logo{font-family:"Arial Black",Arial,sans-serif;font-weight:900;font-size:22px;letter-spacing:3px;color:#f5c542}
+.sub{font-size:14px;color:#9fb0c6}
+.grow{flex:1}
+#score{font:bold 20px "Courier New",monospace;color:#3fe08f;background:#02060b;border:1px solid #2b4a3a;border-radius:6px;padding:6px 12px;min-width:250px;text-align:right}
+.tbtn{background:#18263a;border:1px solid #3b5274;color:#e8f0ea;border-radius:6px;padding:8px 12px;font-size:14px;cursor:pointer}
+.tbtn:hover{background:#233655}
+#ticker{position:absolute;left:0;top:56px;width:1280px;height:28px;background:#02050a;overflow:hidden;white-space:nowrap;border-bottom:1px solid #1d2c44}
+#tape{display:inline-block;font:bold 15px "Courier New",monospace;line-height:28px;animation:run 60s linear infinite;color:#cfd8e6}
+#tape .u{color:#3fe08f}#tape .d{color:#ff6b6b}
+@keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.screen{position:absolute;left:0;top:84px;width:1280px;height:688px;display:none}
+.screen.on{display:block}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#9fb0c6;display:flex;align-items:center;justify-content:center;background:#02050add;z-index:5}
+#title .art{position:absolute;left:0;top:0}
+#title .box{position:absolute;left:190px;top:40px;width:900px;text-align:center}
+#title h1{font-family:"Arial Black",Arial,sans-serif;font-size:80px;letter-spacing:8px;color:#f5c542;text-shadow:0 4px 0 #6d5410,0 0 34px #f5c54255}
+#title h2{font-size:21px;color:#3fe08f;margin-top:6px}
+#title p{font-size:20px;line-height:1.55;margin:24px auto 0;max-width:780px;background:#08101ce6;border:1px solid #2a4064;border-radius:12px;padding:16px 24px}
+.big{display:inline-block;margin-top:26px;font-size:23px;font-weight:700;padding:15px 44px;border-radius:8px;border:2px solid #ffe08a;cursor:pointer;color:#1b1200;background:linear-gradient(#ffdd72,#dba21c);box-shadow:0 0 28px #f5c54266}
+.big:hover{filter:brightness(1.08)}
+#map h3{position:absolute;left:0;top:14px;width:1280px;text-align:center;font-family:"Arial Black",Arial,sans-serif;font-size:28px;letter-spacing:3px;color:#f5c542}
+#map .hint{position:absolute;left:0;top:54px;width:1280px;text-align:center;font-size:16px;color:#9fb0c6}
+.desk{position:absolute;width:228px;height:246px;border-radius:12px;background:linear-gradient(#111d30,#0c1524);border:2px solid #2a4064;cursor:pointer;text-align:center;transition:transform .15s}
+.desk:hover{transform:translateY(-5px);border-color:var(--c)}
+.desk svg{display:block;margin:10px auto 0}
+.desk .day{font-size:13px;font-weight:700;color:var(--c);letter-spacing:2px;margin-top:8px}
+.desk .nm{font-size:18px;font-weight:700;margin-top:3px}
+.desk .ds{font-size:13px;color:#9fb0c6;margin-top:3px;height:32px;padding:0 8px}
+.desk .st{font-size:22px;letter-spacing:4px;color:#f5c542;margin-top:2px}
+#torep{position:absolute;left:1040px;top:14px;width:200px}
+#term{position:absolute;left:16px;top:12px;width:764px;height:540px;border-radius:12px;background:#050b12;border:3px solid #2a4064;box-shadow:inset 0 0 40px #0f2a2a;overflow:hidden}
+#news{position:absolute;left:16px;top:562px;width:764px;height:90px;border-radius:10px;border:1px solid #2a4064;background:#0c1524;padding:11px 16px;font-size:17px;line-height:1.5}
+#term svg{display:block}
+#news b{color:#f5c542}
+#panel{position:absolute;left:796px;top:12px;width:468px;height:640px;border-radius:12px;border:1px solid #2a4064;background:#101b2d;padding:14px 18px;overflow-y:auto}
+#panel h4{font-size:14px;color:#9fb0c6;letter-spacing:1px;text-transform:uppercase}
+#panel .tag{float:right;font-size:13px;color:#f5c542;border:1px solid #7a6420;border-radius:5px;padding:2px 7px;text-transform:none;letter-spacing:0}
+#panel .q{font-size:19px;line-height:1.5;margin:10px 0 12px;clear:both}
+.tpl{margin:4px 0 12px;padding:8px 12px;border-radius:10px;background:#07101c;border:1px solid #2a4064}
+.line{display:flex;align-items:center;gap:8px;font-size:20px;margin:8px 0;color:#ffe9a8}
+.line .lab{width:150px;font-size:15px;color:#cfd8e6;line-height:1.25}
+.bx{width:150px;font-size:20px;padding:7px 8px;border-radius:7px;border:1px solid #56709a;background:#01040a;color:#fff;text-align:center;font-family:"Courier New",monospace;font-weight:700}
+.line.nl .bx{width:200px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-size:17px;font-weight:700;padding:10px 20px;border-radius:7px;border:0;cursor:pointer;background:#f5c542;color:#1b1200}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:#233655;color:#e8f0ea}
+.opt{display:block;width:100%;text-align:left;font-size:17px;padding:11px 14px;margin:7px 0;border-radius:8px;border:1px solid #3b5274;background:#18263a;color:#e8f0ea;cursor:pointer;line-height:1.35}
+.opt:hover{background:#233655}
+.opt:disabled{cursor:default;color:#e8f0ea}
+.opt.right{background:#0f3d28;border-color:#3fe08f}
+.opt.wrong{background:#4a161c;border-color:#ff6b6b}
+.fb{margin-top:12px;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:8px;display:none}
+.fb.on{display:block}
+.fb.good{background:#0f3d28;border:1px solid #3fe08f}
+.fb.bad{background:#4a161c;border:1px solid #ff6b6b}
+.fb.info{background:#3a3014;border:1px solid #c9a227}
+.dtab{margin:0 auto;border-collapse:collapse;font-size:18px}
+.dtab th{background:#1d3354;color:#f5c542;padding:9px 10px;border:1px solid #3b5274;font-size:15px}
+.dtab td{padding:8px 10px;border:1px solid #2a4064;text-align:right;font-family:"Courier New",monospace;font-weight:700;white-space:nowrap}
+.dtab td:first-child{text-align:left;font-family:Arial,sans-serif}
+.dhead{text-align:center;font-weight:700;font-size:20px;color:#f5c542;padding:18px 10px 14px}
+#stamp{position:absolute;left:16px;top:215px;width:764px;text-align:center;pointer-events:none;z-index:4;font:900 44px "Arial Black",Arial,sans-serif;letter-spacing:4px;opacity:0}
+#stamp.go{animation:stamp 1.3s ease-out}
+@keyframes stamp{0%{opacity:0;transform:scale(2.2) rotate(-8deg)}20%{opacity:1;transform:scale(1) rotate(-8deg)}70%{opacity:1;transform:scale(1) rotate(-8deg)}100%{opacity:0;transform:scale(1) rotate(-8deg)}}
+.coin{position:absolute;font:bold 24px "Courier New",monospace;color:#3fe08f;pointer-events:none;z-index:6;animation:fly 1.2s ease-out forwards}
+@keyframes fly{to{transform:translateY(-190px);opacity:0}}
+#report .box{position:absolute;left:240px;top:10px;width:800px;padding:14px 32px;border-radius:14px;background:#101b2df4;border:1px solid #2a4064}
+#report h3{font-family:"Arial Black",Arial,sans-serif;font-size:26px;color:#f5c542}
+#report table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+#report td,#report th{padding:3px 6px;border-bottom:1px solid #2a4064;text-align:left}
+#report .rank{font-size:21px;color:#3fe08f;margin-top:8px}
+#report .rev{margin-top:6px;font-size:14px;line-height:1.45;height:90px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div id="top">
+  <div class="logo">TRADING FLOOR</div><div class="sub">Chapter 1 Investment and depreciation</div>
+  <div class="grow"></div>
+  <div id="score">Portfolio $10 000</div>
+  <button class="tbtn" id="snd" aria-pressed="false">Sound: off</button>
+  <button class="tbtn" id="tomap">Exchange floor</button>
+</div>
+<div id="ticker"><div id="tape"></div></div>
+<div class="screen on" id="title"><div id="titleart"></div><div class="box">
+  <h1>TRADING FLOOR</h1>
+  <h2>Year 12 Mathematics Standard 2 · Chapter 1 Investment and depreciation</h2>
+  <p>You start on the exchange with a $10 000 portfolio. Every correct calculation is a winning trade and your money grows.
+  Work eight trading days, one desk for each section, then survive the <b>Closing Bell</b> before the market shuts.</p>
+  <button class="big" id="start">Ring the opening bell</button>
+</div></div>
+<div class="screen" id="map">
+  <h3>THE EXCHANGE FLOOR</h3>
+  <div class="hint">Pick a desk. Stars show how well you traded that day.</div>
+  <button class="btn alt" id="torep">Trading statement</button>
+  <div id="desks"></div>
+</div>
+<div class="screen" id="play">
+  <div id="term"></div><div id="stamp"></div>
+  <div id="news"></div>
+  <div id="panel"></div>
+</div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 12 Mathematics Standard 2</div>
+</div></div>
+<script>
+"use strict";
+/* ================= DESK DATA: 12 Standard 2, Chapter 1 ================= */
+// numeric box: [label, value, tolerance, prefix, suffix]
+const $$="$",C=0.011,D=0.6;
+const N=(s,q,f,w,x)=>Object.assign({s,q,f,w},x||{});
+const MC=(s,q,o,a,w,x)=>Object.assign({s,q,o,a,w},x||{});
+const B=(v,t,pre,suf,lab)=>[lab||"",v,t||0,pre||"",suf||""];
+const money=(v,t,lab)=>B(v,t===undefined?C:t,"$","",lab);
+const CENT=" Answer to the nearest cent.",DOL=" Answer to the nearest dollar.";
+// ---- diagrams ----
+const line=(m,c,col,lab,x1)=>({fn:x=>m*x+(c||0),col,lab,x1});
+const curve=(a,r,col,lab)=>({fn:x=>a*Math.pow(r,x),col,lab});
+const G=(t,xr,xs,yr,ys,xl,yl,ls,ex)=>({g:Object.assign({t,xr,xs,yr,ys,xl,yl,ls},ex||{})});
+const G20=G("Simple interest on $20 000 at 6% p.a.",[0,9],1,[0,11000],1000,"Years, n","Interest ($)",[line(1200,0,"#3fe08f","")]);
+const G4K=G("Simple interest on $4000",[0,10],1,[0,5000],500,"Years, n","Interest ($)",[line(480,0,"#ff8a65","12% p.a."),line(160,0,"#59c8ff","4% p.a.")]);
+const G3R=G("Simple interest on $20 000",[0,5],.5,[0,8000],1000,"Years, n","Interest ($)",[line(1600,0,"#ff8a65","8%"),line(1200,0,"#3fe08f","6%"),line(800,0,"#59c8ff","4%")]);
+const G15K=G("Simple interest on $15 000",[0,6],1,[0,5000],500,"Years, n","Interest ($)",[line(750,0,"#3fe08f","")],{pts:[[4,3000,"(4, 3000)"]]});
+const G2K=G("Simple interest on $2000",[0,9],1,[0,1100],100,"Years, n","Interest ($)",[line(160,0,"#ff8a65","8%",6.8),line(110,0,"#3fe08f","5.5%"),line(92,0,"#59c8ff","4.6%")]);
+const GVAN=G("Value of a delivery van",[0,9],1,[0,39000],3000,"Years, n","Value ($)",[line(-4200,37800,"#3fe08f","")]);
+const GVEND=G("Value of a vending machine",[0,7],1,[0,12000],1000,"Years, n","Value ($)",[line(-1600,11800,"#ffd166","")],{pts:[[3,7000,"(3, 7000)"]]});
+const GFUR=G("Office furniture, 22% p.a. (values to the nearest $500)",[0,6],1,[0,55000],5000,"Years, n","Value ($)",[curve(50000,.78,"#59c8ff","")],
+  {pts:[[0,50000,"50 000"],[1,39000,"39 000"],[2,30000,"30 000"],[3,24000,"24 000"],[4,18500,"18 500"],[5,14000,"14 000"],[6,11000,"11 000"]]});
+const G3C=G("Equipment bought for $150 000",[0,6],1,[0,160000],20000,"Age (years)","Value ($)",[curve(150000,.9,"#59c8ff","10%"),curve(150000,.85,"#ffd166","15%"),curve(150000,.8,"#ff8a65","20%")]);
+const G40=G("Declining-balance depreciation",[0,7],1,[0,42000],5000,"Years","Value ($)",[curve(40000,.82,"#3fe08f","")]);
+const SH1={tb:{t:"Share prices: market close",h:["Company","Last sale ($)","+ or −","No. sold (100s)","52-wk high","52-wk low"],r:[["AGL Energy","9.55","+0.15","25 312","12.20","7.72"],["BHP","37.85","−0.37","58 134","46.23","33.25"],["Harvey Norman","5.51","+0.05","11 905","5.56","4.22"],["Medibank Private","5.03","0","36 900","5.31","3.53"],["Myer","0.61","+0.01","41 947","1.21","0.56"],["Nine Entertainment","1.65","+0.04","33 502","1.81","1.06"],["Viva Energy","2.24","−0.01","55 183","3.31","1.41"],["Wesfarmers","82.93","−0.56","7833","85.90","65.21"]]}};
+const SH2={tb:{t:"Share table",h:["Stock","Code","Last sale ($)","Change (c)","Year high","Year low"],r:[["Ampol","ALD","26.07","+0.16","34.57","19.53"],["JB Hi-Fi","JBH","108.88","−0.71","112.98","61.29"],["NewsCorp","NWS","52.16","+0.10","56.62","39.89"],["Origin Energy","ORG","11.64","−0.11","11.78","8.52"],["Transurban","TCL","13.39","+0.08","14.64","12.30"]]}};
+const SH6={g:{t:"Share price over a 6-week period",xr:[0,6],xs:1,yr:[0,20],ys:2,xl:"Week",yl:"Price ($)",ls:[{p:[[1,11.25],[2,14.5],[3,18.6],[4,12.36],[5,13.2],[6,10.4]],col:"#3fe08f"}],pts:[[1,11.25,"11.25"],[2,14.5,"14.50"],[3,18.6,"18.60"],[4,12.36,"12.36"],[5,13.2,"13.20"],[6,10.4,"10.40"]]}};
+const DEP={tb:{t:"Depreciation schedule: furniture bought for $16 000",h:["Year","Accumulated depreciation ($)","Value at end of period ($)"],r:[["0","0","16 000"],["1","3100","12 900"],["2","6200","9800"],["3","9300","?"],["4","12 400","3600"],["5","15 500","500"]]}};
+const MOW={tb:{t:"Depreciation of a mower",h:["Year","Accumulated depreciation ($)","Value at end of year ($)"],r:[["0","0","5200"],["1","840","4360"],["2","1680","3520"],["3","2520","2680"],["4","3360","1840"]]}};
+const E16={tb:{t:"Schedule: an item bought for $13 200",h:["Year","Depreciation per year ($)","Value at end of year ($)"],r:[["0","-","13 200"],["1","2200","11 000"],["2","2200","8800"],["3","2200","6600"]]}};
+
+const MX=[
+/* ---- 1.01 Simple interest ---- */
+[N("Book Example 1","Dilnoor invested $20 600 at 3.85% p.a. flat interest for 17 months. Find the simple interest."+CENT,[money(1123.55)],"I = Prn = 20 600 × 0.0385 × 17/12 = $1123.55."),
+ MC("Book 1.01 Q1","Alana invested $12 800 at 4.2% p.a. simple interest for 3 years. Find the interest.",["$573.60","$107 520","$1612.80","$14 412.80"],2,"I = 12 800 × 0.042 × 3 = $1612.80. $14 412.80 is the total value, not the interest."),
+ N("Book 1.01 Q2(a)","Find the simple interest on $4250 at 3.65% p.a. for 5 years."+CENT,[money(775.63)],"4250 × 0.0365 × 5 = 775.625, which the book rounds to $775.63."),
+ N("Book 1.01 Q2(c)","Find the simple interest on $48 350 at 2.85% p.a. for 260 days."+CENT,[money(981.57)],"48 350 × 0.0285 × 260/365 = $981.57."),
+ N("Book 1.01 Q4(b)","Find the flat-rate interest on a loan of $1 200 000 at 3.5% p.a. for 40 weeks."+CENT,[money(32307.69)],"1 200 000 × 0.035 × 40/52 = $32 307.69."),
+ N("Book Example 2","Julia's $25 400 term deposit earns $914.40 interest in 9 months. What is the simple interest rate p.a.?",[B(4.8,.006,"","% p.a.")],"914.40 = 25 400 × r × 9/12, so r = 914.40 ÷ 19 050 = 0.048 = 4.8%."),
+ N("Book 1.01 Q6","How long must $28 500 be invested at 6.4% p.a. to earn $6384?",[B(3.5,.001,"","years")],"6384 = 1824n, so n = 3.5 years."),
+ N("Book 1.01 Q7","How many whole weeks will it take $6400 to earn $165 at 3.8% p.a.?",[B(36,0,"","weeks")],"n = 165 × 52 ÷ (6400 × 0.038) = 35.28…, so 36 weeks are needed."),
+ N("Book 1.01 Q8","Tomasz earned $530 after 2 years on $4500. Find the rate p.a., to 2 decimal places.",[B(5.89,.004,"","% p.a.")],"r = 530 ÷ 9000 = 0.058 88… = 5.89% p.a."),
+ N("Book 1.01 Q9","What principal earns $5678.40 at 5% p.a. for 3½ years?",[money(32448)],"5678.40 = 0.175P, so P = $32 448."),
+ N("Book 1.01 Q13","Layla borrows $10 500 at 15.5% p.a. flat interest, repaid fortnightly over 3 years. Find the total cost and the fortnightly repayment (nearest cent).",[money(15382.5,C,"Total cost"),money(197.22,C,"Repayment")],"Interest $4882.50, total $15 382.50. 15 382.50 ÷ 78 = $197.22 per fortnight."),
+ N("Book 1.01 Q15","Jackson borrowed $3600 and makes 30 monthly payments of $192. How much interest does he pay, and what is the rate p.a.?",[money(2160,C,"Interest"),B(24,.006,"","% p.a.","Rate")],"30 × 192 = 5760, so I = $2160. 2160 = 3600 × r × 2.5 gives r = 24% p.a."),
+ N("Book 1.01 Q19(b)","A house bought for $850 000 is sold 2 years later for $947 000. What simple interest rate p.a. would earn the same profit? (2 decimal places)",[B(5.71,.004,"","% p.a.")],"Profit $97 000. r = 97 000 ÷ (850 000 × 2) = 5.71% p.a.")],
+/* ---- 1.02 Simple interest graphs ---- */
+[MC("Book 1.02 Q1","Use the graph. Find the interest on $20 000 over 4 years at 6% p.a.",["$3150","$3300","$3800","$4800"],3,"Go up from n = 4 to the line, then across: $4800.",{d:G20}),
+ N("Book 1.02 Q2(a)","Use the graph to estimate the interest for 9 years.",[money(10800,150)],"At n = 9 the line is at $10 800.",{d:G20}),
+ N("Book 1.02 Q3(c)","Use the graph. How long does it take to earn $8400?",[B(7,.1,"","years")],"Go across from $8400 to the line, then down: 7 years.",{d:G20}),
+ N("Book Example 4(b)","What is the gradient of this line? It is the interest earned each year.",[money(1200)],"Rise ÷ run = 1200 ÷ 1. The gradient is the interest per year, $1200.",{d:G20}),
+ N("Book Example 4(c)","Estimate when $8000 interest will be earned, to 1 decimal place.",[B(6.6,.11,"","years")],"Across from $8000 to the line, then down: about 6.6 years.",{d:G20}),
+ N("Book 1.02 Q5(b)","Read the graph: the interest after 6 years at 4%, and after 8 years at 12%.",[money(960,60,"6 years at 4%"),money(3840,100,"8 years at 12%")],"160 × 6 = $960 and 480 × 8 = $3840.",{d:G4K}),
+ MC("Book 1.02 Q5(c)","How do the two rates appear on the graphs?",["The 12% line is 3 times as steep as the 4% line","The 12% line starts 8% higher on the vertical axis","The 4% line is a curve and the 12% line is straight","The lines have the same gradient"],0,"The gradients are 480 and 160, and 480 = 3 × 160.",{d:G4K}),
+ MC("Book 1.02 Q6","How long does it take to earn $2400 at 8% p.a.?",["1½ years","2 years","2 years 7 months","3 years"],0,"Across from $2400 to the 8% line, then down: 1.5 years.",{d:G3R}),
+ N("Book 1.02 Q7(c)","How many months does it take to earn $4500 at 6% p.a.?",[B(45,1,"","months")],"4500 ÷ 1200 = 3.75 years = 45 months.",{d:G3R}),
+ N("Book 1.02 Q7(f)","What rate p.a. earns $1800 after 27 months?",[B(4,.01,"","% p.a.")],"27 months = 2.25 years. The point (2.25, 1800) is on the 4% line.",{d:G3R}),
+ N("Lesson 1.02 example","This graph shows the simple interest on $15 000. Find the interest rate p.a.",[B(5,.006,"","% p.a.")],"3000 = 15 000 × r × 4, so r = 0.05 = 5% p.a.",{d:G15K}),
+ N("Book 1.02 Q8(b)","Over 5 years, how much more does 8% earn than 4.6%?",[money(340,20)],"$800 − $460 = $340.",{d:G2K})],
+/* ---- 1.03 Compound interest ---- */
+[N("Book Example 5","$8500 is invested for 4 years at 7.5% p.a., compounded monthly. Find the interest earned."+CENT,[money(2963.09)],"FV = 8500 × 1.006 25^48 = $11 463.09, so I = $2963.09."),
+ N("Book Example 6","What present value, invested for 8 years at 4.85% p.a. compounded quarterly, grows to $15 000?"+CENT,[money(10199.96)],"PV = 15 000 ÷ 1.012 125^32 = $10 199.96."),
+ N("Book Example 7","$16 000 grew to $21 440 in 6 years, compounded annually. Find the rate p.a. to the nearest whole per cent.",[B(5,.02,"","% p.a.")],"(1 + r)^6 = 1.34, so 1 + r = 1.049 98… and r is about 5%."),
+ N("Book 1.03 Q1","Find the future value of $35 000 invested for 5 years at 4.8% p.a. compounded yearly."+CENT,[money(44246.04)],"35 000 × 1.048^5 = 44 246.045…, so $44 246.04."),
+ MC("Book 1.03 Q3","A house bought in 2005 for $890 000 rises by 3.5% p.a. Which gives its value in 2021?",["890 000(1 + 0.035)<sup>16</sup>","890 000(1 + 3.5)<sup>16</sup>","890 000(1 + 0.35)<sup>16</sup>","890 000 × 1.035 × 16"],0,"r = 0.035 and n = 2021 − 2005 = 16."),
+ MC("Book 1.03 Q4","$12 500 is invested for 4 years at 4.4% p.a. compounded quarterly. Which expression gives the future value?",["12 500 × 1.044<sup>4</sup>","12 500 × 1.044<sup>16</sup>","12 500 × 1.011<sup>8</sup>","12 500 × 1.011<sup>16</sup>"],3,"Quarterly: r = 0.044 ÷ 4 = 0.011 and n = 4 × 4 = 16."),
+ N("Book 1.03 Q5","$137 000 is invested for 2 years at 5.5% p.a. compounded monthly. Find the interest."+CENT,[money(15891.66)],"FV = 137 000(1 + 0.055/12)^24 = $152 891.66, so I = $15 891.66."),
+ N("Book 1.03 Q6","What present value grows to $18 000 in 5 years at 7% p.a. compounded half-yearly?"+CENT,[money(12760.54)],"PV = 18 000 ÷ 1.035^10 = $12 760.54."),
+ N("Book 1.03 Q7","Pieter wants $75 000 in 5 years at 3.85% p.a. compounded monthly. Find the present value."+DOL,[money(61886,D)],"75 000 ÷ (1 + 0.0385/12)^60 = $61 886. The printed key has the digits swapped."),
+ N("Book 1.03 Q10","$8500 grew to $10 095.33 in 5 years, compounded annually. Find the rate p.a.",[B(3.5,.006,"","% p.a.")],"1 + r = fifth root of (10 095.33 ÷ 8500) = 1.035."),
+ N("Book 1.03 Q14","$25 400 is invested at 4.2% p.a. for 3 years. Find the future value compounded yearly, and compounded monthly (nearest cent).",[money(28736.69,C,"Yearly"),money(28804.42,C,"Monthly")],"25 400 × 1.042^3 = $28 736.69 and 25 400 × 1.0035^36 = $28 804.42."),
+ N("Book 1.03 Q15","Alex invests $250 000 at 5.3% p.a. compounded half-yearly. After how many years, to the next half-year, has it doubled?",[B(13.5,.001,"","years")],"1.0265^26 = 1.97 and 1.0265^27 = 2.03: 27 half-years = 13.5 years."),
+ N("Book 1.03 Q16","$150 000 is invested for 3 years: Option 1 at 3.5% p.a. simple, or Option 2 at 3.25% p.a. compounded monthly. Option 1 is better. By how much? (nearest cent)",[money(410.08,.02)],"165 750 − 165 339.92 = $410.08.")],
+/* ---- 1.04 Inflation and appreciation ---- */
+[N("Book Example 8","A new car costs $38 999. Inflation stays at 2.4% p.a. Find its price in 4 years."+DOL,[money(42879,1)],"38 999 × 1.024^4 = $42 879.85. The book rounds down to $42 879."),
+ N("Book Example 9","A magazine costs $7.20. Inflation was 2.8% p.a. for 10 years. Find its price 10 years ago, rounded up to the nearest 5 cents.",[money(5.5,.001)],"7.20 ÷ 1.028^10 = 5.4626…, rounded up to $5.50."),
+ N("Book Example 10","Land bought for $542 500 appreciated at 6.5% p.a. Find its value 3 years later, to the nearest $100.",[money(655300,1)],"542 500 × 1.065^3 = 655 312.67, so $655 300."),
+ MC("Book 1.04 Q1","A car costs $25 800. Inflation is 2.6% p.a. Which is closest to its price in 6 years?",["$30 000","$31 095","$30 200","$30 100"],3,"25 800 × 1.026^6 = $30 095.66, closest to $30 100."),
+ N("Book 1.04 Q2","A textbook costs $85 today. Inflation was 3% p.a. Find its price 8 years ago."+CENT,[money(67.1)],"PV = 85 ÷ 1.03^8 = $67.10."),
+ N("Book 1.04 Q3","A meat pie costs $6.50 today. Inflation averaged 3.12% p.a. Find its price 40 years ago."+CENT,[money(1.9)],"6.50 ÷ 1.0312^40 = $1.90."),
+ MC("Book 1.04 Q4","A $780 000 house appreciates at 7% p.a. Find its value after 10 years, to the nearest $100.",["$1 534 000","$1 534 300","$1 534 400","$1 534 500"],2,"780 000 × 1.07^10 = 1 534 378, so $1 534 400."),
+ N("Book 1.04 Q6(b)","Gold is worth $5100 per ounce. It rises at 8.5% p.a. Find its value in 5 years."+DOL,[money(7669,D)],"5100 × 1.085^5 = 7668.65, about $7669."),
+ N("Book 1.04 Q8","A house rose in value this year from $785 300 to $835 000. Find the rate of appreciation, to 1 decimal place.",[B(6.3,.04,"","%")],"49 700 ÷ 785 300 × 100% = 6.3%."),
+ N("Book 1.04 Q11","Rabiba earns $1182.40 per week. Her wage rises with the CPI by 2.8%. Find her new weekly wage and the increase in her annual income (nearest cent).",[money(1215.5,C,"New weekly wage"),money(1721.57,C,"Yearly increase")],"1182.40 × 1.028 = $1215.50. 33.1072 × 52 = $1721.57."),
+ N("Book 1.04 Q18","Ramiya's salary rose with inflation from $86 880 to $97 150 over 3 years. Find the annual inflation rate, to 1 decimal place.",[B(3.8,.04,"","% p.a.")],"1 + r = cube root of (97 150 ÷ 86 880) = 1.0379, so r is about 3.8%."),
+ N("Lesson 1.04 example","Weekly groceries cost $192 in 2024 and $204 in 2025. Find the inflation rate for groceries.",[B(6.25,.006,"","%")],"(204 − 192) ÷ 192 × 100% = 6.25%.")],
+/* ---- 1.05 Investing in shares ---- */
+[N("Book Example 11","Ilhea had 2000 CBA shares valued at $358 600. The dividend was $4.71 per share. Find the dividend yield, to 2 decimal places.",[B(2.63,.004,"","%")],"Price per share $179.30. 4.71 ÷ 179.30 × 100% = 2.63%."),
+ N("Book Example 12(a)","Kalan bought 500 Woolworths shares at $31.93 each. Brokerage for buying is $45. Find the total cost.",[money(16010)],"500 × 31.93 = 15 965, plus 45 = $16 010."),
+ N("Book Example 12(b)","Kalan's 500 shares cost $16 010 in total (bought at $31.93, yield 3.28%). He sold them at $33.80 with 0.3% selling brokerage. Find his total earnings after costs."+CENT,[money(1362.95)],"Dividend 523.65 + sale 16 900 − 50.70 − 16 010 = $1362.95."),
+ N("Lesson 1.05 example","Brokerage is $20 plus 0.5% of the value over $10 000. Find the brokerage on 1200 shares at $12.50.",[money(45)],"Value $15 000. 20 + 0.5% × 5000 = $45."),
+ MC("Book 1.05 Q1","Sharmilee bought 200 shares at $5.31 each, with a dividend of 14c per share. Find the dividend yield.",["2.64%","$28","0.026%","$2.60"],0,"0.14 ÷ 5.31 × 100% = 2.64%."),
+ N("Book 1.05 Q2","Adrian buys 2500 ANZ shares at $31.75. Find the cost of the shares, and the brokerage of $45 plus 0.9% of the value over $20 000 (nearest cent).",[money(79375,C,"Cost"),money(579.38,C,"Brokerage")],"2500 × 31.75 = $79 375. 45 + 0.9% × 59 375 = $579.38."),
+ N("Book 1.05 Q4","Omar bought 4000 shares for $8920, with a yield of 12%. Find the price of one share and the total dividend.",[money(2.23,.001,"Price of a share"),money(1070.4,C,"Total dividend")],"8920 ÷ 4000 = $2.23. 12% × 8920 = $1070.40."),
+ N("Book 1.05 Q5(b)","Eliza's shares cost $4.12 each and the yield is 6.1%. Find the dividend per share, to the nearest 0.1 cent.",[B(25.1,.04,"","cents")],"6.1% × $4.12 = $0.25132, which is 25.1c."),
+ N("Book 1.05 Q6(a)","Cherie buys 40 000 Myer shares at $0.61. Brokerage is 1.45% of the first $15 000 and 0.85% after that. Find the total purchase cost.",[money(24697.4)],"24 400 + (217.50 + 0.85% × 9400) = $24 697.40."),
+ N("Book 1.05 Q7(b)","8200 shares at $1.65. Costs: $5.50 service fee, brokerage 1.5% of the first $5000 and 1% of the next $10 000. Find the total cost.",[money(13695.8)],"13 530 + 5.50 + 75 + 85.30 = $13 695.80."),
+ N("Book 1.05 Q10","Boun owns 10 500 AGL shares, price $11.75, dividend 89c per share. Find the dividend, the yield (1 decimal place) and how many extra shares the dividend buys.",[money(9345,C,"Dividend"),B(7.6,.04,"","%","Yield"),B(795,0,"","shares","Extra shares")],"10 500 × 0.89 = $9345. 0.89 ÷ 11.75 = 7.6%. 9345 ÷ 11.75 = 795.3, so 795 shares."),
+ N("Book 1.05 Q12(c)","Serafina has 12 500 Qantas shares, now $11.08, with an 8c dividend each. Find their value and the dividend yield (2 decimal places).",[money(138500,C,"Value"),B(.72,.004,"","%","Yield")],"12 500 × 11.08 = $138 500. 0.08 ÷ 11.08 × 100% = 0.72%.")],
+/* ---- 1.06 Share tables and graphs ---- */
+[MC("Book 1.06 Q1","What was the market value of an AGL Energy share on the previous day?",["$9.70","$9.75","$9.60","$9.40"],3,"It rose 15c to $9.55, so yesterday it was 9.55 − 0.15 = $9.40.",{d:SH1}),
+ N("Book 1.06 Q2","Find the range of Wesfarmers prices over the past year.",[money(20.69)],"85.90 − 65.21 = $20.69.",{d:SH1}),
+ N("Book 1.06 Q3(d)","How many Medibank Private shares were sold?",[B(3690000,0,"","shares")],"The column is in hundreds: 36 900 × 100 = 3 690 000.",{d:SH1}),
+ MC("Book 1.06 Q5","Which share had the greatest change in price?",["BHP","AGL Energy","Wesfarmers","Nine Entertainment"],2,"Wesfarmers fell 56c, the largest change.",{d:SH1}),
+ MC("Book 1.06 Q7","Which share had the most shares sold on this day?",["BHP","Viva Energy","Myer","Medibank Private"],0,"BHP: 58 134 hundreds.",{d:SH1}),
+ N("Book Example 13(c)","What was the price of a Wesfarmers share the day before?",[money(83.49)],"It fell 56c to 82.93, so before that it was 82.93 + 0.56 = $83.49.",{d:SH1}),
+ MC("Book Example 13(d)","Which shares had the lowest price in the past 52 weeks?",["Viva Energy","Myer","Nine Entertainment","Harvey Norman"],1,"Myer reached a low of 56c.",{d:SH1}),
+ N("Book 1.06 Q9(d)","What is the range of JB Hi-Fi prices for the year?",[money(51.69)],"112.98 − 61.29 = $51.69.",{d:SH2}),
+ N("Book 1.06 Q9(e)","What was the price of Transurban the previous day?",[money(13.31)],"It rose 8c to 13.39, so before that it was $13.31.",{d:SH2}),
+ N("Book 1.06 Q9(g)","Find the percentage change in the Origin Energy price, to 1 decimal place.",[B(.9,.04,"","%")],"It fell 11c from $11.75: 0.11 ÷ 11.75 × 100% = 0.9%.",{d:SH2}),
+ N("Book 1.06 Q11(a)","What is the range of the share price over the 6 weeks?",[money(8.2)],"18.60 − 10.40 = $8.20.",{d:SH6}),
+ MC("Book 1.06 Q11(d)","Can we use this graph to predict the price over the next 6 weeks?",["Yes, the price will keep falling","Yes, it will return to $18.60","No, share prices go up and down unpredictably","Yes, it will stay at $10.40"],2,"Past movements do not tell us what a share price will do next.",{d:SH6})],
+/* ---- 1.07 Straight-line depreciation ---- */
+[MC("Book 1.07 Q1","A computer cost $5200 and depreciates by $1100 per year. Find its salvage value after 4 years.",["$4100","$4400","$1000","$800"],3,"S = 5200 − 1100 × 4 = $800."),
+ N("Book Example 15(a)","A $16 000 motorcycle depreciates by $2400 each year (straight line). Find its value after 3 years.",[money(8800)],"16 000 − 2400 × 3 = $8800."),
+ N("Book Example 15(b)","The $16 000 motorcycle depreciates by $2400 a year. When is it worth half its purchase price?",[B(3,0,"","years","After"),B(4,0,"","months","and")],"8000 = 16 000 − 2400n gives n = 3.333… years = 3 years 4 months."),
+ N("Book 1.07 Q2","A drill cost $15 600. After 3 years it is worth half of this. Find the depreciation per year and the value after 4 years.",[money(2600,C,"Per year"),money(5200,C,"After 4 years")],"7800 ÷ 3 = $2600. 15 600 − 2600 × 4 = $5200."),
+ N("Book 1.07 Q3","A tractor cost $87 500 and was worth $58 700 after 4 years. Find the depreciation per year and the value after 7 years.",[money(7200,C,"Per year"),money(37100,C,"After 7 years")],"28 800 ÷ 4 = $7200. 87 500 − 7200 × 7 = $37 100."),
+ N("Book 1.07 Q5","An $8350 oven was worth $4240 after 3 years. Find the depreciation per year, and the year in which its value reaches $0.",[money(1370,C,"Per year"),B(7,0,"year","","In")],"D = 4110 ÷ 3 = $1370. 8350 ÷ 1370 = 6.09, which is in the 7th year."),
+ N("Book 1.07 Q6(b,c)","Use the graph of the delivery van. Find the depreciation per year and the value after 3 years.",[money(4200,300,"Per year"),money(25200,600,"After 3 years")],"37 800 ÷ 9 = $4200 a year. After 3 years: $25 200.",{d:GVAN}),
+ N("Book Example 16","Each year the item loses $2200. Find its value at the end of the 4th year, and the total depreciation at the end of the 5th year.",[money(4400,C,"Value, year 4"),money(11000,C,"Lost by year 5")],"13 200 − 4 × 2200 = $4400. 5 × 2200 = $11 000.",{d:E16}),
+ N("Book 1.07 Q7(e)","Write the equation for the mower's value S after n years.",[B(5200,0,"S =","","start"),B(840,0,"−","n","per year")],"S = 5200 − 840n.",{d:MOW}),
+ N("Book 1.07 Q8(b)","Use the schedule. What is the value of the furniture at the end of year 3?",[money(6700)],"16 000 − 9300 = $6700. (The book's part (b) asks for year 4: $3600.)",{d:DEP}),
+ N("Book 1.07 Q9(d)","Use the graph of the vending machine. Find the depreciation per year.",[money(1600,60)],"(11 800 − 7000) ÷ 3 = $1600 per year.",{d:GVEND})],
+/* ---- 1.08 Declining-balance depreciation ---- */
+[N("Book Example 17","A BMW bought for $83 000 depreciates by 15% p.a. Find the depreciation in the 1st year, and the value after 3 years (nearest cent).",[money(12450,C,"1st year loss"),money(50972.38,C,"Value, 3 years")],"15% × 83 000 = $12 450. 83 000 × 0.85^3 = $50 972.38."),
+ N("Book Example 18(a)","A $34 500 camper trailer depreciates by 18% p.a. Find its value after 5 years."+DOL,[money(12791,D)],"34 500 × 0.82^5 = 12 790.52, about $12 791."),
+ MC("Book 1.08 Q2","An $18 340 motorcycle depreciates at 18% p.a. Find its value after 3 years, to the nearest dollar.",["$10 112","$9903","$15 038","$11 200"],0,"18 340 × 0.82^3 = $10 112."),
+ N("Book 1.08 Q3","Computers cost $18 000 and depreciate at 32% p.a. Find the value after 2 years and the depreciation in the 3rd year (nearest dollar).",[money(8323,D,"Value, 2 years"),money(2663,D,"3rd year loss")],"18 000 × 0.68^2 = $8323. 32% of 8323.20 = $2663."),
+ N("Book 1.08 Q4","A $55 000 car depreciates at 45% p.a. In which year does its value first fall below $8000?",[B(4,0,"year","","In")],"After 3 years $9150.63, after 4 years $5032.84: in the 4th year."),
+ N("Book 1.08 Q5(c)","Read the graph. Find the depreciation in the 2nd year and in the 4th year.",[money(9000,100,"2nd year"),money(5500,100,"4th year")],"39 000 − 30 000 = $9000 and 24 000 − 18 500 = $5500.",{d:GFUR}),
+ N("Book 1.08 Q6","A $110 000 machine depreciates at 30% p.a. Find its value after 3 years and after 8 years (nearest dollar).",[money(37730,D,"3 years"),money(6341,D,"8 years")],"110 000 × 0.7^3 = $37 730 and 110 000 × 0.7^8 = $6341."),
+ N("Book 1.08 Q8(a)","After 3 years a van is worth $31 300. Depreciation is 24% p.a. Find its cost, to the nearest $100.",[money(71300,1)],"31 300 ÷ 0.76^3 = 71 302, about $71 300."),
+ N("Book 1.08 Q10","A $52 500 car loses 10% at once, then 15% by the end of year 1, then 10% a year for 3 more years. Find its value after 1 year, and the total loss after 4 years (nearest cent).",[money(40162.5,C,"After 1 year"),money(23221.54,C,"Total loss")],"52 500 × 0.9 × 0.85 = $40 162.50. 40 162.50 × 0.9^3 = 29 278.46, so the loss is $23 221.54."),
+ MC("Book 1.08 Q11(b)","Which value is closest to the worth of the equipment after 4 years at 20% p.a.?",["$98 000","$61 000","$30 000","$79 000"],1,"Read the 20% curve at 4 years: about $61 000.",{d:G3C}),
+ N("Book 1.08 Q12(a)","Equipment costing $27 000 depreciates at 18% p.a. Find its value after 4 years."+CENT,[money(12207.29)],"27 000 × 0.82^4 = $12 207.29."),
+ N("Book 1.08 Q13","A $6500 computer depreciates at 40% p.a. Find the depreciation in the 1st year and in the 3rd year.",[money(2600,C,"1st year"),money(936,C,"3rd year")],"40% × 6500 = $2600. 40% × 6500 × 0.6^2 = $936."),
+ N("Book 1.08 Q14(b)","An $80 000 laser cutter is worth $7000 after 7 years. What straight-line depreciation is this, as a percentage of the cost each year? (2 decimal places)",[B(13.04,.004,"","% p.a.")],"(80 000 − 7000) ÷ 7 = 10 428.57, which is 13.04% of 80 000.")],
+/* ---- Boss: Closing Bell ---- */
+[N("Book Test 1 Q1(a)","Find the simple interest on $5200 at 2.4% p.a. for 18 months.",[money(187.2)],"5200 × 0.024 × 1.5 = $187.20."),
+ N("Book Test 1 Q2","How many years will it take $12 000 to earn $2970 at 5.5% p.a. simple interest?",[B(4.5,.001,"","years")],"2970 ÷ (12 000 × 0.055) = 4.5 years."),
+ N("Book Test 1 Q3","$10 000 earns $825 simple interest in 3 years. Find the rate p.a.",[B(2.75,.004,"","% p.a.")],"825 ÷ (10 000 × 3) = 2.75% p.a."),
+ N("Book Test 1 Q4(a)","Use the graph. Estimate the interest after 4 years and after 10 years.",[money(4500,200,"4 years"),money(11300,250,"10 years")],"About $4500 after 4 years and $11 300 after 10 years.",{d:G("Simple interest graph",[0,10],1,[0,12000],1000,"Years","Interest ($)",[line(1125,0,"#3fe08f","")])}),
+ MC("Book Test 1 Q6","$28 000 is invested for 3 years at 4.5% p.a. compounded annually. Find the future value.",["$3780","$31 780","$31 952.65","$3952.65"],2,"28 000 × 1.045^3 = $31 952.65."),
+ MC("Book Test 1 Q7","$36 000 at 4.8% p.a. compounded monthly for 5 years. Which gives the future value?",["36 000(1 + 0.048)<sup>5</sup>","36 000(1 + 0.048)<sup>60</sup>","36 000(1 + 0.004)<sup>5</sup>","36 000(1 + 0.004)<sup>60</sup>"],3,"Monthly rate 0.004 and 60 months."),
+ N("Book Test 1 Q10","$2000 earned $561.82 interest in 7 years, compounded annually. Find the rate p.a.",[B(3.6,.006,"","% p.a.")],"1 + r = seventh root of (2561.82 ÷ 2000) = 1.036."),
+ N("Book Test 1 Q11","Find the value of $5000 after 25 years at 2.5% p.a. compounded yearly."+DOL,[money(9270,D)],"5000 × 1.025^25 = 9269.72, about $9270."),
+ N("Book Test 1 Q14","3000 shares are worth $22.84 each with a dividend yield of 3.75%. Find the total dividend.",[money(2569.5)],"3000 × 22.84 × 0.0375 = $2569.50."),
+ N("Book Test 1 Q16(c)","A share with market value $30.89 pays a 96c dividend. Find the dividend yield, to 2 decimal places.",[B(3.11,.004,"","%")],"0.96 ÷ 30.89 × 100% = 3.11%."),
+ N("Book Test 1 Q19","A $7600 item is worth $1525 after 4 years of straight-line depreciation. Find the depreciation per year.",[money(1518.75)],"(7600 − 1525) ÷ 4 = $1518.75."),
+ MC("Book Test 1 Q22","A $25 000 oven depreciates at 28% p.a. Find its value after 3 years, to the nearest dollar.",["$548","$15 669","$12 301","$9331"],3,"25 000 × 0.72^3 = $9331."),
+ N("Book Test 1 Q23(d)","The graph shows a $40 000 item depreciating at 18% p.a. Use the formula to find its value after 8 years."+DOL,[money(8177,1)],"40 000 × 0.82^8 = 8176.56, so $8177 to the nearest dollar (the book key prints $8176; both are accepted).",{d:G40}),
+ N("Book Sample HSC (a,b)","$15 000 is invested for 4 years at 4.5% p.a. Find the interest compounded yearly, and how much MORE is earned if compounded monthly (nearest cent).",[money(2887.77,C,"Yearly interest"),money(64.44,C,"Extra if monthly")],"15 000 × 1.045^4 − 15 000 = $2887.77. Monthly interest $2952.21, which is $64.44 more.")]
+];
+
+const LEVELS=[
+ {sec:"1.01",nm:"Interest Desk",ds:"Simple interest",c:"#3fe08f"},
+ {sec:"1.02",nm:"Chart Room",ds:"Simple interest graphs",c:"#59c8ff"},
+ {sec:"1.03",nm:"Compound Vault",ds:"Compound interest",c:"#f5c542"},
+ {sec:"1.04",nm:"Price Watch",ds:"Inflation and appreciation",c:"#ff8a65"},
+ {sec:"1.05",nm:"Broker's Booth",ds:"Investing in shares",c:"#c59bff"},
+ {sec:"1.06",nm:"Ticker Board",ds:"Share tables and graphs",c:"#5ef0d0"},
+ {sec:"1.07",nm:"Asset Ledger",ds:"Straight-line depreciation",c:"#ffd166"},
+ {sec:"1.08",nm:"Falling Market",ds:"Declining-balance depreciation",c:"#ff6b6b"},
+ {sec:"Boss",nm:"Closing Bell",ds:"Whole chapter, 10 minutes",c:"#ff4fa3"}];
+const NL=LEVELS.length,BOSS=NL-1,START=10000,BOSSTIME=600000;
+const MAXES=MX.map(l=>l.length*100);
+const $=id=>document.getElementById(id);
+const fmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+
+/* ---------- answers ---------- */
+function parseAns(s){
+  s=String(s).trim().toLowerCase().replace(/[−–—]/g,"-");
+  let m=s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);if(m&&+m[3])return +m[1]+m[2]/m[3];
+  s=s.replace(/per\s*annum|p\.\s*a\.?|years?|yrs?|months?|weeks?|cents?|shares?/g,"").replace(/[\s,$%]/g,"").replace(/c$/,"");
+  if(/^-?(\d+(\.\d*)?|\.\d+)$/.test(s))return parseFloat(s);
+  m=s.match(/^(\d+)\/(\d+)$/);if(m&&+m[2])return m[1]/m[2];
+  return NaN}
+// returns "ok" | "wrong" | "blank" | "bad"
+function check(it,vals){
+  if(vals.some(v=>String(v).trim()===""))return"blank";
+  const v=vals.map(parseAns);if(v.some(x=>Number.isNaN(x)))return"bad";
+  return it.f.every((b,i)=>Math.abs(v[i]-b[1])<=b[2]+1e-7)?"ok":"wrong"}
+const plainNum=v=>{const s=String(+v.toFixed(2)),p=s.split(".");const i=p[0].length>4||Math.abs(v)>=10000?p[0].replace(/\B(?=(\d{3})+(?!\d))/g," "):p[0];
+  return p.length>1?i+"."+(p[1]+"0").slice(0,2):i};
+const shownBox=b=>`${b[0]?b[0]+": ":""}${b[3]}${b[3].endsWith("=")?" ":""}${plainNum(b[1])}${b[4]?(b[4][0]==="%"?"":" ")+b[4]:""}`;
+const shown=it=>it.o?it.o[it.a]:it.f.map(shownBox).join(it.f[0][3]==="S ="?" ":"; ");
+
+/* ---------- state, sound ---------- */
+const S={lv:[],sound:false};
+function fixLv(a){return Array.from({length:NL},(_,i)=>a&&a[i]&&typeof a[i].score==="number"?a[i]:{score:0,res:{}})}
+S.lv=fixLv();
+function save(){try{localStorage.setItem("tradingfloor12ch1",JSON.stringify({lv:S.lv}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem("tradingfloor12ch1")||"null");if(o)S.lv=fixLv(o.lv)}catch(e){}}
+const total=()=>S.lv.reduce((s,l)=>s+l.score,0);
+const portfolio=()=>START+total()*10;
+let shownVal=START,anim=0;
+function updScore(now){const to=portfolio(),from=shownVal,t0=performance.now();cancelAnimationFrame(anim);
+  const step=t=>{const p=now?1:Math.min(1,(t-t0)/700);shownVal=from+(to-from)*p;$("score").textContent="Portfolio $"+fmt(shownVal);if(p<1)anim=requestAnimationFrame(step)};step(t0+(now?1e9:0))}
+let AC=null;
+function tone(f,dur,type,vol,when){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+const SFX={click:()=>tone(700,.05,"triangle",.05),good:()=>{tone(988,.08,"square",.05);tone(1319,.3,"square",.05,.09)},
+  bad:()=>{tone(220,.18,"sawtooth",.06);tone(150,.35,"sawtooth",.06,.16)},bell:()=>[0,.18,.36].forEach(w=>{tone(1568,.4,"triangle",.09,w);tone(2093,.3,"sine",.05,w)})};
+
+/* ---------- SVG drawing ---------- */
+const T=(x,y,s,o)=>{o=o||{};return`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${o.c||"#9fb0c6"}" font-size="${o.s||13}" text-anchor="${o.a||"middle"}" font-family="Arial" ${o.b?'font-weight="bold"':""} ${o.r?`transform="rotate(${o.r} ${x} ${y})"`:""}>${s}</text>`};
+const Ln=(a,b,c,d,col,w,ex)=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" stroke="${col}" stroke-width="${w||1}" ${ex||""}/>`;
+function graphSVG(g){const W=758,H=534,L=86,R=36,Tp=58,B=56,[x0,x1]=g.xr,[y0,y1]=g.yr;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=y=>H-B-(y-y0)/(y1-y0)*(H-Tp-B);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" data-graph="1">`+T(W/2,30,g.t,{c:"#f5c542",s:19,b:1});
+  const nx=Math.round((x1-x0)/g.xs),ny=Math.round((y1-y0)/g.ys);
+  for(let i=0;i<=nx;i++){const x=x0+i*g.xs;s+=Ln(X(x),Y(y0),X(x),Y(y1),"#1f3350")+T(X(x),H-B+19,+x.toFixed(2))}
+  for(let j=0;j<=ny;j++){const y=y0+j*g.ys;s+=Ln(X(x0),Y(y),X(x1),Y(y),"#1f3350")+T(L-9,Y(y)+4,y>=10000?fmt(y):y,{a:"end"})}
+  // minor lines half way, to help reading
+  for(let i=0;i<nx;i++)s+=Ln(X(x0+(i+.5)*g.xs),Y(y0),X(x0+(i+.5)*g.xs),Y(y1),"#14243a");
+  for(let j=0;j<ny;j++)s+=Ln(X(x0),Y(y0+(j+.5)*g.ys),X(x1),Y(y0+(j+.5)*g.ys),"#14243a");
+  s+=Ln(X(x0),Y(y0),X(x1),Y(y0),"#cfd8e6",2)+Ln(X(x0),Y(y0),X(x0),Y(y1),"#cfd8e6",2)+T((L+W-R)/2,H-14,g.xl,{c:"#cfd8e6",s:15})+T(20,(Tp+H-B)/2,g.yl,{c:"#cfd8e6",s:15,r:-90});
+  (g.ls||[]).forEach(l=>{let p=l.p;if(!p){p=[];const e=l.x1||x1;for(let i=0;i<=120;i++){const x=x0+(e-x0)*i/120,y=l.fn(x);if(y<=y1+1e-9&&y>=y0-1e-9)p.push([x,y])}}
+    s+=`<polyline fill="none" stroke="${l.col}" stroke-width="3" points="${p.map(q=>X(q[0]).toFixed(1)+","+Y(q[1]).toFixed(1)).join(" ")}"/>`;
+    if(l.lab){const q=p[p.length-1];s+=T(X(q[0])-6,Y(q[1])-9,l.lab,{c:l.col,s:15,b:1,a:"end"})}});
+  (g.pts||[]).forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="#fff" stroke="#05080d" stroke-width="2"/>`;if(p[2]){const end=p[0]>x1-(x1-x0)*.06;s+=T(X(p[0])+(end?-4:p[0]===x0?8:4),Y(p[1])-10,p[2],{c:"#fff",b:1,a:end?"end":"start"})}});
+  return s+"</svg>"}
+function tableHTML(t){return`<div class="dhead">${t.t}</div><table class="dtab"><tr>${t.h.map(h=>`<th>${h}</th>`).join("")}</tr>${t.r.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`}
+// candlestick chart of the day's trades
+function marketSVG(hist,slots,title,col){const W=758,H=534;let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  for(let i=1;i<8;i++)s+=Ln(0,i*66,W,i*66,"#10213a")+Ln(i*95,0,i*95,H,"#10213a");
+  s+=T(24,42,title,{c:col,s:24,b:1,a:"start"})+T(24,66,"Today's trades: one candle for each answer",{s:14,a:"start"});
+  let v=0;const c=[];hist.forEach(h=>{const o=v;v+=h==="first"?2:h==="later"?1:-1;c.push([o,v,h])});
+  const lo=Math.min(0,...c.map(k=>k[1]))-1,hi=Math.max(slots*2*.6,...c.map(k=>k[1]))+1,Y=y=>430-(y-lo)/(hi-lo)*320,dx=690/slots;
+  for(let i=0;i<slots;i++){const x=34+dx*(i+.5),k=c[i];
+    if(k){const col2=k[2]==="missed"?"#ff6b6b":k[2]==="first"?"#3fe08f":"#f5c542",a=Y(Math.max(k[0],k[1])),b=Y(Math.min(k[0],k[1]));
+      s+=Ln(x,a-12,x,b+12,col2,2)+`<rect x="${x-Math.min(14,dx*.3)}" y="${a}" width="${Math.min(28,dx*.6)}" height="${Math.max(4,b-a)}" fill="${col2}" rx="2"/>`}
+    else s+=`<rect x="${x-Math.min(14,dx*.3)}" y="${Y(v)-12}" width="${Math.min(28,dx*.6)}" height="24" fill="none" stroke="#2a4064" stroke-dasharray="4 4"/>`}
+  // trading desk
+  s+=`<rect x="0" y="476" width="${W}" height="58" fill="#0d1a2c"/>`+Ln(0,476,W,476,"#2a4064",2);
+  for(let i=0;i<5;i++){const x=70+i*155;s+=`<rect x="${x}" y="484" width="74" height="34" rx="4" fill="#02060b" stroke="#3b5274"/><polyline fill="none" stroke="${i%2?"#ff6b6b":"#3fe08f"}" stroke-width="2" points="${x+6},${510} ${x+22},${498+i*2} ${x+38},${506} ${x+54},${494} ${x+68},${i%2?508:490}"/>
+    <circle cx="${x+104}" cy="496" r="9" fill="#5b7398"/><path d="M${x+88} 534 q0 -28 16 -28 q16 0 16 28z" fill="#3b5274"/>`}
+  return s+"</svg>"}
+
+/* ---------- screens ---------- */
+let SC={L:0,i:0,hist:[],it:null},RUN=null;
+function show(id){document.querySelectorAll(".screen").forEach(e=>e.classList.toggle("on",e.id===id))}
+function stars(L){const s=S.lv[L].score,m=L===BOSS?MX[L].length*100:MAXES[L];return s>=.9*m?3:s>=.6*m?2:s>0?1:0}
+const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
+function icon(i,c){let s=`<svg width="120" height="84" viewBox="0 0 120 84"><rect x="6" y="4" width="108" height="68" rx="6" fill="#02060b" stroke="${c}" stroke-width="2"/><rect x="50" y="72" width="20" height="8" fill="${c}"/><rect x="34" y="79" width="52" height="4" fill="${c}"/>`;
+  const P=(p,col)=>`<polyline fill="none" stroke="${col||c}" stroke-width="3" points="${p}"/>`;
+  const bars=h=>h.map((v,k)=>`<rect x="${20+k*17}" y="${64-v}" width="11" height="${v}" fill="${c}"/>`).join("");
+  s+=[P("16,62 44,48 72,34 104,18"),P("16,62 104,14")+P("16,62 104,44","#cfd8e6"),P("16,60 36,56 56,50 74,40 90,28 104,12"),bars([14,20,27,35,45]),
+    `<circle cx="60" cy="38" r="24" fill="none" stroke="${c}" stroke-width="3"/>`+T(60,48,"$",{c,s:28,b:1}),P("16,50 28,30 40,44 52,20 66,52 78,36 90,42 104,18"),P("16,16 104,62"),P("16,14 30,34 46,46 64,54 84,59 104,62"),
+    `<path d="M60 14 q22 0 22 30 l8 12 h-60 l8 -12 q0 -30 22 -30z" fill="${c}"/><circle cx="60" cy="62" r="6" fill="${c}"/>`][i];
+  return s+"</svg>"}
+function showMap(){clearFx();RUN=null;show("map");const P=$("desks");P.innerHTML="";
+  LEVELS.forEach((l,i)=>{const d=document.createElement("div");d.className="desk";d.style.setProperty("--c",l.c);
+    const x=i<5?30+i*248:154+(i-5)*248,y=i<5?92:364;d.style.left=x+"px";d.style.top=y+"px";
+    d.innerHTML=icon(i,l.c)+`<div class="day">${i===BOSS?"FINAL BELL":"DAY "+(i+1)+" · "+l.sec}</div><div class="nm">${l.nm}</div><div class="ds">${l.ds}</div><div class="st">${starStr(stars(i))}</div>`;
+    d.onclick=()=>{SFX.click();startLevel(i)};P.appendChild(d)})}
+function startLevel(L){show("play");RUN={L,i:0,hist:[],score:0,streak:0,right:0,t0:0,over:false,go:L!==BOSS};$("stamp").className="";
+  if(L===BOSS)bossIntro();else question()}
+function news(h){$("news").innerHTML=h}
+function bossIntro(){$("term").innerHTML=marketSVG([],MX[BOSS].length,"Closing Bell","#ff4fa3");
+  news(`<b>Closing Bell.</b> ${MX[BOSS].length} trades from the whole chapter in 10 minutes. One try each. A streak of right answers adds a bonus.`);
+  $("panel").innerHTML=`<h4>Boss round</h4><div class="q">The market is about to close. Keep your calculator ready. The clock starts when you press the button.</div>
+    <button class="big" id="bgo" style="margin-top:6px">Start the clock</button><div class="q" style="margin-top:22px;font-size:16px;color:#9fb0c6">Best points so far: ${S.lv[BOSS].score}</div>`;
+  $("panel").onkeydown=null;$("bgo").onclick=()=>{SFX.bell();RUN.go=true;RUN.t0=performance.now();question()}}
+function clock(){const e=$("clock");if(!e||!RUN||RUN.L!==BOSS||!RUN.go||RUN.over)return;const left=Math.max(0,BOSSTIME-(performance.now()-RUN.t0));
+  e.textContent="Time "+Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0");if(left<=0)endLevel()}
+setInterval(clock,250);
+function stamp(txt,col){const s=$("stamp");s.textContent=txt;s.style.color=col;s.className="";void s.offsetWidth;s.className="go"}
+function coins(n){for(let i=0;i<6;i++){const c=document.createElement("div");c.className="coin";c.textContent=i?"$":"+$"+fmt(n);c.style.left=(180+i*90+Math.random()*30)+"px";c.style.top=(420+Math.random()*60)+"px";c.style.animationDelay=(i*.06)+"s";$("play").appendChild(c);setTimeout(()=>c.remove(),1800)}}
+function drawTerm(){const it=SC.it,L=RUN.L,d=it.d,t=$("term");
+  if(d&&d.g)t.innerHTML=graphSVG(d.g);else if(d&&d.tb)t.innerHTML=tableHTML(d.tb);else t.innerHTML=marketSVG(RUN.hist,MX[L].length,LEVELS[L].nm,LEVELS[L].c)}
+function clearFx(){$("stamp").className="";document.querySelectorAll(".coin").forEach(c=>c.remove())}
+function question(){clearFx();const L=RUN.L,i=RUN.i,list=MX[L],it=list[i],N=list.length,boss=L===BOSS;SC={L,i,it,done:false,tries:0};drawTerm();
+  news(`<b>${boss?"Closing Bell":"Day "+(L+1)+" · "+LEVELS[L].nm}</b> · trade ${i+1} of ${N}${boss?` · <b id="clock"></b> · streak ${RUN.streak} · points ${RUN.score}`:""}<br>${it.o?"Choose the right answer. One try only.":boss?"Type your answer, then press Enter. One try only.":"Type your answer, then press Enter. Two tries; $ and % signs are optional."}`);clock();
+  const body=it.o?`<div id="opts"></div>`:`<div class="tpl">${it.f.map((b,k)=>`<div class="line${b[0]?"":" nl"}">${b[0]?`<span class="lab">${b[0]}</span>`:""}<span>${b[3]}</span><input class="bx" data-i="${k}" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="${b[0]||"answer"}"><span>${b[4]}</span></div>`).join("")}</div>`;
+  const P=$("panel");P.innerHTML=`<h4>${LEVELS[L].sec} · ${i+1} of ${N} <span class="tag">${it.s}</span></h4><div class="q">${it.q.replace(/(\d) (?=\d{3})/g,"$1\u00a0")}</div>${body}
+    <div class="row">${it.o?"":`<button class="btn" id="chk">Trade</button>`}<button class="btn alt" id="nxt" style="display:none">${i+1<N?"Next trade":"Close the day"}</button></div><div class="fb" id="fbk"></div>`;
+  P.scrollTop=0;
+  if(it.o){const ord=it.o.map((_,j)=>j);for(let k=ord.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ord[k],ord[j]]=[ord[j],ord[k]]}
+    const btn=[];ord.forEach(j=>{const b=document.createElement("button");b.className="opt";b.innerHTML=it.o[j];b.dataset.j=j;btn[j]=b;$("opts").appendChild(b);
+      b.onclick=()=>{if(SC.done)return;const ok=j===it.a;b.classList.add(ok?"right":"wrong");btn[it.a].classList.add("right");finish(ok?"first":"missed")}})}
+  else{$("chk").onclick=()=>submit();const f=P.querySelector(".bx");if(f)f.focus({preventScroll:true})}
+  let last=0;P.onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();if(e.repeat)return;const now=performance.now();if(now-last<350)return;last=now;
+    if(SC.done){const n=$("nxt");if(n)n.click()}else if(it.o){if(e.target.classList.contains("opt"))e.target.click()}
+    else{const bx=[...P.querySelectorAll(".bx")],k=bx.indexOf(e.target);if(k>=0&&bx.some(b=>!b.value.trim())){const nx=bx.find(b=>!b.value.trim());nx.focus()}else submit()}}}
+function fb(kind,h){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=h;try{f.scrollIntoView({block:"nearest"})}catch(e){}}
+function submit(){if(SC.done)return;const it=SC.it;const bx=[...$("panel").querySelectorAll(".bx")],r=check(it,bx.map(b=>b.value));
+  if(r==="blank"){fb("info","Fill in every box first.");return}
+  if(r==="bad"){fb("info","Type a number, for example 1250, $1 250.50 or 4.5%.");return}
+  SC.tries++;
+  if(r==="ok"){finish(SC.tries===1?"first":"later");return}
+  if(SC.tries<2&&RUN.L!==BOSS){SFX.bad();stamp("MARKET DIP","#ff6b6b");fb("bad","<b>Not yet.</b> Check your working and the rounding, then trade once more.");return}
+  finish("missed")}
+function finish(st){SC.done=true;const it=SC.it,L=RUN.L,boss=L===BOSS;
+  $("panel").querySelectorAll(".bx,.opt").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+  let pts=st==="first"?100:st==="later"?50:0;
+  if(boss){if(st==="first"){RUN.streak++;pts=RUN.streak>=3?150:100}else RUN.streak=0}
+  RUN.hist.push(st);RUN.score+=pts;if(st!=="missed")RUN.right++;
+  if(!boss){const lv=S.lv[L],old=lv.res[SC.i];if(!old||old.score<pts){lv.res[SC.i]={score:pts,status:st,tag:it.s};lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0)}}
+  else{const lv=S.lv[L];if(st!=="first")lv.res[SC.i]={score:0,status:st,tag:it.s};else delete lv.res[SC.i];lv.score=Math.max(lv.score,RUN.score)}
+  save();updScore();
+  if(st==="missed"){SFX.bad();stamp("MARKET DIP","#ff6b6b");fb("bad",`<b>Trade lost.</b> The answer is ${shown(it)}.<br>${it.w}`)}
+  else{SFX.good();stamp("TRADE FILLED","#3fe08f");coins(pts*10);fb("good",`<b>Profit!</b> ${it.w}`)}
+  if(!it.d)drawTerm();
+  const n=$("nxt");n.style.display="";n.focus({preventScroll:true});n.onclick=()=>{SFX.click();RUN.i++;if(RUN.i<MX[L].length)question();else endLevel()};
+  $("fbk").scrollIntoView({block:"nearest"})}
+function endLevel(){const L=RUN.L,boss=L===BOSS;RUN.over=true;clearFx();SFX.bell();$("panel").onkeydown=null;
+  if(boss){S.lv[L].score=Math.max(S.lv[L].score,RUN.score);save();updScore()}
+  $("term").innerHTML=marketSVG(RUN.hist,MX[L].length,"Market closed","#f5c542");
+  news(`<b>${LEVELS[L].nm}: market closed.</b> Your statement has been updated.`);
+  const pts=S.lv[L].score;
+  $("panel").innerHTML=`<h4>${boss?"Closing Bell":"Day "+(L+1)+" complete"}</h4><div class="q" id="final">${boss?"This run":"Points"}: <b style="color:#3fe08f;font-size:32px">${boss?RUN.score:pts}</b>${boss?"":" / "+MAXES[L]}<br>
+    ${RUN.right} of ${MX[L].length} trades won${boss?`<br>Best: ${pts}`:""}<br><span style="font-size:44px;color:#f5c542;letter-spacing:8px">${starStr(stars(L))}</span><br>Portfolio: $${fmt(portfolio())}</div>
+    <div class="row"><button class="btn" id="nx">${boss?"Trading statement":"Next day"}</button><button class="btn alt" id="rp">Replay</button><button class="btn alt" id="mp">Exchange floor</button></div>`;
+  $("nx").onclick=()=>{SFX.click();if(boss)showReport();else startLevel(L+1)};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()}}
+function rank(){const p=total()/(MAXES.reduce((a,b)=>a+b,0));return p>=.9?"Floor Legend":p>=.7?"Senior Broker":p>=.45?"Trader":p>=.2?"Junior Dealer":"Intern"}
+function showReport(){RUN=null;show("report");
+  const rows=LEVELS.map((l,i)=>`<tr><td>${i===BOSS?"Boss":"Day "+(i+1)+" · "+l.sec} ${l.nm}</td><td>${S.lv[i].score}${i===BOSS?" (best)":" / "+MAXES[i]}</td><td style="color:#f5c542">${starStr(stars(i))}</td></tr>`).join("");
+  const rev=[];S.lv.forEach((lv,L)=>Object.values(lv.res).forEach(r=>{if(r.status!=="first")rev.push(`${r.tag} <span style="color:${r.status==="missed"?"#ff9b9b":"#f5c542"}">(${r.status==="missed"?"missed":"second try"})</span>`)}));
+  $("repbox").innerHTML=`<h3>Trading statement</h3><table><tr><th>Desk</th><th>Points</th><th>Stars</th></tr>${rows}<tr><th>Portfolio value</th><th>$${fmt(portfolio())}</th><th></th></tr></table>
+    <div class="rank">Rank: ${rank()}</div><div class="rev"><b>Worth another look:</b> ${rev.length?rev.join(", "):"nothing yet."}</div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="rmap">Exchange floor</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";b.style.background="#8a2f3a";return}
+    S.lv=fixLv();save();updScore(true);showReport()}}
+
+/* ---------- boot ---------- */
+(function(){const st=[["SIMPLE",1],["COMPOUND",1],["CPI",1],["SHARES",0],["YIELD",1],["DEPREC",0],["ASX",1],["BOND",0],["GOLD",1],["BHP",0],["WES",0],["CBA",1]];
+  const one=st.map((s,i)=>`${s[0]} <span class="${s[1]?"u":"d"}">${s[1]?"▲":"▼"}${((i*37%19)/10+.2).toFixed(1)}%</span> &nbsp;&nbsp; `).join("");$("tape").innerHTML=one+one+one+one;
+  let a=`<svg width="1280" height="688" viewBox="0 0 1280 688">`;for(let i=0;i<32;i++){const h=60+((i*53)%140),x=i*40+6,up=(i*7)%5>1;a+=Ln(x+10,660-h-20,x+10,660,up?"#1d5c43":"#5c2a33",2)+`<rect x="${x}" y="${660-h}" width="20" height="${h-12}" fill="${up?"#1d5c43":"#5c2a33"}"/>`}
+  $("titleart").innerHTML=a+"</svg>"})();
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();load();updScore(true);
+$("start").onclick=()=>{SFX.bell();showMap()};$("tomap").onclick=()=>{SFX.click();showMap()};$("torep").onclick=()=>{SFX.click();showReport()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+window.CL={MX,MAXES,LEVELS,S,check,parseAns,shown,startLevel,showMap,showReport,
+  jump:(L,i)=>{startLevel(L);if(L===BOSS){RUN.go=true;RUN.t0=performance.now()}RUN.i=i;question()},run:()=>RUN};
+</script>
+</body>
+</html>

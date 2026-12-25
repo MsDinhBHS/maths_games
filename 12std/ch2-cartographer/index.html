@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartographer's Expedition · Chapter 2 Ratios and scales</title>
+<meta name="claude:search" content="A map-making expedition maths game for Chapter 2 Ratios, scale drawings and plans, Year 12 Mathematics Standard 2.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#1d2b30;font-family:Georgia,"Times New Roman",serif;color:#3b2a14;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#f6ebca,#e3cd96 70%,#c4a567)}
+#top{position:absolute;left:0;top:0;width:1280px;height:58px;display:flex;align-items:center;gap:12px;padding:0 20px;background:#4a3418;color:#f6ebca}
+#top .logo{font-size:23px;font-weight:bold;letter-spacing:2px;font-variant:small-caps}
+#top .sub{font-size:14px;color:#d9c58f}
+#top .grow{flex:1}
+#score{font-size:19px;color:#ffd66b;min-width:150px;text-align:right}
+button{font-family:inherit;cursor:pointer;color:#3b2a14}
+.tbtn{background:#f0e2b8;border:2px solid #b39a66;border-radius:8px;padding:6px 12px;font-size:15px}
+.go{background:#a8322d;color:#fff6dc;border:2px solid #6d1d19;border-radius:10px;padding:12px 30px;font-size:21px;font-weight:bold}
+.go:hover{background:#bd403a}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;background:#4a3418;color:#e8d6a4}
+.screen{position:absolute;left:0;top:58px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+#title{text-align:center}
+#title h1{font-size:60px;margin-top:6px;font-variant:small-caps;letter-spacing:3px;color:#4a3418}
+#title p{font-size:20px;margin:6px auto 12px;max-width:820px;line-height:1.45}
+#hero svg{width:680px;height:380px;display:block;margin:0 auto 14px}
+#isle{position:absolute;left:0;top:0;width:1280px;height:716px}
+.region{position:absolute;width:250px;min-height:128px;background:#f8efd2ee;border:3px solid;border-radius:14px;padding:9px 12px;text-align:left;box-shadow:0 5px 12px #0004}
+.region:hover{transform:translateY(-3px);background:#fffbe9}
+.region b{display:block;font-size:19px}
+.region small{display:block;font-size:13px;line-height:1.35;margin:2px 0}
+.region .st{font-size:20px;color:#b8860b;letter-spacing:3px}
+.region .pt{float:right;font-size:13px;margin-top:6px}
+#left{position:absolute;left:18px;top:14px;width:680px;height:690px}
+#sheet{width:680px;height:462px;background:#f4e8c6;border:4px double #7d6236;border-radius:8px;padding:6px;box-shadow:0 5px 14px #0003}
+#sheet svg{width:100%;height:100%;display:block}
+#trail{margin-top:12px;width:680px;height:214px;background:#b9d6d6;border:4px double #7d6236;border-radius:8px;overflow:hidden}
+#trail svg{width:100%;height:100%;display:block}
+#tok{transition:transform .8s ease-in-out}
+#panel{position:absolute;left:716px;top:14px;width:546px;height:690px;background:#fbf4dc;border:2px solid #b39a66;border-radius:12px;padding:16px 20px;overflow-y:auto;box-shadow:0 5px 14px #0003}
+#hd{display:flex;justify-content:space-between;font-size:14px;color:#7d6236;border-bottom:1px solid #d9c58f;padding-bottom:6px}
+#src{display:inline-block;margin-top:10px;background:#4a3418;color:#f6ebca;border-radius:6px;padding:2px 9px;font-size:13px}
+#q{font-size:21px;line-height:1.45;margin:10px 0 14px}
+.fld{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fld label{width:190px;text-align:right;font-size:16px}
+.fld input{width:230px;font:22px Arial,sans-serif;padding:7px 10px;border:2px solid #8a6d3b;border-radius:8px;background:#fff;color:#222}
+.opt{display:block;width:100%;text-align:left;margin-bottom:9px;padding:11px 14px;font-size:19px;background:#fff;border:2px solid #8a6d3b;border-radius:9px}
+.opt.right{background:#cfe8b8;border-color:#3f7a22}.opt.wrong{background:#f4c4bd;border-color:#a8322d}
+.hint{font-size:14px;color:#7d6236;margin-bottom:10px}
+#fbk{margin:12px 0;border-radius:10px;padding:11px 14px;font-size:17px;line-height:1.45;display:none}
+#fbk.on{display:block}
+#fbk.good{background:#dcefc8;border:2px solid #5d8f3a}
+#fbk.bad{background:#f8d5cd;border:2px solid #a8322d}
+#fbk.note{background:#fdeebb;border:2px solid #c99a2e}
+#lant{font-size:15px;color:#a8322d;font-weight:bold}
+#sum{text-align:center}
+#sum h2{font-size:42px;margin:24px 0 8px;font-variant:small-caps}
+#sum .big{font-size:52px;color:#b8860b;letter-spacing:8px}
+#sum table{margin:8px auto;border-collapse:collapse;font-size:17px;min-width:720px}
+#sum td,#sum th{border-bottom:1px solid #b39a66;padding:4px 14px;text-align:left}
+#sum p{font-size:20px;margin:8px}
+#sum button{margin:10px 8px}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="top"><span class="logo">Cartographer's Expedition</span><span class="sub">12 Standard 2 · Chapter 2 Ratios and scales</span><span class="grow"></span>
+<button class="tbtn" id="snd" type="button">Sound: off</button><button class="tbtn" id="tomap" type="button">Island map</button><button class="tbtn" id="torep" type="button">Logbook</button><span id="score"></span></div>
+<div class="screen on" id="title"><h1>Cartographer's Expedition</h1>
+<p>An unknown island, an empty chart. Explore seven regions, one for each section of the chapter, then face the Lost Citadel. Every correct answer draws more of your map.</p>
+<div id="hero"></div><button class="go" id="start" type="button">Set sail</button></div>
+<div class="screen" id="map"><div id="isle"></div><div id="cards"></div></div>
+<div class="screen" id="play"><div id="left"><div id="sheet"></div><div id="trail"></div></div>
+<div id="panel"><div id="hd"><span id="where"></span><span id="lant"></span></div><span id="src"></span><div id="q"></div><div id="ans"></div><div id="fbk"></div><button class="go" id="chk" type="button">Check</button> <button class="go" id="nxt" type="button">Next</button></div></div>
+<div class="screen" id="sum"></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 12 Mathematics Standard 2</div>
+</div>
+<script>
+"use strict";
+/* ===== MISSION DATA: 12 Standard 2, Chapter 2 Ratios, scale drawings and plans ===== */
+/* ---------- diagram helpers ---------- */
+const INK="#4a3418",RED="#a8322d",SEA="#9cc7cf",LAND="#d9c58f",GRN="#8fae6b";
+const SVG=(w,h,b)=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">${b}</svg>`;
+const T=(x,y,s,o)=>{o=o||{};return`<text x="${x}" y="${y}" font-size="${o.s||19}" text-anchor="${o.a||"middle"}" fill="${o.c||INK}" ${o.b?'font-weight="bold"':""} ${o.r?`transform="rotate(${o.r} ${x} ${y})"`:""} stroke="#f4e8c6" stroke-width="4" paint-order="stroke">${s}</text>`};
+const LN=(x1,y1,x2,y2,o)=>{o=o||{};return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c||INK}" stroke-width="${o.w||2}" ${o.d?'stroke-dasharray="7 5"':""}/>`};
+const PG=(p,f,o)=>`<polygon points="${p.map(q=>q.join(",")).join(" ")}" fill="${f||"none"}" stroke="${o||INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const RC=(x,y,w,h,f,s)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f||"none"}" stroke="${s||INK}" stroke-width="2"/>`;
+const CIR=(x,y,r,f,s)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s||"none"}" stroke-width="2"/>`;
+/* offset survey: stations measured along a traverse line from the first end */
+function OFF(o){const hz=o.hz,W=640,H=hz?330:440,len=o.len,maxR=Math.max(0,...o.off.filter(q=>q[1]>0).map(q=>q[2])),maxL=Math.max(0,...o.off.filter(q=>q[1]<0).map(q=>q[2]));
+ const along=(hz?W-90:H-60),across=(hz?H-70:W-120),k=along/len,c=Math.min(across/(maxR+maxL),hz?k*1.4:k*2.2);
+ const cx=hz?0:W/2-(maxR-maxL)*c/2, cy=hz?H/2-(maxR-maxL)*c/2:0;
+ const P=(d,off)=>hz?[45+d*k,cy+off*c]:[cx+off*c,30+d*k];
+ const O=o.off.slice().sort((a,b)=>a[0]-b[0]),A=P(0,0),B=P(len,0);
+ const right=O.filter(q=>q[1]>0).map(q=>P(q[0],q[2])),left=O.filter(q=>q[1]<0).map(q=>P(q[0],-q[2])).reverse();
+ let s=PG([A,...right,B,...left],"#c9d39a")+LN(...A,...B,{c:RED,w:2});
+ for(const q of O){const e=P(q[0],q[1]*q[2]),f=P(q[0],0),m=P(q[0],q[1]*q[2]/2);s+=LN(...f,...e);
+  const u=hz?[10,q[1]*10]:[q[1]*10,10];s+=`<path d="M${f[0]+u[0]} ${f[1]} v${u[1]} h${-u[0]}" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
+  s+=T(m[0]+(hz?16:0),m[1]+(hz?5:-6),q[2]);
+  if(q[3])s+=T(e[0]+(hz?0:q[1]*16),e[1]+(hz?q[1]*(q[1]>0?18:8)+ (q[1]>0?4:0):6),q[3],{b:1});
+  if(q[4])s+=T(f[0]-(hz?0:q[1]*14),f[1]+(hz?-q[1]*10+5:6),q[4],{b:1,c:RED})}
+ const st=[0,...O.map(q=>q[0]),len].filter((v,i,a)=>a.indexOf(v)===i);
+ for(let i=1;i<st.length;i++){const m=P((st[i-1]+st[i])/2,0);s+=hz?T(m[0],m[1]-7,st[i]-st[i-1],{c:RED}):T(m[0]-((st[i]-st[i-1])*k<34?28:4),m[1]+6,st[i]-st[i-1],{c:RED,a:"end"})}
+ if(o.ends){s+=T(A[0]-(hz?18:0),A[1]-(hz?-6:8),o.ends[0],{b:1})+T(B[0]+(hz?18:0),B[1]+(hz?6:22),o.ends[1],{b:1})}
+ return SVG(W,H,s)}
+/* trapezoidal rule strips: widths across, h apart */
+function TRAP(h,v,u,o){o=o||{};const W=640,H=340,n=v.length-1,x=i=>60+i*(520/n),m=Math.max(...v),Y=d=>260-d*(200/m);
+ let p=`M${x(0)} 260 L${x(0)} ${Y(v[0])}`;for(let i=1;i<=n;i++){const mx=(x(i-1)+x(i))/2,bump=(i%2?-16:-6);p+=` Q${mx} ${Math.min(Y(v[i-1]),Y(v[i]))+bump+Math.abs(Y(v[i])-Y(v[i-1]))/3} ${x(i)} ${Y(v[i])}`}
+ let s=`<path d="${p} L${x(n)} 260 Z" fill="${o.f||SEA}" stroke="${INK}" stroke-width="2.5"/>`;
+ v.forEach((d,i)=>{if(i>0&&i<n)s+=LN(x(i),260,x(i),Y(d),{d:1});s+=T(x(i)+(i===n?24:-4),d?Y(d)-9:252,d+" "+u,{s:18})});
+ for(let i=0;i<n;i++){s+=LN(x(i)+3,285,x(i+1)-3,285)+LN(x(i),278,x(i),292)+LN(x(i+1),278,x(i+1),292)+T((x(i)+x(i+1))/2,310,h+" "+u)}
+ if(o.t)s+=T(320,26,o.t,{b:1});return SVG(W,H,s)}
+/* scale bar */
+function BAR(labels,unit,note){const n=labels.length-1,w=520/n;let s="";for(let i=0;i<n;i++)s+=RC(50+i*w,100,w,22,i%2?"#f4e8c6":INK);
+ labels.forEach((l,i)=>s+=T(50+i*w,88,l));s+=T(605,118,unit,{a:"middle"})+T(320,175,note,{c:RED});return SVG(640,220,s)}
+/* measured line on a sketch map */
+function MEAS(name,cm,note,kind){let s=RC(20,20,600,260,kind==="water"?SEA:"#e6d7a6");
+ s+=`<path d="M20 210 Q160 150 300 225 T620 190 V280 H20Z" fill="${kind==="water"?LAND:GRN}" opacity=".7"/>`;
+ s+=LN(130,150,510,110,{w:12,c:"#7d6a48"})+LN(130,178,510,138,{c:RED})+CIR(130,178,4,RED)+CIR(510,138,4,RED);
+ s+=T(320,190,cm,{c:RED,b:1,s:22})+T(320,70,name,{b:1,s:22})+T(320,260,note||"");return SVG(640,300,s)}
+/* lake with tagged and untagged animals */
+function POND(a,b){let s=`<path d="M60 150 C60 40 230 30 330 55 S590 50 590 160 S450 280 320 262 S60 270 60 150Z" fill="${SEA}" stroke="${INK}" stroke-width="3"/>`;
+ for(let i=0;i<34;i++){const x=120+(i*97)%400,y=85+(i*53)%145,t=i%4===0;s+=`<path d="M${x} ${y} q12 -9 24 0 q-12 9 -24 0 M${x+24} ${y} l9 -6 v12 Z" fill="${t?RED:"#5b7f86"}"/>`}
+ s+=T(320,28,a,{b:1,s:21})+T(320,300,b,{c:RED,s:21});return SVG(640,315,s)}
+/* labelled rectangle (plan or drawing) */
+function BOX(w,h,lw,lh,name,sub){const k=Math.min(420/w,200/h),W=w*k,H=h*k,x=320-W/2,y=50;return SVG(640,300,RC(x,y,W,H,"#d8e0c0")+T(320,y-14,lw)+T(x-12,y+H/2,lh,{a:"end"})+T(320,y+H/2,name,{b:1,s:21})+(sub?T(320,y+H/2+28,sub,{s:17}):""))}
+/* Canterbury Park trapezium */
+const PARK=SVG(640,330,PG([[90,60],[520,60],[500,240],[120,252]],"#b9cf8a")+T(300,48,"7.6 cm")+T(548,155,"3.6 cm")+T(310,278,"6.8 cm")+T(66,160,"3.7 cm")+T(310,160,"Canterbury Park",{b:1,s:23})+LN(470,305,590,305,{w:5})+LN(470,296,470,314)+LN(590,296,590,314)+T(530,296,"100 m")+T(400,312,"bar = 2 cm",{c:RED}));
+/* garage elevation and plan (Example 9) */
+const GARAGE=SVG(640,330,T(130,30,"Plan",{b:1})+RC(70,45,125,200,"#d8e0c0")+T(132,268,"2.5 cm")+T(218,150,"4 cm")+T(430,30,"Front elevation",{b:1})+PG([[340,230],[340,145],[402,75],[465,145],[465,230]],"#e6d7a6")+LN(340,145,465,145)+LN(495,75,495,230,{c:RED})+T(540,155,"2.4 cm",{c:RED})+LN(320,145,320,230,{c:RED})+T(285,192,"1.7 cm",{c:RED})+T(420,305,"Scale 1 : 200",{b:1}));
+const SHACK=SVG(640,330,T(130,30,"Plan (P)",{b:1})+RC(70,70,150,150,"#d8e0c0")+T(145,245,"2.4 cm")+T(248,150,"2.4 cm")+T(430,30,"Side elevation (S)",{b:1})+PG([[355,230],[355,130],[505,155],[505,230]],"#e6d7a6")+T(325,185,"1 cm")+T(318,207,"(front)",{s:15})+T(540,198,"0.8 cm")+T(540,220,"(back)",{s:15})+T(430,255,"2.4 cm")+T(300,310,"Scale 1 cm : 2.5 m. Front window 0.6 cm by 0.4 cm",{b:1,s:18}));
+/* Exercise 2.06 Q7 house */
+const HOUSE=(()=>{const k=.036,X=m=>45+m*k,Y=m=>30+m*k,R=(x,y,w,h,n,f)=>RC(X(x),Y(y),w*k,h*k,f||"#efe2bb")+T(X(x+w/2),Y(y+h/2)+6,n,{s:15});
+ let s=R(300,0,14400,1200,"Deck","#d8c29a")+R(300,1500,2700,2700,"Bed 2")+R(3000,1500,2700,2700,"Bathroom","#cfe3e4")+R(5700,1500,1700,2700,"Laundry")+R(7400,1500,7300,3600,"Kitchen/meals")+R(300,5100,3600,3600,"Bed 1","#d8e0c0")+R(3900,5100,2700,3600,"Bed 3")+R(6600,5100,2100,3600,"Foyer")+R(8700,5100,6000,3600,"Living");
+ s+=RC(X(0),Y(0),15000*k,9000*k);
+ const dx=(a,b,y,l)=>LN(X(a),y,X(b),y)+LN(X(a),y-6,X(a),y+6)+LN(X(b),y-6,X(b),y+6)+T(X((a+b)/2),y+5,l,{s:15});
+ const dy=(a,b,x,l)=>LN(x,Y(a),x,Y(b))+LN(x-6,Y(a),x+6,Y(a))+LN(x-6,Y(b),x+6,Y(b))+T(x+5,Y((a+b)/2),l,{s:15,r:-90});
+ s+=dx(300,3900,375,"3600")+dx(3900,6600,375,"2700")+dx(6600,8700,375,"2100")+dx(8700,14700,375,"6000")+dx(0,15000,402,"15 000 (outer walls 300)");
+ s+=dy(0,1200,25,"1200")+dy(1500,4200,25,"2700")+dy(4200,5100,25,"900")+dy(5100,8700,25,"3600")+dy(1200,9000,612,"7800");
+ s+=T(X(4350),Y(3600),"2700 long",{s:14});
+ return SVG(640,420,s)})();
+/* Example 10 room sizes */
+const ROOMS=(()=>{const R=(x,y,w,h,n,d,f)=>RC(x,y,w,h,f||"#efe2bb")+T(x+w/2,y+h/2-4,n,{s:17,b:1})+T(x+w/2,y+h/2+18,d,{s:15});
+ return SVG(640,350,R(20,20,150,100,"Rumpus","3700 x 4000")+R(170,20,140,100,"Bed 4","2700 x 3150")+R(310,20,140,100,"Bed 3","2700 x 3150")+R(450,20,170,100,"Family","5140 x 3770")+R(20,120,200,100,"Meals","2880 x 2660")+R(220,120,150,100,"Bed 2","3180 x 2970")+R(370,120,130,100,"Kitchen","Ptry, Ref","#cfe3e4")+R(500,120,120,100,"Dining","2900 x 3000")+R(20,220,200,110,"Garage","5630 x 5500","#ddd3bd")+R(220,220,150,110,"Bed 1","3700 x 3800")+R(370,220,110,110,"Bath, Ens","","#cfe3e4")+R(480,220,140,110,"Living","4830 x 3990")+T(320,344,"Not to scale. Dimensions in mm.",{s:16,c:RED}))})();
+const CAB=SVG(640,330,T(320,28,"Cabin, scale 1 : 200 (measurements on the plan)",{b:1,s:18})+RC(160,50,320,210,"#efe2bb")+LN(320,50,320,260)+LN(160,140,320,140)+T(240,100,"Bathroom")+T(240,195,"Bedroom")+T(240,218,"2.0 cm x 2.3 cm",{s:15})+T(400,140,"Living")+T(400,165,"2.8 cm x 3.2 cm",{s:15})+RC(320,260,160,50,"#d8c29a")+T(400,290,"Porch 2.9 x 1.3 cm",{s:15}));
+const SQUASH=SVG(640,360,T(320,24,"Squash court (metres)",{b:1})+RC(180,40,256,290,"#e9d6a4")+LN(180,200,436,200)+LN(308,200,308,330)+RC(180,200,64,64)+RC(372,200,64,64)+T(308,58,"Front")+T(308,350,"6.4")+T(160,125,"5.45")+T(160,270,"4.3")+T(212,192,"1.6")+T(262,240,"1.6")+T(245,322,"3.2")+T(372,322,"3.2")+T(530,190,"back wall 3.22 cm",{c:RED,s:17})+T(530,215,"on the drawing",{c:RED,s:17})+T(530,240,"(real 6.4 m)",{c:RED,s:17}));
+const TANK=(r,h)=>SVG(640,300,`<path d="M220 70 V230 A100 26 0 0 0 420 230 V70" fill="#b9c4d8" stroke="${INK}" stroke-width="2.5"/><ellipse cx="320" cy="70" rx="100" ry="26" fill="#d9e1ee" stroke="${INK}" stroke-width="2.5"/>`+LN(320,70,420,70,{d:1})+T(370,62,r)+LN(450,70,450,230)+T(490,155,h));
+const HOLE=SVG(640,400,RC(120,40,420,330,"#e6d7a6")+`<path d="M120 95 C170 70 220 58 260 60 S350 68 400 85 C470 115 490 160 500 195 S540 250 540 260 S515 310 515 345 S440 385 410 340 S415 290 380 270 S310 255 260 290 S130 300 130 240 S125 130 120 95Z" fill="${SEA}" stroke="${INK}" stroke-width="2.5"/>`+LN(260,40,260,370,{d:1})+LN(400,40,400,370,{d:1})+T(190,30,"2 m")+T(330,30,"2 m")+T(470,30,"2 m")+T(95,75,"1 m")+T(95,230,"5 m")+T(572,150,"4 m")+T(572,320,"2 m")+T(285,52,"0.5 m")+T(425,66,"0.9 m")+T(285,335,"1 m")+T(425,335,"1 m"));
+const VASE=SVG(640,330,`<path d="M250 40 C300 90 200 150 215 200 S260 270 270 290 H370 C380 270 440 240 425 190 S340 90 390 40Z" fill="#c9b0d0" stroke="${INK}" stroke-width="3"/>`+[[40,70,"Top area 70 cm²"],[165,300,"Middle area 300 cm²"],[290,190,"Base area 190 cm²"]].map(a=>`<ellipse cx="320" cy="${a[0]}" rx="${a[0]===40?70:a[0]===165?108:50}" ry="12" fill="none" stroke="${INK}" stroke-dasharray="6 4"/>`+T(540,a[0]+6,a[2])).join("")+LN(130,40,130,290)+T(95,170,"40 cm"));
+
+/* ---------- question helpers ---------- */
+const N=(tag,q,f,w,d)=>({k:"num",tag,q,f,w,d});
+const F=(l,a,tol,u)=>({l,a,tol:tol||0,u:u||""});
+const R=(tag,q,a,w,d,tol)=>({k:"ratio",tag,q,a,w,d,tol});
+const M=(tag,q,o,w,d)=>({k:"mc",tag,q,o,a:0,w,d}); /* first option is correct, shuffled on screen */
+
+const MS=[
+{id:"2.01",n:"Ratio problems",land:"Ratio Reef",blurb:"Trade with the reef people: every deal is a ratio.",c:"#3d8f9b",items:[
+ R("Book 2.01 Q1d","Simplify the ratio 105 : 75.",[7,5],"Divide both terms by the HCF, 15: 7 : 5."),
+ R("Book Example 1a","Simplify the ratio 8 : 12 : 28.",[2,3,7],"Divide every term by the HCF, 4: 2 : 3 : 7."),
+ R("Book 2.01 Q1h","Simplify the ratio 4/5 : 2/3.",[6,5],"Multiply both by 15: 12 : 10 = 6 : 5."),
+ R("Book Example 1d","Simplify the ratio 375 mL : 1.25 L.",[3,10],"375 mL : 1250 mL = 3 : 10."),
+ R("Book 2.01 Q1l","Simplify the ratio $4.20 : 95c.",[84,19],"420c : 95c = 84 : 19."),
+ R("Book 2.01 Q2","Concrete is sand, cement and lime in the ratio 2.5 : 0.5 : 0.25. Write it in simplest form.",[10,2,1],"Multiply every term by 4: 10 : 2 : 1."),
+ M("Book 2.01 Q4","What is the simplified form of 0.5 kL : 1.4 L?",["2500 : 7","500 : 1.4","1 : 2.8","7 : 2500"],"500 L : 1.4 L = 5000 : 14 = 2500 : 7."),
+ N("Book Example 2a","Petro and Nicki invest in a business in the ratio 3 : 5. Nicki invests $465 000. Find the total cost of the business.",[F("total $",744000)],"1 part = 465 000 ÷ 5 = 93 000. There are 8 parts: $744 000."),
+ N("Book 2.01 Q8","Ribbon is cut into 3 pieces in the ratio 1 : 3 : 5. The largest piece is 75 cm. Find the whole length of ribbon.",[F("length (cm)",135)],"1 part = 75 ÷ 5 = 15 cm. 9 parts = 135 cm."),
+ N("Book 2.01 Q9","The ratio of boys to girls is 23 : 27 and there are 529 boys. What is the total school population?",[F("students",1150)],"1 part = 529 ÷ 23 = 23. 50 parts = 1150."),
+ M("Book 2.01 Q12","Mower fuel is 25 parts petrol to 1 part oil. How much oil is added to 3 L of petrol?",["120 mL","25 mL","80 mL","200 mL"],"3000 mL ÷ 25 = 120 mL."),
+ N("Book 2.01 Q14","Fiction to non-fiction books are in the ratio 3 : 7. There are 13 980 fiction books. How many books are in the library?",[F("books",46600)],"1 part = 13 980 ÷ 3 = 4660. 10 parts = 46 600."),
+ N("Book 2.01 Q18","Toshiko and Luna share a company in the ratio 7 : 8. Luna invests $384 000. How much does Toshiko invest?",[F("Toshiko $",336000)],"384 000 ÷ 8 × 7 = $336 000."),
+ R("Book 2.01 Q21","A dispenser holds 4.5 L of cordial drink, cordial : water = 1 : 3. After 1.3 L of drink is taken out it is topped up with water. Find the new ratio of cordial to water.",[8,37],"Left: 3.2 L, with 0.8 L cordial. Water = 4.5 − 0.8 = 3.7 L. 0.8 : 3.7 = 8 : 37.")]},
+{id:"2.02",n:"Dividing a quantity in a given ratio",land:"The Sharing Plains",blurb:"Split the supplies between the camps fairly.",c:"#7d9a45",items:[
+ M("Book 2.02 Q1","$1200 is divided between Vila and Kim in the ratio 2 : 3. What is Vila's share?",["$480","$240","$600","$400"],"1200 ÷ 5 × 2 = $480."),
+ N("Book 2.02 Q2a","Divide $31 500 in the ratio 4 : 5.",[F("first $",14000),F("second $",17500)],"1 part = 31 500 ÷ 9 = 3500, giving $14 000 and $17 500."),
+ N("Book 2.02 Q2c","Divide 34 000 m² in the ratio 6 : 7, to the nearest m².",[F("first (m²)",15692),F("second (m²)",18308)],"1 part = 34 000 ÷ 13 = 2615.38..., giving 15 692 m² and 18 308 m²."),
+ N("Book 2.02 Q3","The ratio of boys to girls is 4 : 5 and 846 students are enrolled. How many are girls?",[F("girls",470)],"846 ÷ 9 × 5 = 470."),
+ N("Book 2.02 Q4","An alloy is copper and nickel in the ratio 7 : 4. How much of each is in 500 kg, to the nearest kg?",[F("copper (kg)",318),F("nickel (kg)",182)],"1 part = 500 ÷ 11 = 45.45... Copper 318 kg, nickel 182 kg."),
+ N("Book 2.02 Q5","KJ and Brad own shares in the ratio 5 : 3. Share a profit of $53 600.",[F("KJ $",33500),F("Brad $",20100)],"1 part = 53 600 ÷ 8 = 6700. KJ $33 500, Brad $20 100."),
+ N("Book 2.02 Q7","Two-stroke fuel is oil and petrol in the ratio 1 : 49. How much of each makes 20 L of fuel?",[F("oil (L)",.4),F("petrol (L)",19.6)],"50 parts, 1 part = 0.4 L. Petrol = 49 × 0.4 = 19.6 L."),
+ N("Book 2.02 Q8","550 kg of concrete is cement, sand and aggregate in the ratio 1 : 4 : 6. Find each mass.",[F("cement (kg)",50),F("sand (kg)",200),F("aggregate (kg)",300)],"1 part = 550 ÷ 11 = 50 kg."),
+ N("Book 2.02 Q12","A weed spray is wetting agent and herbicide in the ratio 1 : 100. How much wetting agent, to the nearest mL, is needed for 85 L of spray?",[F("wetting agent (mL)",842)],"85 000 ÷ 101 = 841.58..., about 842 mL."),
+ N("Book 2.02 Q13","Prabhat pays 30% of $1080 in tax. The rest is split into savings and living expenses in the ratio 2 : 5.",[F("savings $",216),F("living $",540)],"Left: 0.7 × 1080 = 756. 1 part = 756 ÷ 7 = 108."),
+ N("Book 2.02 Q14b","Protein, fat and carbohydrate are in the ratio 6 : 1 : 19. Find the protein in 3.5 kg of food, to the nearest gram.",[F("protein (g)",808,.01)],"3500 ÷ 26 × 6 = 807.69..., about 808 g."),
+ N("Book 2.02 Q15","Boys : girls = 7 : 5 and 420 boys took part. 10% of the boys and 15% of the girls won medals. How many medals were awarded?",[F("medals",87)],"Girls = 300. Medals = 42 + 45 = 87."),
+ N("Book Example 3","$3 600 000 is divided between Matteo, Eleonora and Raul in the ratio 3 : 2 : 1.",[F("Matteo $",1800000),F("Eleonora $",1200000),F("Raul $",600000)],"6 parts, 1 part = $600 000.")]},
+{id:"2.03",n:"The capture–recapture technique",land:"Tagged Lakes",blurb:"Count the wildlife you cannot count: capture, tag, recapture.",c:"#4a78a8",items:[
+ N("Book Example 4","120 fish are caught, tagged and released. Later 180 are caught and 42 are tagged. Estimate the population to the nearest whole fish.",[F("fish",514)],"P = 120 × 180 ÷ 42 = 514.28..., about 514.",POND("120 tagged and released","sample: 180 caught, 42 tagged")),
+ M("Book 2.03 Q1","100 rock lobsters are tagged. Later 80 are caught and 11 are tagged. Best estimate of the number of lobsters?",["727","138","880","1375"],"100 × 80 ÷ 11 = 727.2...",POND("100 lobsters tagged","sample: 80 caught, 11 tagged")),
+ N("Book 2.03 Q2","30 deer are tagged. A sample of 160 has 14 tagged. Estimate the deer population (nearest whole).",[F("deer",343)],"30 × 160 ÷ 14 = 342.8..., about 343."),
+ N("Book 2.03 Q3","200 starfish are labelled. Later 50 are collected and 8 are labelled. How many starfish are expected?",[F("starfish",1250)],"200 × 50 ÷ 8 = 1250.",POND("200 starfish labelled","sample: 50 collected, 8 labelled")),
+ N("Book 2.03 Q5","2000 salmon are tagged. A sample of 600 has 12 tagged. Find the salmon population.",[F("salmon",100000)],"2000 × 600 ÷ 12 = 100 000."),
+ N("Book 2.03 Q6","800 possums are microchipped. Later 45 of 640 have a chip. Estimate the population to the nearest hundred.",[F("possums",11400)],"800 × 640 ÷ 45 = 11 377.7..., about 11 400."),
+ M("Book 2.03 Q7","15 grasshoppers are marked. Later 65 are caught and 20% are marked. Best estimate of the number of grasshoppers?",["75","30","49","56"],"20% of P = 15, so P = 15 ÷ 0.2 = 75."),
+ N("Book 2.03 Q9","150 moose are tagged. In a later sample 12% have a tag. Estimate the moose population.",[F("moose",1250)],"150 ÷ 0.12 = 1250."),
+ N("Book 2.03 Q10","300 butterflies are tagged. In a sample of 200, 15 have a tag. About how many butterflies are there?",[F("butterflies",4000)],"300 × 200 ÷ 15 = 4000."),
+ N("Book 2.03 Q12","4410 trout were tagged. Later 15% of the trout caught are tagged. Estimate the number of trout.",[F("trout",29400)],"4410 ÷ 0.15 = 29 400."),
+ M("Book 2.03 Q13","200 tiger snakes are marked. Later 51 of 110 are marked. A catcher says there are about 400. Is that reasonable?",["Yes: the estimate is about 431","No: the estimate is about 102","No: the estimate is about 2245","No: the estimate is about 260"],"200 × 110 ÷ 51 = 431.3..., close to 400."),
+ N("Book 2.03 Q14","150 crocodiles were tagged. Of 20 caught later, 12 had a tag. About how many crocodiles are there?",[F("crocodiles",250)],"150 × 20 ÷ 12 = 250."),
+ N("Book 2.03 Q15","60 penguins were tagged. A month later 45 of 210 were tagged. The population is now 12% lower than then. Find the current population (nearest whole).",[F("penguins",246)],"60 × 210 ÷ 45 = 280. 280 × 0.88 = 246.4, about 246.")]},
+{id:"2.04",n:"Scale drawings",land:"Miniature Mountains",blurb:"Everything here is drawn smaller, or larger. Find the real size.",c:"#8a6a9e",items:[
+ N("Book Example 5","A tennis racquet measures 5.5 cm on a 1 : 12 drawing. Find its real length in cm.",[F("length (cm)",66)],"5.5 × 12 = 66 cm.",MEAS("Racquet, scale 1 : 12","5.5 cm")),
+ R("Book Example 6a","Write this map scale as a ratio in simplest form.",[1,500000],"1 cm represents 5 km = 500 000 cm.",BAR(["0","5","10","15","20"],"km","each block is 1 cm long")),
+ R("Book Example 6c","Write the scale 1 cm = 0.4 mm as a ratio (drawing : real) in simplest form.",[25,1],"10 mm : 0.4 mm = 25 : 1, an enlargement."),
+ R("Book Example 6d","On this scale bar, 8 mm on paper stands for 10 m. Write the scale as a ratio.",[1,1250],"8 mm : 10 000 mm = 1 : 1250.",BAR(["0","10","20","30","40","50","60"],"m","each block is 8 mm long")),
+ N("Book 2.04 Q1a","A robocar measures 4 cm on a 1 : 100 drawing. Find its real length in metres.",[F("length (m)",4)],"4 × 100 = 400 cm = 4 m.",MEAS("Robocar, scale 1 : 100","4 cm")),
+ N("Book 2.04 Q1b","An ant measures 2 cm on a 4 : 1 drawing. Find its real length in mm.",[F("length (mm)",5)],"2 cm ÷ 4 = 0.5 cm = 5 mm (an enlargement).",MEAS("Ant, scale 4 : 1","2 cm")),
+ N("Book 2.04 Q1c","A ship measures 9 cm on a 1 : 3000 drawing. Find its real length in metres.",[F("length (m)",270)],"9 × 3000 = 27 000 cm = 270 m.",MEAS("Ship, scale 1 : 3000","9 cm","","water")),
+ R("Book 2.04 Q2b","Write the scale 2 mm to 1 cm as a ratio in simplest form.",[1,5],"2 mm : 10 mm = 1 : 5."),
+ M("Book 2.04 Q5","A map of Australia has scale 1 : 6 000 000. Perth to Kalgoorlie is 6 cm on the map. What is the real distance?",["360 km","100 km","1000 km","3600 km"],"6 × 6 000 000 cm = 36 000 000 cm = 360 km."),
+ N("Book 2.04 Q6","Tony is 3.5 cm tall in a photograph with scale 1 : 50. What is his real height in cm?",[F("height (cm)",175)],"3.5 × 50 = 175 cm."),
+ N("Book 2.04 Q7","Nadine is 168 cm tall. What is her height in a photograph with scale 1 : 30?",[F("height (cm)",5.6)],"168 ÷ 30 = 5.6 cm."),
+ N("Book 2.04 Q8","Sydney to Penrith is 55 km. What distance is this on a map with scale 1 : 2 000 000?",[F("map distance (cm)",2.75)],"5 500 000 cm ÷ 2 000 000 = 2.75 cm."),
+ N("Book 2.04 Q9","A garage 5.6 m wide and 4.4 m long is drawn at 0.9 cm : 40 cm. Find the size of the drawing.",[F("width (cm)",12.6),F("length (cm)",9.9)],"560 ÷ 40 × 0.9 = 12.6 cm and 440 ÷ 40 × 0.9 = 9.9 cm.",BOX(5.6,4.4,"5.6 m","4.4 m","Garage")),
+ N("Book 2.04 Q10a","A pool is 12 m by 3.6 m. Find the size of its drawing at 1 : 200.",[F("length (cm)",6),F("width (cm)",1.8)],"1200 ÷ 200 = 6 cm and 360 ÷ 200 = 1.8 cm.",BOX(12,3.6,"12 m","3.6 m","Pool"))]},
+{id:"2.05",n:"Scale maps and plans",land:"The Harbour Charts",blurb:"Measure the chart, apply the scale, plot the course.",c:"#3b6f8f",items:[
+ R("Book Example 7a","The plan of an indoor cricket area has scale 1 cm to 3 m. Write the scale as a ratio.",[1,300],"1 cm : 300 cm = 1 : 300."),
+ N("Book Example 7c","On the same plan (1 cm to 3 m) the playing area is 10 cm long and 4 cm wide. Find the real area.",[F("area (m²)",360)],"30 m × 12 m = 360 m².",BOX(10,4,"10 cm","4 cm","Playing area","1 cm to 3 m")),
+ N("Book Example 8b","The scale bar is 100 m and measures 2 cm. Estimate the perimeter of the park.",[F("perimeter (m)",1085)],"1 cm = 50 m. (7.6 + 3.6 + 6.8 + 3.7) × 50 = 1085 m.",PARK),
+ N("Book Example 8c","Estimate the area of the park, treating it as a trapezium with parallel sides 7.6 cm and 6.8 cm, 3.6 cm apart (bar: 2 cm = 100 m).",[F("area (m²)",64800)],"Sides 380 m and 340 m, height 180 m: 180/2 × (380 + 340) = 64 800 m².",PARK),
+ N("Book 2.05 Q1b,c","A hockey field plan (1 cm = 10 m) is 5.5 cm wide and 9.2 cm long. Find the real width and length.",[F("width (m)",55),F("length (m)",92)],"5.5 × 10 = 55 m and 9.2 × 10 = 92 m.",BOX(9.2,5.5,"9.2 cm","5.5 cm","Hockey field","1 cm = 10 m")),
+ N("Book 2.05 Q1d","Hence find the area of the hockey field (55 m by 92 m).",[F("area (m²)",5060)],"55 × 92 = 5060 m²."),
+ N("Book 2.05 Q2a","On a map with 1 cm to 4 km, Liverpool to Campbelltown measures 5 cm. Find the real distance.",[F("distance (km)",20)],"5 × 4 = 20 km.",MEAS("Liverpool to Campbelltown","5 cm","Scale: 1 cm to 4 km")),
+ N("Book 2.05 Q2b","Hoxton Park to Ingleburn measures 3.3 cm (1 cm to 4 km). Find the real distance.",[F("distance (km)",13.2)],"3.3 × 4 = 13.2 km.",MEAS("Hoxton Park to Ingleburn","3.3 cm","Scale: 1 cm to 4 km")),
+ R("Book 2.05 Q3a","On a map of routes out of Sydney, 1 cm represents 40 km. Write the scale ratio.",[1,4000000],"40 km = 4 000 000 cm.",BAR(["0","40","80","120"],"km","each block is 1 cm long")),
+ N("Book 2.05 Q3b","On that map (1 cm = 40 km), Sydney to Katoomba is 2.1 cm and Newcastle to Nowra is 6.1 cm. Find the real distances.",[F("to Katoomba (km)",84),F("Newcastle to Nowra (km)",244)],"2.1 × 40 = 84 km and 6.1 × 40 = 244 km."),
+ R("Book 2.05 Q4a","Woolloomooloo Wharf is 410 m long and measures 6.4 cm on the map. Find the scale as 1 : r, r to the nearest whole number.",[1,6406],"41 000 ÷ 6.4 = 6406.25, so 1 : 6406.",MEAS("Woolloomooloo Wharf","6.4 cm","Real length 410 m","water"),.5),
+ R("Book 2.05 Q4b","A 3960 m runway measures 5.7 cm on the map. Find the scale as 1 : r, r to the nearest whole number.",[1,69474],"396 000 ÷ 5.7 = 69 473.6..., so 1 : 69 474.",MEAS("North-south runway","5.7 cm","Real length 3960 m"),.5),
+ R("Book 2.05 Q4c","Conrod Straight is 1.916 km long and measures 6.3 cm. Find the scale as 1 : r, r to the nearest whole number.",[1,30413],"191 600 ÷ 6.3 = 30 412.6..., so 1 : 30 413.",MEAS("Conrod Straight","6.3 cm","Real length 1.916 km"),.5),
+ N("Book 2.05 Q5a","At scale 1 : 500, the sides of a house block measure 6.2, 8.1, 8.0 and 7.7 cm. Find the real perimeter in metres.",[F("perimeter (m)",150)],"1 cm = 5 m. 30 cm × 5 = 150 m.",SVG(640,300,PG([[180,60],[470,70],[490,250],[150,235]],"#c9d39a")+T(325,52,"6.2 cm")+T(525,165,"8.1 cm")+T(315,270,"8.0 cm")+T(115,150,"7.7 cm")+T(320,160,"Land, 1 : 500",{b:1})))]},
+{id:"2.06",n:"House plans",land:"Settlers' Quarter",blurb:"Read the builders' plans and cost the new town.",c:"#b0673c",items:[
+ N("Book Example 9a","This garage plan is drawn at 1 : 200. Find the floor area in m².",[F("area (m²)",40)],"2.5 × 200 = 5 m and 4 × 200 = 8 m. 5 × 8 = 40 m².",GARAGE),
+ N("Book Example 9b","What is the height of the highest point of the garage roof?",[F("height (m)",4.8)],"2.4 cm × 200 = 4.8 m.",GARAGE),
+ N("Book Example 9c","Paint the 4 inside walls (5 m and 8 m long, 3.4 m high), not the 2.6 m by 2.2 m window, with 2 coats. 1 L covers 10 m². How many whole litres must be bought?",[F("litres",17)],"Walls 88.4 − 5.72 = 82.68 m². Two coats 165.36 m², so 16.5 L: buy 17 L.",GARAGE),
+ N("Book 2.06 Q1d","Paint the outside walls of the fishing shack, including the door but not the window. 1 L covers 10 m². How many whole litres?",[F("litres",6)],"Walls 15 + 12 + 27 − 1.5 = 52.5 m². 5.25 L, so buy 6 L.",SHACK),
+ N("Book 2.06 Q2d","A barn measures 1.5 cm by 2 cm on a 1 : 400 plan. Find the cost of tiling the floor at $125.50 per m².",[F("cost $",6024)],"6 m × 8 m = 48 m². 48 × 125.50 = $6024.",BOX(2,1.5,"2 cm","1.5 cm","Barn floor","Scale 1 : 400")),
+ N("Book 2.06 Q3b","A guest bedroom is 4 m by 6 m. Carpet is $38 per m² laid. Find the cost to the nearest $100.",[F("cost $",900)],"24 × 38 = $912, about $900.",BOX(6,4,"6 m","4 m","Guest bedroom")),
+ N("Book 2.06 Q4e","Find the combined area of the living and dining rooms on this plan, to the nearest m².",[F("area (m²)",28)],"4.83 × 3.99 + 2.9 × 3 = 27.97, about 28 m².",ROOMS),
+ N("Book Example 10e","What is the area of the family room, to the nearest square metre?",[F("area (m²)",19)],"5.14 × 3.77 = 19.38, about 19 m².",ROOMS),
+ N("Book 2.06 Q5d","A porch 8.4 m by 1.8 m is tiled with 30 cm square tiles. How many whole tiles are needed?",[F("tiles",168)],"840 ÷ 30 = 28 and 180 ÷ 30 = 6. 28 × 6 = 168.",BOX(8.4,1.8,"8.4 m","1.8 m","Porch")),
+ N("Book 2.06 Q5e","Carpet a dining room 4.2 m by 3.3 m and a living room 6.5 m by 4.0 m at $145 per m². Give the cost to the nearest $100.",[F("cost $",5800)],"39.86 m² × 145 = $5779.70, about $5800."),
+ N("Book 2.06 Q7b","A 600 mm wide wardrobe is built along the eastern wall of Bed 1 (the left wall), full length. What floor area is left to carpet?",[F("area (m²)",10.8,.001)],"(3.6 − 0.6) × 3.6 = 10.8 m².",HOUSE),
+ N("Book 2.06 Q7d,e","Find the overall area of the house including the deck (nearest m²), then the cost at $1450 per m².",[F("area (m²)",135),F("cost $",195750)],"15 m × 9 m = 135 m². 135 × 1450 = $195 750.",HOUSE),
+ N("Book 2.06 Q7f","The bathroom is tiled with 20 cm square tiles. How many tiles fit along its length (round to a whole number), and how many does this give for the floor?",[F("along one side",14),F("tiles needed",196)],"2700 ÷ 200 = 13.5, round to 14. 14 × 14 = 196.",HOUSE),
+ N("Book 2.06 Q6b","On a 1 : 100 plan the house length measures 13.5 cm. What is its actual length in metres?",[F("length (m)",13.5)],"13.5 × 100 = 1350 cm = 13.5 m.",MEAS("South elevation, scale 1 : 100","13.5 cm"))]},
+{id:"2.07",n:"Surveying and the trapezoidal rule",land:"Surveyor's Frontier",blurb:"Chart the unexplored fields and lakes with offsets and strips.",c:"#8d8540",items:[
+ N("Book Example 11a","Find the area of field PQRST, to 2 significant figures (metres).",[F("area (m²)",2500)],"378 + 180 + 858 + 1089 = 2505, about 2500 m².",OFF({len:66,ends:["P","S"],off:[[21,1,36,"Q","U"],[27,-1,26,"T","V"],[54,1,30,"R","W"]]})),
+ N("Book Example 11b","Find the length QR, to the nearest metre.",[F("QR (m)",34)],"√(33² + 6²) = 33.54..., about 34 m.",OFF({len:66,ends:["P","S"],off:[[21,1,36,"Q","U"],[27,-1,26,"T","V"],[54,1,30,"R","W"]]})),
+ N("Book 2.07 Q1","Calculate the area of field CDEFG, to the nearest square metre.",[F("area (m²)",9055,.5)],"430 + 5141.5 + 408 + 3075 = 9054.5, so 9055 m².",OFF({len:150,ends:["C","F"],off:[[20,1,43,"D","H"],[45,-1,41,"G","I"],[133,1,48,"E","J"]]})),
+ N("Book 2.07 Q2","Find the area of park ABCD (nearest m²) and the distance walked from A to C via B (nearest 0.1 m).",[F("area (m²)",1608),F("distance (m)",80.7,.001)],"871 + 737 = 1608 m². AB + BC = 47.41 + 33.30 = 80.7 m.",OFF({len:67,ends:["A","C"],off:[[26,-1,26,"D","E"],[42,1,22,"B","F"]]})),
+ N("Book 2.07 Q3","Find the length of the traverse line DF and the area of field DEFG.",[F("DF (m)",120),F("area (m²)",5400)],"46 + 12 + 62 = 120. ½ × 120 × 58 + ½ × 120 × 32 = 5400 m².",OFF({len:120,ends:["D","F"],off:[[46,1,58,"E"],[58,-1,32,"G"]]})),
+ N("Book 2.07 Q4","The same field is measured at 30 m intervals along DF. Use 4 applications of the trapezoidal rule.",[F("area (m²)",5160)],"15 × (54 + 133 + 118 + 39) = 5160 m².",TRAP(30,[0,54,79,39,0],"m",{f:"#c9d39a",t:"Widths across field DEFG"})),
+ N("Book Example 12","Use 2 applications of the trapezoidal rule for the lake area, then find the volume in litres if it is 2.5 m deep.",[F("area (m²)",564),F("litres",1410000)],"289 + 275 = 564 m². 564 × 2.5 = 1410 m³ = 1 410 000 L.",TRAP(20,[5.4,23.5,4],"m")),
+ N("Book 2.07 Q6","Use 2 applications of the trapezoidal rule for the pond. It is 1.6 m deep. Find the area and the capacity in litres.",[F("area (m²)",15.9,.001),F("litres",25440)],"9 + 6.9 = 15.9 m². 15.9 × 1.6 = 25.44 m³ = 25 440 L.",TRAP(6,[.7,2.3,0],"m")),
+ N("Book 2.07 Q7","Use 4 applications of the trapezoidal rule for the cross-section. The pond is 1.6 m deep: find its capacity in litres.",[F("area (m²)",22),F("litres",35200)],"3 + 8 + 8 + 3 = 22 m². 22 × 1.6 = 35.2 m³ = 35 200 L.",TRAP(2,[0,3,5,3,0],"m")),
+ N("Book 2.07 Q9","A semicircular pond has radius 1.2 m and depth 0.4 m. Find its volume to the nearest litre.",[F("litres",905,.5)],"½ × π × 1.2² × 0.4 = 0.90478 m³, about 905 L.",SVG(640,260,`<path d="M170 80 A150 150 0 0 0 470 80Z" fill="${SEA}" stroke="${INK}" stroke-width="3"/>`+LN(320,80,470,80,{d:1})+T(395,70,"1.2 m")+T(320,140,"pond, 0.4 m deep",{b:1}))),
+ M("Book 2.07 Q10","A flood covers 1.4 ha to a depth of 15 cm. How much water is on the land?",["2100 kL","2.1 kL","210 000 kL","2 100 000 kL"],"14 000 m² × 0.15 m = 2100 m³ = 2100 kL."),
+ N("Book 2.07 Q12a,b","50 mm of rain falls on a 7.5 m by 4.8 m roof into a tank of radius 60 cm. Find the litres collected and the water level (nearest 0.1 m).",[F("litres",1800),F("level (m)",1.6,.001)],"36 × 0.05 = 1.8 m³ = 1800 L. 1.8 ÷ (π × 0.6²) = 1.59, about 1.6 m.",TANK("0.6 m","2.4 m")),
+ N("Book 2.07 Q15","Use 4 applications of the trapezoidal rule for the dam, then find its capacity in litres if it is 0.6 m deep.",[F("area (m²)",183),F("litres",109800)],"2.5 × 73.2 = 183 m². 183 × 0.6 = 109.8 m³ = 109 800 L.",TRAP(5,[7.4,9.8,10.3,9.7,6.2],"m")),
+ N("Book 2.07 Q18","A vase 40 cm high has cross-sections of 190, 300 and 70 cm². Use 2 applications of the trapezoidal rule to estimate its volume.",[F("volume (cm³)",8600)],"10 × (190 + 300) + 10 × (300 + 70) = 8600 cm³.",VASE)]}
+];
+const BOSS={id:"Boss",n:"The whole chapter",land:"The Lost Citadel",blurb:"Every skill of the expedition. You carry 3 lanterns: each answer you cannot solve puts one out.",c:"#8f2f2a",items:[
+ R("Book Test yourself 1c","Simplify the ratio 5 min : 100 s.",[3,1],"300 s : 100 s = 3 : 1."),
+ R("Book Test yourself 1b","Simplify the ratio 1 1/2 : 3 1/4.",[6,13],"3/2 : 13/4 = 6 : 13."),
+ N("Book Test yourself 2","A milkshake is milk, chocolate and ice cream in the ratio 5 : 1 : 2. (a) How much chocolate is in 520 mL? (b) How much milkshake contains 260 mL of milk?",[F("chocolate (mL)",65),F("milkshake (mL)",416)],"520 ÷ 8 = 65 mL. 260 ÷ 5 = 52, and 8 × 52 = 416 mL."),
+ N("Book Test yourself 3","Divide $44 350 between Dimitri and Anastasia in the ratio 3 : 2.",[F("Dimitri $",26610),F("Anastasia $",17740)],"1 part = 44 350 ÷ 5 = 8870."),
+ N("Book Test yourself 4","120 fish are tagged. A week later 18 of 80 caught are tagged. Estimate the fish population (nearest whole).",[F("fish",533)],"120 × 80 ÷ 18 = 533.3..., about 533.",POND("120 fish tagged","sample: 80 caught, 18 tagged")),
+ R("Book Test yourself 6a","The back wall of the squash court is 6.4 m and 3.22 cm on the drawing. Find the scale 1 : r, r to the nearest whole number.",[1,199],"640 ÷ 3.22 = 198.7..., so 1 : 199.",SQUASH,.5),
+ N("Book Test yourself 6d","How many square metres of timber flooring does the court need?",[F("area (m²)",62.4,.05)],"6.4 × (5.45 + 4.3) = 62.4 m².",SQUASH),
+ M("Book Test yourself 7","A house 15.3 m wide is 5.1 cm wide on the plan. What is the scale?",["1 : 300","1 : 3","1 : 30","300 : 1"],"1530 ÷ 5.1 = 300."),
+ N("Book Test yourself 8","A plan has scale 1 : 250. A bedroom is 18 mm by 15 mm on it. Find the real area to the nearest m².",[F("area (m²)",17)],"4.5 m × 3.75 m = 16.875, about 17 m²."),
+ N("Book Test yourself 9c","The cabin bedroom is 2.0 cm by 2.3 cm at 1 : 200. Carpet is $65 per m². Find the cost to the nearest $100.",[F("cost $",1200)],"4 m × 4.6 m = 18.4 m². 18.4 × 65 = $1196, about $1200.",CAB),
+ N("Book Test yourself 10c","A family room 5140 mm by 3770 mm is tiled with 30 cm square tiles. How many whole tiles are needed?",[F("tiles",216)],"19.3778 ÷ 0.09 = 215.3..., so 216 tiles.",ROOMS),
+ N("Book Test yourself 11a","Find the area of this field, to 2 significant figures.",[F("area (m²)",430)],"150 + 234 + 44 = 428, about 430 m².",OFF({hz:1,len:46,off:[[20,-1,15],[38,-1,11]]})),
+ N("Book Test yourself 12a","Find the area of field FIELD, to 2 significant figures.",[F("area (m²)",2800)],"57.5 + 936 + 375 + 1480 = 2848.5, about 2800 m².",OFF({len:74,ends:["F","L"],off:[[5,1,23,"I","A"],[30,-1,40,"D","B"],[44,1,25,"E","C"]]})),
+ N("Book Test yourself 14","Aisling's hole has widths 0, 4.5, 4.1 and 0 m, 2 m apart. Find the area by 3 applications of the trapezoidal rule, then the kilolitres for a 1.5 m deep pool.",[F("area (m²)",17.2,.001),F("kL",25.8,.001)],"4.5 + 8.6 + 4.1 = 17.2 m². 17.2 × 1.5 = 25.8 m³ = 25.8 kL.",HOLE),
+ N("Book Sample HSC","A pond is 1.1, 0.8, 0.7 and 1.0 m wide at 1.5 m intervals. Find its area by 3 applications of the trapezoidal rule, then its volume in litres at 120 cm deep.",[F("area (m²)",3.825,.0051),F("litres",4590)],"0.75 × (1.9 + 1.5 + 1.7) = 3.825 m². × 1.2 = 4.59 m³ = 4590 L.",TRAP(1.5,[1.1,.8,.7,1],"m"))]};
+MS.push(BOSS);
+
+const $=id=>document.getElementById(id);
+const KEY="cartographer_std12_ch2",BOSSL=MS.length-1;
+const S={sound:false,best:MS.map(()=>null)};
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&Array.isArray(o.best))S.best=MS.map((m,i)=>o.best[i]&&typeof o.best[i].s==="number"?o.best[i]:null)}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({best:S.best}))}catch(e){}}
+const total=()=>S.best.reduce((a,b)=>a+(b?b.s:0),0);
+function updScore(){$("score").textContent="Gold "+total()}
+let AC=null;
+function tone(f,d,type,v,when){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={good:()=>[523,659,784].forEach((f,i)=>tone(f,.25,"triangle",.1,i*.09)),bad:()=>{tone(196,.3,"sawtooth",.06);tone(147,.4,"sawtooth",.06,.12)},win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,"triangle",.1,i*.11))};
+
+/* ---------- answer checking (by value) ---------- */
+function parseNum(s){s=String(s).trim().toLowerCase().replace(/[−–—]/g,"-").replace(/about|approx\.?|\$|,|\s|≈/g,"").replace(/(cm|mm|km|m)(\^?[23]|²|³)$/,"").replace(/(litres?|[a-z]+)$/,"");
+ if(/^-?(\d+(\.\d*)?|\.\d+)$/.test(s))return parseFloat(s);const m=s.match(/^(\d*\.?\d+)\/(\d*\.?\d+)$/);return m&&+m[2]?m[1]/m[2]:NaN}
+const near=(v,a,tol)=>isFinite(v)&&Math.abs(v-a)<=(tol||1e-9*(1+Math.abs(a)))+1e-12;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function checkRatio(it,str){let p=String(str).split(/:|\bto\b|∶|：/);
+ if(it.tol&&p.length===1)p=["1",p[0]];
+ const v=p.map(parseNum);if(v.length!==it.a.length||v.some(x=>!isFinite(x)||x<=0))return"format";
+ if(it.tol)return near(v[0],1)&&near(v[1],it.a[1],it.tol)?"ok":"no";
+ const k=v[0]/it.a[0];if(!v.every((x,i)=>near(x,it.a[i]*k)))return"no";
+ return v.every(Number.isInteger)&&v.reduce(gcd)===1?"ok":"simplify"}
+function checkNum(it,vals){const v=vals.map(parseNum);if(v.some(x=>!isFinite(x)))return"format";return it.f.every((f,i)=>near(v[i],f.a,f.tol))?"ok":"no"}
+
+/* ---------- map art ---------- */
+const ISLE="M140 190 C190 60 420 40 560 80 S840 20 1010 90 S1230 200 1170 340 S1240 560 1060 620 S760 650 640 610 S330 690 210 590 S60 470 120 370 S100 280 140 190Z";
+function compass(x,y,r){return`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#f6ebca" stroke="#4a3418" stroke-width="2"/><path d="M0 ${-r*1.35} L${r*.22} 0 L0 ${r*1.35} L${-r*.22} 0Z" fill="#a8322d"/><path d="M${-r*1.1} 0 L0 ${-r*.2} L${r*1.1} 0 L0 ${r*.2}Z" fill="#4a3418"/><text y="${-r*1.5}" text-anchor="middle" font-size="${r*.6}" fill="#4a3418">N</text></g>`}
+function hill(x,y,s){return`<path d="M${x-30*s} ${y} L${x} ${y-36*s} L${x+30*s} ${y}Z" fill="#a98f5f" stroke="#4a3418"/><path d="M${x-9*s} ${y-25*s} L${x} ${y-36*s} L${x+9*s} ${y-25*s}Z" fill="#fff6e0"/>`}
+function tree(x,y){return`<path d="M${x} ${y-22} L${x+11} ${y} H${x-11}Z" fill="#5f7f46" stroke="#33461f"/><path d="M${x} ${y} v6" stroke="#4a3418" stroke-width="3"/>`}
+function waves(w,h,n){let s="";for(let i=0;i<n;i++){const x=(i*211)%w,y=(i*97)%h;s+=`<path d="M${x} ${y} q8 -7 16 0 t16 0" fill="none" stroke="#5f98a0" stroke-width="2"/>`}return s}
+function islandArt(w,h){let s=`<rect width="1280" height="716" fill="#a9cdd0"/>`+waves(1280,716,90)+`<path d="${ISLE}" fill="#dcc88e" stroke="#4a3418" stroke-width="4"/><path d="${ISLE}" fill="none" stroke="#fff3cf" stroke-width="14" opacity=".5"/>`;
+ [[470,210],[505,235],[760,470],[800,455],[350,470],[900,230]].forEach((p,i)=>s+=hill(p[0],p[1],i%2?1:1.4));
+ [[230,215],[275,230],[260,280],[320,160],[365,255],[400,290],[430,170],[575,150],[610,330],[650,215],[690,300],[720,160],[870,180],[1010,190],[1070,250],[1000,300],[1090,420],[1040,520],[980,560],[900,480],[620,520],[540,560],[440,540],[260,520],[230,440],[190,330]].forEach(p=>s+=tree(p[0],p[1]));return s+compass(1205,640,38)}
+function heroArt(){return`<svg viewBox="0 0 1280 716" preserveAspectRatio="xMidYMid meet">${islandArt()}<g stroke="#a8322d" stroke-width="7" fill="none" stroke-dasharray="18 14"><path d="M180 560 C300 400 260 260 440 300 S620 520 760 330 S900 160 1040 240"/></g><path d="M1020 215 l44 44 M1064 215 l-44 44" stroke="#a8322d" stroke-width="12"/></svg>`}
+
+/* ---------- screens ---------- */
+let RUN=null; /* current run */
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+const stars=(i,b)=>{if(!b)return 0;const f=b.s/(MS[i].items.length*100);return f>=.9?3:f>=.6?2:b.s>0?1:0};
+const starTxt=n=>"★★★".slice(0,n)+"☆☆☆".slice(0,3-n);
+const POS=[[40,40],[356,14],[672,40],[988,70],[40,500],[356,540],[672,500],[988,450]];
+const POS2=[[40,60],[365,30],[690,60],[990,150],[150,300],[470,330],[790,330],[480,530]];
+function showMap(){RUN=null;show("map");$("isle").innerHTML=`<svg viewBox="0 0 1280 716" width="1280" height="716">${islandArt()}<path d="M165 130 L490 100 L815 130 L1115 220 L915 400 L595 400 L275 370 L605 600" fill="none" stroke="#a8322d" stroke-width="4" stroke-dasharray="12 10"/></svg>`;
+ $("cards").innerHTML=MS.map((m,i)=>`<button type="button" class="region" data-i="${i}" style="left:${POS2[i][0]}px;top:${POS2[i][1]}px;border-color:${m.c}${i===BOSSL?";width:320px;background:#fbe3c8":""}"><b style="color:${m.c}">${i===BOSSL?"Boss: ":m.id+" "}${m.land}</b><small>${m.n}</small><small><i>${m.blurb}</i></small><span class="st">${starTxt(stars(i,S.best[i]))}</span><span class="pt">${S.best[i]?"best "+S.best[i].s:m.items.length+" questions"}</span></button>`).join("");
+ $("cards").querySelectorAll(".region").forEach(b=>b.onclick=()=>startMission(+b.dataset.i))}
+function startMission(i){RUN={m:i,i:0,score:0,state:[],lant:3,done:false};show("play");renderItem()}
+
+/* region scene shown when a question has no diagram: the chart being drawn under fog */
+function scene(){const m=MS[RUN.m],n=m.items.length,cols=Math.ceil(Math.sqrt(n*1.5)),rows=Math.ceil(n/cols);
+ let s=`<rect width="660" height="440" fill="#a9cdd0"/>`+waves(660,440,30)+`<path d="M70 110 C130 20 330 50 420 40 S640 90 590 210 S630 380 470 395 S260 370 160 400 S20 300 70 220 S40 150 70 110Z" fill="#dcc88e" stroke="${m.c}" stroke-width="6"/>`;
+ const o=RUN.m;for(let k=0;k<7;k++)s+=hill(140+((k+o)*137)%390,130+((k+o)*83)%240,1+((k+o)%3)*.3);
+ for(let k=0;k<22;k++)s+=tree(110+((k+o*3)*101)%450,100+((k+o*5)*67)%280);
+ s+=`<path d="M120 340 C200 250 300 330 340 230 S480 160 540 130" fill="none" stroke="#a8322d" stroke-width="4" stroke-dasharray="11 9"/>`+compass(590,375,28);
+ const w=660/cols,h=440/rows;for(let k=0;k<rows*cols;k++){const x=(k%cols)*w,y=Math.floor(k/cols)*h,clear=k<n?RUN.state[k]>0:RUN.state.filter(v=>v>0).length===n;
+  if(!clear)s+=`<g opacity=".93"><rect x="${x}" y="${y}" width="${w+1}" height="${h+1}" fill="#efe6cc" stroke="#cbbb8c" stroke-width="1"/>${k<n?`<text x="${x+w/2}" y="${y+h/2+9}" text-anchor="middle" font-size="26" fill="#a8905c">${k+1}</text>`:""}</g>`}
+ s+=`<rect x="180" y="6" width="300" height="36" rx="8" fill="#4a3418"/><text x="330" y="31" text-anchor="middle" font-size="21" fill="#f6ebca">${m.land}</text>`;
+ return`<svg viewBox="0 0 660 440">${s}</svg>`}
+function way(k,n){const row=n>9&&k>=Math.ceil(n/2)?1:0,per=n>9?Math.ceil(n/2):n,j=k-row*per,x=50+(row?per-1-j:j)*(580/Math.max(1,per-1));return[x,(n>9?(row?155:62):105)+(k%2?14:-14)]}
+function trail(move){const n=MS[RUN.m].items.length,p=Array.from({length:n},(_,k)=>way(k,n));
+ let s=waves(680,206,14)+`<path d="M20 30 C200 0 520 20 660 30 S672 190 620 196 S90 210 30 184 S0 50 20 30Z" fill="#dcc88e" stroke="#4a3418" stroke-width="2"/><polyline points="${p.map(q=>q.join(",")).join(" ")}" fill="none" stroke="#a8322d" stroke-width="3" stroke-dasharray="8 7"/>`;
+ p.forEach((q,k)=>{const st=RUN.state[k];s+=`<circle cx="${q[0]}" cy="${q[1]}" r="12" fill="${st===1?"#f2b93b":st===2?"#c9c9c9":st===0?"#6d1d19":"#f6ebca"}" stroke="#4a3418" stroke-width="2"/>`;
+  s+=st>0?`<path d="M${q[0]} ${q[1]-8} v-24 l18 6 l-18 7" fill="${st===1?"#a8322d":"#5b7f86"}" stroke="#4a3418" stroke-width="2"/>`:st===0?`<path d="M${q[0]-5} ${q[1]-5} l10 10 m0 -10 l-10 10" stroke="#fff" stroke-width="3"/>`:`<text x="${q[0]}" y="${q[1]+5}" text-anchor="middle" font-size="13">${k+1}</text>`});
+ const at=p[Math.min(RUN.i,n-1)],from=move&&RUN.i>0?p[RUN.i-1]:at;
+ s+=`<g id="tok" style="transform:translate(${from[0]}px,${from[1]}px)"><circle cy="-34" r="9" fill="#f3c9a0" stroke="#4a3418" stroke-width="2"/><path d="M-13 -40 h26 M-8 -40 q8 -15 16 0" stroke="#4a3418" stroke-width="4" fill="#8a6d3b"/><path d="M-10 -8 L-6 -25 H6 L10 -8Z" fill="#3f6b4f" stroke="#4a3418" stroke-width="2"/></g>`;
+ $("trail").innerHTML=`<svg viewBox="0 0 680 206">${s}</svg>`;
+ if(move){const t=$("tok");t.getBoundingClientRect();t.style.transform=`translate(${at[0]}px,${at[1]}px)`}}
+
+function renderItem(){const m=MS[RUN.m],it=m.items[RUN.i];RUN.tries=0;RUN.done=false;RUN.sel=null;
+ $("where").textContent=(RUN.m===BOSSL?"Boss: ":m.id+" ")+m.land+" · question "+(RUN.i+1)+" of "+m.items.length;
+ $("lant").textContent=RUN.m===BOSSL?"Lanterns lit: "+RUN.lant:"";
+ $("src").textContent=it.tag;$("q").textContent=it.q;$("fbk").className="";$("fbk").innerHTML="";
+ $("sheet").innerHTML=it.d||scene();
+ let h="";
+ if(it.k==="num")h=it.f.map((f,j)=>`<div class="fld"><label for="f${j}">${f.l}</label><input id="f${j}" class="bx" autocomplete="off" spellcheck="false"></div>`).join("")+`<div class="hint">Type a number. "$", commas and units are optional.</div>`;
+ else if(it.k==="ratio")h=`<div class="fld"><label for="f0">ratio</label><input id="f0" class="bx" autocomplete="off" spellcheck="false" placeholder="${it.tol?"1 : r":it.a.map((_,j)=>"abc"[j]).join(" : ")}"></div><div class="hint">Type the terms with colons, as whole numbers in simplest form.</div>`;
+ else{const o=it.o.map((t,j)=>j);for(let j=o.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[o[j],o[k]]=[o[k],o[j]]}h=o.map((j,n)=>`<button type="button" class="opt" data-j="${j}">${"ABCD"[n]}. ${it.o[j]}</button>`).join("")}
+ $("ans").innerHTML=h;$("ans").querySelectorAll(".opt").forEach(b=>b.onclick=()=>check(+b.dataset.j,b));
+ $("chk").style.display=it.k==="mc"?"none":"";$("nxt").style.display="none";$("panel").scrollTop=0;
+ trail(RUN.i>0);const f=$("f0");if(f&&matchMedia("(pointer:fine)").matches)f.focus({preventScroll:true})}
+function fb(c,h){const f=$("fbk");f.className="on "+c;f.innerHTML=h;f.scrollIntoView({block:"nearest"})}
+function shown(it){return it.k==="mc"?it.o[0]:it.k==="ratio"?it.a.join(" : "):it.f.map(f=>f.l+": "+f.a).join(", ")}
+function check(j,btn){if(!RUN||RUN.done)return;const it=MS[RUN.m].items[RUN.i];let r;
+ if(it.k==="mc"){if(j===undefined)return;r=j===it.a?"ok":"no"}
+ else{const v=[...$("ans").querySelectorAll(".bx")].map(e=>e.value);r=it.k==="ratio"?checkRatio(it,v[0]):checkNum(it,v)}
+ if(r==="format"){fb("note",it.k==="ratio"?"Write the ratio with "+it.a.length+" terms separated by colons, for example "+(it.a.length===3?"2 : 3 : 5":"2 : 3")+".":"Fill every box with a number.");return}
+ if(r==="simplify"){fb("note","Those terms are in proportion, but not yet in simplest whole-number form. Try again (no penalty).");return}
+ RUN.tries++;
+ if(r==="ok"){const p=RUN.tries===1?100:50;RUN.score+=p;RUN.state[RUN.i]=RUN.tries===1?1:2;if(btn)btn.classList.add("right");SFX.good();finish("good",`<b>Charted! +${p} gold.</b><br>${it.w}`)}
+ else{SFX.bad();if(btn){btn.classList.add("wrong");btn.disabled=true}
+  if(RUN.tries<2)fb("bad","<b>Off course.</b> Check your working and try once more (worth 50 gold).");
+  else{RUN.state[RUN.i]=0;if(RUN.m===BOSSL)RUN.lant--;finish("bad",`<b>Lost in the fog.</b> The answer is <b>${shown(it)}</b>.<br>${it.w}`)}}}
+function finish(c,h){const m=MS[RUN.m];RUN.done=true;fb(c,h);$("chk").style.display="none";$("nxt").style.display="";
+ $("ans").querySelectorAll("input,button").forEach(e=>{if(e.tagName==="INPUT")e.readOnly=true;else{e.disabled=true;if(+e.dataset.j===m.items[RUN.i].a)e.classList.add("right")}});
+ $("lant").textContent=RUN.m===BOSSL?"Lanterns lit: "+RUN.lant:"";
+ const last=RUN.i===m.items.length-1||(RUN.m===BOSSL&&RUN.lant<=0);$("nxt").textContent=last?(RUN.m===BOSSL?"Leave the Citadel":"Finish the chart"):"Next";
+ if(!m.items[RUN.i].d)$("sheet").innerHTML=scene();trail(false);f_scroll()}
+function f_scroll(){$("fbk").scrollIntoView({block:"nearest"})}
+function next(){if(!RUN||!RUN.done)return;const m=MS[RUN.m];if(RUN.i===m.items.length-1||(RUN.m===BOSSL&&RUN.lant<=0))return endMission();RUN.i++;renderItem()}
+function endMission(){const i=RUN.m,m=MS[i],bonus=i===BOSSL&&RUN.i===m.items.length-1?Math.max(0,RUN.lant)*100:0,score=RUN.score+bonus,right=RUN.state.filter(v=>v>0).length;
+ if(!S.best[i]||score>S.best[i].s)S.best[i]={s:score,r:right};save();updScore();SFX.win();
+ const out=i===BOSSL&&RUN.lant<=0,n=stars(i,{s:score});RUN=null;show("sum");
+ $("sum").innerHTML=`<h2>${out?"Your lanterns went out":i===BOSSL?"The Citadel is on the map":m.land+" charted"}</h2><div class="big" style="color:#b8860b">${starTxt(n)}</div>
+ <p id="res">Solved ${right} of ${m.items.length}. Gold earned: ${score}${bonus?" (lantern bonus "+bonus+")":""}.</p><div style="height:300px">${heroArt().replace("<svg ",'<svg width="100%" height="100%" ')}</div>
+ <button class="go" type="button" id="again">Explore again</button><button class="go" type="button" id="back">Island map</button>`;
+ $("again").onclick=()=>startMission(i);$("back").onclick=showMap}
+function showLog(){RUN=null;show("sum");const n=S.best.filter(Boolean).length,t=total(),mx=MS.reduce((a,m)=>a+m.items.length*100,0),rank=t>=.85*mx?"Royal Cartographer":t>=.65*mx?"Chief Surveyor":t>=.4*mx?"Pathfinder":t>=.15*mx?"Scout":"Deckhand";
+ $("sum").innerHTML=`<h2>Expedition logbook</h2><p id="res">Rank: <b>${rank}</b> · ${t} gold · ${n} of ${MS.length} regions visited</p><table><tr><th>Region</th><th>Section</th><th>Best gold</th><th>Stars</th></tr>${MS.map((m,i)=>`<tr><td>${m.land}</td><td>${m.id} ${m.n}</td><td>${S.best[i]?S.best[i].s:"-"} / ${m.items.length*100+(i===BOSSL?300:0)}</td><td>${starTxt(stars(i,S.best[i]))}</td></tr>`).join("")}</table><button class="go" type="button" id="back">Island map</button>`;
+ $("back").onclick=showMap}
+
+/* ---------- wiring ---------- */
+function fit(){$("stage").style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/800)})`}
+addEventListener("resize",fit);fit();load();updScore();$("hero").innerHTML=heroArt();
+$("start").onclick=showMap;$("tomap").onclick=showMap;$("torep").onclick=showLog;$("chk").onclick=()=>check();$("nxt").onclick=next;
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent="Sound: "+(S.sound?"on":"off");SFX.good()};
+let lastEnter=0;
+addEventListener("keydown",e=>{if(e.key!=="Enter"||!RUN)return;const t=e.target;if(t.classList&&t.classList.contains("tbtn"))return;e.preventDefault();
+ const now=performance.now();if(e.repeat||now-lastEnter<300)return;lastEnter=now;
+ if(RUN.done)next();else if(t.classList&&t.classList.contains("opt"))t.click();else check()});
+window.CL={MS,S,startMission,showMap,showLog,parseNum,checkRatio,checkNum,run:()=>RUN,goto:(m,i)=>{startMission(m);RUN.i=i;renderItem()}};
+</script>
+</body>
+</html>

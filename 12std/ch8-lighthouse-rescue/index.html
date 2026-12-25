@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lighthouse Rescue · Chapter 8 Non-right-angled trigonometry</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#06121f;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#eaf4ff;-webkit-tap-highlight-color:transparent}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;background:#0a1c30 linear-gradient(#08162a,#0e2a44 60%,#0b2238)}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;background:#050f1c;border-bottom:3px solid #ffcf4a}
+#top .logo{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:25px;letter-spacing:3px;color:#ffe29a}
+#top .sub{font-size:14px;color:#9fc3e0}
+.grow{flex:1}
+#score{font-size:19px;font-weight:700;color:#ffcf4a}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+.tbtn{background:#123253;border:1px solid #3a6a92;color:#eaf4ff;border-radius:18px;padding:7px 14px;font-size:14px}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:26px;font-size:12px;color:#9fc3e0;display:flex;align-items:center;justify-content:center;background:#050f1c}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:718px;display:none}
+.screen.on{display:block}
+.btn{font-size:18px;font-weight:700;padding:10px 22px;border-radius:24px;border:2px solid #a8340f;background:#e2521d;color:#fff}
+.btn:hover{filter:brightness(1.12)}
+.btn.alt{background:#eaf4ff;color:#0b2238;border-color:#7ba7c9}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+/* title */
+#title>svg{position:absolute;left:0;top:0}
+#title .box{position:absolute;left:520px;top:120px;width:700px}
+#title h1{font-family:Georgia,"Times New Roman",serif;font-size:74px;line-height:1.02;color:#ffe29a;text-shadow:0 4px 0 #00000088}
+#title p{font-size:19px;line-height:1.55;margin-top:18px;color:#cfe6fa}
+.beam{transform-origin:250px 190px;animation:sweep 7s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-16deg)}to{transform:rotate(20deg)}}
+/* chart map */
+#map h2{position:absolute;left:30px;top:18px;font-family:Georgia,serif;font-size:30px;color:#ffe29a}
+#map .hint{position:absolute;left:30px;top:58px;font-size:15px;color:#9fc3e0}
+.card{position:absolute;width:236px;height:222px;background:#f3ead2;color:#14283c;border-radius:10px;border:3px solid #7a6a45;cursor:pointer;text-align:center;padding:8px}
+.card:hover{border-color:#e2521d;transform:translateY(-3px)}
+.card .sec{font-weight:700;color:#e2521d;font-size:15px}
+.card .nm{font-family:Georgia,serif;font-weight:700;font-size:19px;margin-top:2px}
+.card .ds{font-size:12.5px;color:#4a5b6b;margin-top:3px;height:31px}
+.card .st{font-size:24px;color:#d99400;letter-spacing:3px}
+.card.boss{width:1220px;height:104px;background:#2a1640;color:#f4e9ff;border-color:#b98cff;display:flex;align-items:center;justify-content:center;gap:34px}
+.card.boss .ds{color:#cdb8ea;height:auto}
+/* play */
+#chart{position:absolute;left:20px;top:12px;width:720px;height:548px;background:#f6efda;border-radius:10px;border:4px solid #7a6a45}
+#chart svg{display:block}
+#lane{position:absolute;left:20px;top:568px;width:720px;height:140px;border-radius:10px;overflow:hidden;border:2px solid #2c5d85}
+#side{position:absolute;left:756px;top:12px;width:504px;height:696px;background:#0f2b47;border:2px solid #2c5d85;border-radius:10px;padding:14px 18px;overflow-y:auto}
+#side h3{font-family:Georgia,serif;font-size:19px;color:#ffe29a}
+#side .meta{font-size:13px;color:#9fc3e0;margin-top:2px}
+.tag{display:inline-block;font-size:12px;border:1px solid #5b90b8;border-radius:10px;padding:2px 9px;margin-top:8px;color:#bfe0f7}
+#q{font-size:19px;line-height:1.45;margin-top:8px}
+.fld{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:18px}
+.fld .lb{min-width:30px;font-weight:700;color:#ffe29a}
+.fld input,.fld select{font-size:20px;padding:7px 9px;border-radius:8px;border:3px solid #5b90b8;background:#fff;color:#0b2238;width:150px}
+.fld input.dg{width:88px}.fld select{width:70px;padding:6px 4px}
+.fld input.bad,.fld select.bad{border-color:#e2321d;background:#ffe3de}
+.fld input.good,.fld select.good{border-color:#1c9b55;background:#e2f8ea}
+.opt{display:block;width:100%;text-align:left;margin-top:9px;font-size:19px;padding:10px 16px;border-radius:10px;border:3px solid #5b90b8;background:#eaf4ff;color:#0b2238}
+.opt.right{background:#c8f2d8;border-color:#1c9b55}
+.opt.wrong{background:#ffd9d3;border-color:#e2321d}
+#fbk{display:none;margin-top:12px;border-radius:10px;padding:10px 14px;font-size:16px;line-height:1.45}
+#fbk.on{display:block}
+#fbk.good{background:#123f2b;border:2px solid #38c47a}
+#fbk.bad{background:#4a1b17;border:2px solid #ff7a63}
+#fbk.info{background:#14385c;border:2px solid #6fb4ea}
+.sum{position:absolute;left:250px;top:90px;width:780px;background:#f3ead2;color:#14283c;border-radius:16px;border:5px solid #7a6a45;padding:30px;text-align:center}
+.sum h2{font-family:Georgia,serif;font-size:36px}
+.sum .big{font-size:52px;font-weight:700;color:#e2521d;margin:8px}
+.sum .st{font-size:54px;color:#d99400;letter-spacing:8px}
+.sum p{font-size:18px;margin-top:6px}
+.sum .row{justify-content:center}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="top"><span class="logo">LIGHTHOUSE RESCUE</span><span class="sub">Chapter 8 · Non-right-angled trigonometry</span><span class="grow"></span><span id="score"></span>
+  <button class="tbtn" id="mapb">Sea chart</button><button class="tbtn" id="snd">Sound: off</button></div>
+ <div class="screen on" id="title"></div>
+ <div class="screen" id="map"></div>
+ <div class="screen" id="play"><div id="chart"></div><div id="lane"></div><div id="side"></div></div>
+ <div class="screen" id="end"></div>
+ <div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 12 Mathematics Standard 2</div>
+</div>
+<script>
+"use strict";
+/* ===== Chapter 8 questions and diagrams (values from the Chapter 8 video scripts, checked against the book key) ===== */
+const D2R=Math.PI/180;
+const pol=(o,b,d)=>[o[0]+d*Math.sin(b*D2R),o[1]+d*Math.cos(b*D2R)];   /* point at true bearing b, distance d */
+const rotP=(P,deg,flip)=>P.map(p=>{const x=p[0],y=flip?-p[1]:p[1],c=Math.cos(deg*D2R),s=Math.sin(deg*D2R);return[x*c-y*s,x*s+y*c]});
+/* triangles: angle A at p0, side b=p0p1 */
+const sas=(s1,A,s2)=>[[0,0],[s1,0],[s2*Math.cos(A*D2R),s2*Math.sin(A*D2R)]];
+const asa=(A,B,c)=>{const s=c*Math.sin(B*D2R)/Math.sin((180-A-B)*D2R);return sas(c,A,s)};
+const sss=(a,b,c)=>{const x=(a*a+c*c-b*b)/(2*a);return[[0,0],[a,0],[x,Math.sqrt(Math.max(0,c*c-x*x))]]}; /* |01|=a |12|=b |20|=c */
+/* T(points,{v:names,s:[side01,side12,side20],a:[at0,at1,at2],ra:vertex,rot,flip}) */
+const T=(p,o)=>{o=o||{};if(o.rot||o.flip)p=rotP(p,o.rot||0,o.flip);const out=[];const C=[(p[0][0]+p[1][0]+p[2][0])/3,(p[0][1]+p[1][1]+p[2][1])/3];
+  for(let i=0;i<3;i++){const a=p[i],b=p[(i+1)%3];out.push(["s",a,b]);if(o.s&&o.s[i])out.push(["l",a,b,o.s[i],C])}
+  for(let i=0;i<3;i++){const v=p[i],q=p[(i+1)%3],r=p[(i+2)%3];
+    if(o.ra===i)out.push(["r",v,q,r]);else if(o.a&&o.a[i])out.push(["a",v,q,r,o.a[i]]);
+    if(o.v&&o.v[i])out.push(["v",v,o.v[i],C])}
+  return out};
+/* compass rose with rays [bearing,label] */
+const comp=(rays,extra)=>{const O=[0,0],o=[["s",O,[0,1.15],"ax"],["s",O,[1.15,0],"ax"],["s",O,[0,-1.15],"ax"],["s",O,[-1.15,0],"ax"],
+  ["t",[0,1.15],"N",0,-12],["t",[1.15,0],"E",14,0],["t",[0,-1.15],"S",0,14],["t",[-1.15,0],"W",-14,0],["t",O,"O",14,16]];
+  rays.forEach(([b,l])=>{const p=pol(O,b,1);o.push(["s",O,p,"ray"],["d",p],["t",pol(O,b,1.13),l,0,0])});return o.concat(extra||[])};
+/* radial survey: pts [name,bearing or null,radius]; angles [i,j,label] */
+const radial=(pts,opt)=>{opt=opt||{};const O=[0,0],o=[],P=pts.map(p=>pol(O,p[1],p[2]));
+  P.forEach((p,i)=>{const q=P[(i+1)%P.length];o.push(["s",p,q]);o.push(["s",O,p,"ray"]);o.push(["m",O,p,pts[i][2]+" m"]);o.push(["d",p]);
+    o.push(["v",p,pts[i][0]+(opt.brg?" "+String(pts[i][1]).padStart(3,"0")+"°":""),O])});
+  (opt.ang||[]).forEach(([i,j,l])=>o.push(["a",O,P[i],P[j],l]));o.push(["t",O,opt.o||"O",-14,14]);
+  if(opt.brg&&!pts.some(p=>p[1]===0))o.push(["n",O,Math.max(...pts.map(p=>p[2]))*.55]);return o};
+const rt=(adj,opp,l,o)=>T([[0,0],[adj,0],[adj,opp]],Object.assign({s:l,ra:1},o));
+const t=x=>Math.tan(x*D2R),si=x=>Math.sin(x*D2R),co=x=>Math.cos(x*D2R);
+const num=(v,tol,u,l)=>({k:"num",v,tol,u:u||"",l:l||""});
+const d2=(v,u,l)=>num(v,.0051,u,l), d1=(v,u,l)=>num(v,.051,u,l), d0=(v,u,l)=>num(v,.51,u,l), d4=(v,l)=>num(v,.000051,"",l);
+const dm=(d,m,l)=>({k:"dm",v:[d,m],l:l||""});
+const cb=(v,l)=>({k:"cb",v,l:l||""});
+const br=(v,l)=>({k:"num",v,tol:.51,u:"°T",l:l||"",pad:1});
+const mc=(o,a)=>({k:"mc",o,a});
+const Q=(id,q,f,w,fig)=>({id:"Book "+id,q,f:Array.isArray(f)?f:[f],w,fig});
+
+/* diagrams used by more than one question */
+const F_brg4=()=>comp([[335,"A"],[90,"B"],[143,"C"],[220,"D"]],[["a",[0,0],[0,1],pol([0,0],335,1),"25°"],["a",[0,0],[0,-1],pol([0,0],143,1),"37°"],["a",[0,0],[0,-1],pol([0,0],220,1),"40°"]]);
+const F_turia=()=>{const O=[0,0],P=pol(O,204,7.2),S=[0,P[1]];return[["n",O,2.2],["s",O,P,"ray"],["s",O,S,"d"],["s",S,P,"d"],["r",S,O,P],["a",O,S,P,"24°"],["l",O,P,"7.2 km",S],["l",S,P,"x",O],["l",O,S,"y",P],["d",O],["d",P],["t",O,"camp",40,0],["t",P,"Turia",-30,8]]};
+const F_exY=()=>{const Z=[0,0],X=[0,7.3],Y=pol(Z,62,5.55);return[["s",Z,X],["s",X,Y],["s",Z,Y],["n",X,1.8],["s",Z,[0,-.8],"d"],["a",Z,X,Y,"62°"],["a",X,Z,Y,"41°"],["d",X],["d",Y],["d",Z],["t",X,"X",-16,0],["t",Y,"Y",16,0],["t",Z,"Z",-16,0]]};
+const F_radLMNK=(ang)=>radial([["L",20,40],["M",87,44],["N",205,56],["K",300,37]],{brg:!ang,o:"P",ang:ang?[[0,1,"67°"],[1,2,"118°"],[2,3,"95°"],[3,0,"80°"]]:null});
+const F_radWXYZ=()=>radial([["W",50,73],["X",129,57],["Y",206,62],["Z",263,60]],{brg:1});
+const F_radDEFG=()=>radial([["E",30,50],["F",151,58],["G",237,43],["D",310,65]],{ang:[[3,0,"80°"],[2,3,"73°"],[1,2,"86°"]]});
+const F_radFGH=()=>radial([["G",84,60],["H",190,37],["F",288,42]],{ang:[[2,0,"156°"],[1,2,"98°"]]});
+const F_radWOY=()=>radial([["X",59,66],["Y",184,57],["W",278,66]],{ang:[[2,0,"141°"],[0,1,"125°"]]});
+const F_radGARD=()=>radial([["A",0,15],["B",95,17],["C",200,28],["D",275,22]],{brg:1});
+const F_uc=(th,lab)=>{const O=[0,0],P=pol(O,90-th,1),arc=[];for(let i=0;i<60;i++)arc.push(["s",[co(i*3),si(i*3)],[co(i*3+3),si(i*3+3)],"ax"]);
+  return arc.concat([["s",[-1.15,0],[1.15,0],"ax"],["s",[0,0],[0,1.15],"ax"],["s",O,P,"ray"],["d",P],["a",O,[1,0],P,lab||th+"°"],["s",O,pol(O,90-(180-th),1),"d"],["s",P,[-P[0],P[1]],"d"],["t",[1,0],"1",0,18],["t",[-1,0],"−1",0,18],["t",P,"(cos θ, sin θ)",th>90?-64:64,-12]])};
+
+const MX=[
+/* ---------- 8.01 ---------- */
+[
+Q("8.01 Ex1","Find h, correct to 2 significant figures.",d0(71,"m"),"sin 36° = 42 / h, so h = 42 / sin 36° = 71.45… ≈ 71 m.",()=>rt(57.8,42,["","42 m","h m"],{a:["36°"]})),
+Q("8.01 Ex2","Find θ, correct to the nearest minute.",dm(47,33),"cos θ = 27/40, so θ = 47.545…° = 47°33′.",()=>rt(27,29.5,["27 m","","40 m"],{a:["θ"],rot:-90})),
+Q("8.01 Q1(a)","Find x, correct to 2 decimal places.",d2(8.30,"m"),"x = 14 sin 36°22′ = 8.301… ≈ 8.30 m.",()=>rt(co(36.3667)*14,si(36.3667)*14,["","x m","14 m"],{a:["36°22′"]})),
+Q("8.01 Q1(d)","Find p, correct to 2 decimal places.",d2(92.91,"mm"),"tan 20°6′ = 34 / p, so p = 34 / tan 20°6′ = 92.91 mm.",()=>rt(34/t(20.1),34,["p mm","34 mm",""],{a:["20°6′"],rot:-70})),
+Q("8.01 Q3(a)","Find α, to the nearest minute.",dm(74,53),"cos α = 6/23, so α = 74.877…° = 74°53′.",()=>rt(10,22,["6 mm","","23 mm"],{a:["α"],flip:true})),
+Q("8.01 Q7","A 5.8 m ladder makes 72° with the ground. Find (a) the height h up the wall and (b) the distance x from the wall, to 1 decimal place.",[d1(5.5,"m","h ="),d1(1.8,"m","x =")],"h = 5.8 sin 72° = 5.5 m and x = 5.8 cos 72° = 1.8 m.",()=>rt(1.79,5.52,["x m","h m","5.8 m"],{a:["72°"]})),
+Q("8.01 Q8","A 15.3 m tree casts a 3.2 m shadow. Find the angle of elevation of the Sun, to the nearest minute.",dm(78,11),"tan θ = 15.3/3.2, so θ = 78.188…° = 78°11′.",()=>rt(5.5,15.3,["3.2 m shadow","15.3 m",""],{a:["θ"]})),
+Q("8.01 Q13","A boat is 420 m from the base of a cliff. From the top of the cliff its angle of depression is 28°. Find the height of the cliff, to the nearest metre.",d0(223,"m"),"Angle of elevation from the boat is 28°, so h = 420 tan 28° = 223 m.",()=>{const a=[0,0],b=[420,0],c=[0,223.3];return[["s",a,b],["s",a,c],["s",c,b],["s",c,[260,223.3],"d"],["r",a,b,c],["a",c,[260,223.3],b,"28°"],["l",a,b,"420 m",c],["l",a,c,"h m",b],["t",b,"boat",0,20],["t",c,"top of cliff",0,-18],["d",b]]}),
+Q("8.01 Q15","A 280 m cliff is seen at an elevation of 22°. Jason sails towards it until the angle is 30°. How far did he sail? (nearest metre)",d0(208,"m"),"280/tan 22° − 280/tan 30° = 693.02 − 484.97 = 208 m.",()=>{const P=[0,0],R=[208,0],B=[693,0],C=[693,280];return[["s",P,B],["s",B,C],["s",P,C],["s",R,C],["r",B,P,C],["a",P,B,C,"22°",60],["a",R,B,C,"30°",34],["l",B,C,"280 m",P],["t",[104,0],"x m",0,22],["d",P],["d",R]]}),
+Q("8.01 Ex3","The angle of depression of a house from a helicopter 356 m up is 17.5°. Find the ground distance d, correct to 3 significant figures.",num(1130,5,"m"),"Angle in the triangle at the top is 72.5°, so d = 356 tan 72.5° = 1129.08… ≈ 1130 m.",()=>{const top=[0,356],base=[0,0],h=[1129,0];return[["s",base,h],["s",base,top],["s",top,h],["s",top,[700,356],"d"],["r",base,top,h],["a",top,[700,356],h,"17.5°",90],["l",base,top,"356 m",h],["l",base,h,"d",top],["d",top],["d",h],["t",top,"helicopter",20,-18],["t",h,"house",0,20]]}),
+],
+/* ---------- 8.02 ---------- */
+[
+Q("8.02 Ex4 (A)","Write the position of A from O (i) as a true bearing and (ii) as a compass bearing.",[br(335,"(i)"),cb("N25W","(ii)")],"Clockwise from north, A is 360° − 25° = 335°T, or N25°W.",F_brg4),
+Q("8.02 Ex4 (C)","Write the position of C from O (i) as a true bearing and (ii) as a compass bearing.",[br(143,"(i)"),cb("S37E","(ii)")],"C is 37° from south towards east: 180° − 37° = 143°T, S37°E.",F_brg4),
+Q("8.02 Ex5","Find the true bearing of (a) Y from Z, (b) Y from X and (c) X from Y.",[br(62,"(a)"),br(139,"(b)"),br(319,"(c)")],"(a) 062°. (b) 180° − 41° = 139°. (c) 139° + 180° = 319°.",F_exY),
+Q("8.02 Q2(a)","The ray to A is 33° below due west. Give the true bearing and compass bearing of A.",[br(237,"(i)"),cb("S57W","(ii)")],"270° − 33° = 237°T. From south towards west it is 90° − 33° = 57°: S57°W.",()=>comp([[237,"A"]],[["a",[0,0],[-1,0],pol([0,0],237,1),"33°",56]])),
+Q("8.02 Q2(e)","E is 16°46′ past south, towards the west. Give the true bearing of E.",dm(196,46),"180° + 16°46′ = 196°46′ (compass bearing S16°46′W).",()=>comp([[196.77,"E"]],[["a",[0,0],[0,-1],pol([0,0],196.77,1),"",80],["t",pol([0,0],196.77,.55),"16°46′",-58,0]])),
+Q("8.02 Q5(b)","The 108° angle is at B, between north and the line to A. Find the true bearing of B from A.",br(72),"The north lines are parallel (co-interior angles): 180° − 108° = 072°.",()=>{const A=[0,0],B=pol(A,72,4);return[["s",A,B],["n",A,1.6],["n",B,1.6],["a",B,[B[0],B[1]+1],A,"108°"],["d",A],["d",B],["t",A,"A",-14,8],["t",B,"B",16,8]]}),
+Q("8.02 Q7","Turia walks 7.2 km on a bearing of 204°. How far (a) west and (b) south is she from camp (1 decimal place)? (c) What is the bearing of camp from her?",[d1(2.9,"km","(a)"),d1(6.6,"km","(b)"),br(24,"(c)")],"x = 7.2 sin 24° = 2.9 km, y = 7.2 cos 24° = 6.6 km, back bearing 204° − 180° = 024°.",F_turia),
+Q("8.02 Q9","A lighthouse is 18.5 km due north of a ship. The ship sails due east until the lighthouse is on a bearing of 322°. (a) How far did it sail (1 d.p.)? (b) At 48 km/h, how many minutes did it take (nearest minute)?",[d1(14.5,"km","(a)"),d0(18,"min","(b)")],"d = 18.5 tan 38° = 14.5 km; time = 14.5 ÷ 48 × 60 = 18 min.",()=>{const S=[0,0],L=[0,18.5],P=[14.45,0];return[["s",S,L],["s",S,P],["s",L,P,"ray"],["r",S,L,P],["n",P,6],["a",P,[P[0],6],L,"38°"],["l",S,L,"18.5 km",P],["l",S,P,"d km",L],["t",L,"lighthouse",0,-18],["t",S,"ship",-20,12],["d",L],["d",P]]}),
+Q("8.02 Q12","Vanda walks 3 km due west, then 1.5 km due north to a lookout. Find the true bearing of her starting point from the lookout (nearest degree).",br(117),"The angle from south towards east is tan⁻¹(3/1.5) = 63°, so the bearing is 180° − 63° = 117°.",()=>{const S=[0,0],W=[-3,0],L=[-3,1.5];return[["s",S,W],["s",W,L],["s",L,S,"ray"],["r",W,S,L],["n",L,.9],["l",S,W,"3 km",L],["l",W,L,"1.5 km",S],["t",S,"start",28,0],["t",L,"lookout",-42,0],["d",S],["d",L]]}),
+Q("8.02 Q14","Mel paddles from buoy 1 on 135° for 4.2 km, then on 045° for 2.8 km to the finish. Find the true bearing of the start from the finish (nearest degree).",br(281),"Angle at buoy 2 is 90°; tan B₃ = 4.2/2.8 gives 56°; 225° + 56° = 281°.",()=>{const A=[0,0],B=pol(A,135,4.2),C=pol(B,45,2.8);return[["s",A,B,"ray"],["s",B,C,"ray"],["s",C,A,"d"],["n",A,1.3],["n",B,1.3],["n",C,1.3],["a",A,[0,1],B,"135°",26],["a",B,[B[0],B[1]+1],C,"45°",30],["l",A,B,"4.2 km",C],["l",B,C,"2.8 km",A],["t",A,"start 1",-40,0],["t",B,"buoy 2",0,22],["t",C,"finish 3",40,0],["d",A],["d",B],["d",C]]}),
+],
+/* ---------- 8.03 ---------- */
+[
+Q("8.03 Ex7","Calculate x, correct to 2 significant figures.",d0(27,"m"),"x / sin 46° = 35 / sin 110°, so x = 26.79… ≈ 27 m.",()=>T(asa(46,24,35),{s:["35 m","x m",""],a:["46°","","110°"]})),
+Q("8.03 Ex8","In △RST, ∠R = 35°, ∠S = 67° and t = 70 mm. Find r, correct to 1 decimal place.",d1(41.0,"mm"),"∠T = 78°, so r = 70 sin 35° / sin 78° = 41.0 mm.",()=>T(asa(35,67,70),{v:["R","S","T"],s:["70 mm","r mm",""],a:["35°","67°",""]})),
+Q("8.03 Q1(a)","Find x, correct to 2 decimal places.",d2(11.39,"m"),"x / sin 37° = 18 / sin 108°, so x = 11.39 m.",()=>T(asa(37,35,18),{s:["18 m","x m",""],a:["37°","","108°"]})),
+Q("8.03 Q1(b)","Find y, correct to 2 decimal places.",d2(7.47,"cm"),"y / sin 51° = 3.6 / sin 22°, so y = 7.47 cm.",()=>T(asa(22,51,3.6*si(107)/si(22)),{s:["","3.6 cm","y cm"],a:["22°","51°",""],rot:10})),
+Q("8.03 Q2","D is north of E. F is 18 km from D on a bearing of 133°, and on a bearing of 124° from E. Find (a) EF and (b) DE, to 1 decimal place.",[d1(15.9,"km","(a) EF ="),d1(3.4,"km","(b) DE =")],"∠D = 47°, ∠E = 124°, ∠F = 9°. EF = 18 sin 47°/sin 124° = 15.9 km, DE = 18 sin 9°/sin 124° = 3.4 km.",()=>{const D=[0,0],F=pol(D,133,18),E=[0,-3.4];return[["s",D,E],["s",E,F],["s",D,F],["n",D,4],["a",D,[0,4],F,"133°",26],["a",E,D,F,"124°",30],["l",D,F,"18 km",E],["t",D,"D",-16,0],["t",E,"E",-16,6],["t",F,"F",16,4],["d",D],["d",E],["d",F]]}),
+Q("8.03 Q3","In △MTV, ∠M = 71°, ∠T = 46° and TV = 18.3 cm. Find MV, to 1 decimal place.",d1(13.9,"cm"),"MV = 18.3 sin 46° / sin 71° = 13.9 cm.",()=>T(asa(46,63,18.3),{v:["T","V","M"],s:["18.3 cm","",""],a:["46°","","71°"]})),
+Q("8.03 Q4","A park has a path along one boundary. Find the length of the path x, to the nearest metre.",d0(101,"m"),"The third angle is 87°, so x = 62 sin 87° / sin 38° = 100.57… ≈ 101 m.",()=>T(asa(55,38,62*si(87)/si(38)),{s:["x m","","62 m"],a:["55°","38°",""]})),
+Q("8.03 Q6","S and N are 230 m apart on one bank; T is a tower across the river. Find (a) ST, (b) NT and (c) the width of the river, each to the nearest metre.",[d0(357,"m","(a) ST ="),d0(383,"m","(b) NT ="),d0(350,"m","(c)")],"∠T = 36°. ST = 230 sin 66°/sin 36° = 357 m, NT = 230 sin 78°/sin 36° = 383 m, width = ST sin 78° = 350 m.",()=>{const p=asa(78,66,230),S=p[0],N=p[1],Tp=p[2],P=[Tp[0],0];return T(p,{v:["S","N","T"],s:["230 m","",""],a:["78°","66°",""]}).concat([["s",Tp,P,"d"],["r",P,N,Tp],["t",P,"P",-13,-14]])}),
+Q("8.03 Q8","A 4.8 m plank rests between the ground and a ramp inclined at 40°. The plank is at 19° to the ground. How far along the ramp is the top of the plank?",mc(["2.4 m","2.0 m","3.1 m","4.8 m"],0),"Sine rule: distance = 4.8 sin 19° / sin 40° = 2.4 m.",()=>{const A=[0,0],B=[7,0],L=2.43,P=[L*co(40),L*si(40)],E=[P[0]+4.8*co(19),P[1]-4.8*si(19)];const R=[5*co(40),5*si(40)];return[["s",A,[E[0]+.6,0]],["s",A,R,"ax"],["s",P,[E[0],0],"ray"],["a",A,[1,0],R,"40°",40],["a",[E[0],0],A,P,"19°",60],["l",P,[E[0],0],"4.8 m",A],["m",A,P,"? m"],["d",P],["t",R,"ramp",22,0]]}),
+Q("8.03 Q9","Q is 8.5 km due east of P. The bearings of R from P and Q are 037° and 324°. Find PR, to 1 decimal place.",d1(7.2,"km"),"∠P = 53°, ∠Q = 54°, ∠R = 73°. PR = 8.5 sin 54° / sin 73° = 7.2 km.",()=>{const p=asa(53,54,8.5),P=p[0],Qp=p[1],R=p[2];return T(p,{v:["P","Q","R"],s:["8.5 km","",""]}).concat([["n",P,2.4],["n",Qp,2.4],["a",P,[P[0],3],R,"037°",30],["a",Qp,[Qp[0],3],R,"36°",40]])}),
+],
+/* ---------- 8.04 ---------- */
+[
+Q("8.04 Ex9(b)","Find sin 130°, correct to 4 decimal places.",d4(.766),"sin 130° = sin(180° − 130°) = sin 50° = 0.7660. Sine is positive for obtuse angles.",()=>F_uc(130)),
+Q("8.04 Ex9(d)","Find cos 130°, correct to 4 decimal places.",d4(-.6428),"cos 130° = −cos 50° = −0.6428. Cosine is negative for obtuse angles.",()=>F_uc(130)),
+Q("8.04 Q1(a)","Calculate cos 146°, correct to 4 decimal places.",d4(-.829),"cos 146° = −0.8290.",()=>F_uc(146)),
+Q("8.04 Q1(c)","Calculate cos 105°23′, correct to 4 decimal places.",d4(-.2653),"Enter 105°23′ with the degrees-minutes key: −0.2653.",()=>F_uc(105.383,"105°23′")),
+Q("8.04 Q2(b)","Find the acute angle A if cos A = 15/17, to the nearest minute.",dm(28,4),"A = cos⁻¹(15/17) = 28°4′.",()=>rt(15,8,["15","8","17"],{a:["A"]})),
+Q("8.04 Ex10(a)","Find θ, to the nearest degree, if sin θ = 0.8081 and θ is obtuse.",d0(126,"°"),"sin⁻¹(0.8081) = 53.9°, and the obtuse angle is 180° − 53.9° = 126°.",()=>F_uc(126,"θ")),
+Q("8.04 Ex10(b)","Find θ, to the nearest degree, if cos θ = −0.3576.",d0(111,"°"),"θ = cos⁻¹(−0.3576) = 110.95…° ≈ 111°.",()=>F_uc(111,"θ")),
+Q("8.04 Q3(b)","Find θ, to the nearest degree, if θ is obtuse and sin θ = 0.789.",d0(128,"°"),"Acute angle 52°, so θ = 180° − 52° = 128°.",()=>F_uc(128,"θ")),
+Q("8.04 Q3(c)","Find θ, to the nearest degree, if cos θ = −3/5.",d0(127,"°"),"θ = cos⁻¹(−3/5) = 127°.",()=>F_uc(126.87,"θ")),
+Q("8.04 Q4(c)","Evaluate 4² + 11² − 88 cos 132°10′, correct to 2 decimal places.",d2(196.07),"16 + 121 − 88 cos 132°10′ = 196.07.",()=>F_uc(132.167,"132°10′")),
+],
+/* ---------- 8.05 ---------- */
+[
+Q("8.05 Ex11(a)","Find θ, to the nearest minute.",dm(35,7),"sin θ / 20 = sin 15° / 9, so sin θ = 0.575… and θ = 35°7′.",()=>T(asa(35.12,15,20*si(129.88)/si(35.12)),{s:["","20 cm","9 cm"],a:["θ","15°",""]})),
+Q("8.05 Q1(a)","Find θ, to the nearest minute.",dm(41,50),"sin θ = 15 sin 78° / 22, so θ = 41°50′.",()=>T(asa(41.83,78,22*si(60.17)/si(78)),{s:["","15 cm","22 cm"],a:["θ","78°",""]})),
+Q("8.05 Q1(g)","Find θ, to the nearest minute.",dm(35,6),"sin θ / 7.4 = sin 28.3° / 6.1, so θ = 35°6′.",()=>T(asa(28.3,35.1,6.1*si(116.6)/si(28.3)),{s:["","6.1 m","7.4 m"],a:["28.3°","θ",""]})),
+Q("8.05 Ex12","Find θ, to the nearest degree, if it is obtuse.",d0(131,"°"),"sin θ = 10 sin 22° / 5 = 0.749…; obtuse θ = 180° − 48.5° = 131°.",()=>T(asa(22,131.47,5*si(26.53)/si(22)),{v:["X","W","Y"],s:["","5 m","10 m"],a:["22°","θ",""]})),
+Q("8.05 Q2(a)","Find the obtuse angle φ, to the nearest degree.",d0(120,"°"),"sin φ = 17 sin 24° / 8 = 0.864…, so φ = 180° − 60° = 120°.",()=>T(asa(24,120.2,8*si(35.8)/si(24)),{s:["","8 cm","17 cm"],a:["24°","φ",""]})),
+Q("8.05 Q3","In △UWS, UW = 28 mm, WS = 40 mm and ∠S = 31°. Find ∠U to the nearest minute (a) if it is acute, (b) if it is obtuse.",[dm(47,22,"(a)"),dm(132,38,"(b)")],"sin U = 40 sin 31° / 28, so U = 47°22′ or 180° − 47°22′ = 132°38′.",()=>T(asa(31,101.63,40),{v:["S","W","U"],s:["40 mm","28 mm",""],a:["31°","",""]})),
+Q("8.05 Q4","Checkpoints M, N, P surround a lake. MN = 728 m, MP = 638 m and ∠N = 57°. Find ∠M, assuming ∠P is acute.",mc(["50°","16°","73°","63°"],0),"sin P = 728 sin 57° / 638 gives P = 73°, so M = 180° − 57° − 73° = 50°.",()=>T(asa(49.9,57,728),{v:["M","N","P"],s:["728 m","","638 m"],a:["?","57°",""]})),
+Q("8.05 Q5","A crank is 27 cm and the connecting rod 100 cm. Find the angle the crank makes with the horizontal when the rod makes 14° (nearest degree).",d0(64,"°"),"sin θ = 100 sin 14° / 27, so θ = 64°.",()=>T(asa(63.6,14,(27*si(102.4))/si(14)),{s:["","100 cm","27 cm"],a:["θ","14°",""]})),
+Q("8.05 Q6","Surrey is 21 km from Quigley on a bearing of 140°. Roscoe is due east of Quigley and 31 km from Surrey. Find the bearing of Surrey from Roscoe.",br(239),"∠Q = 50°; sin R = 21 sin 50° / 31 gives R = 31°, so the bearing is 270° − 31° = 239°.",()=>{const Qp=[0,0],Su=pol(Qp,140,21),Rr=[Su[0]+Math.sqrt(961-Su[1]*Su[1]),0];return[["s",Qp,Su],["s",Su,Rr],["s",Qp,Rr],["n",Qp,9],["n",Rr,9],["a",Qp,[0,9],Su,"140°",26],["l",Qp,Su,"21 km",Rr],["l",Su,Rr,"31 km",Qp],["t",Qp,"Quigley",-40,0],["t",Rr,"Roscoe",40,0],["t",Su,"Surrey",0,22],["d",Qp],["d",Su],["d",Rr]]}),
+Q("8.05 Q8","A golf hole has tee T, hole H and dogleg D. TD = 112 m, DH = 78 m and ∠HTD = 22°. Find ∠TDH, to the nearest degree (∠H acute).",d0(125,"°"),"sin H = 112 sin 22° / 78 gives H = 33°, so ∠TDH = 180° − 22° − 33° = 125°.",()=>T(asa(22,125,112),{v:["T","D","H"],s:["112 m","78 m",""],a:["22°","?",""]})),
+],
+/* ---------- 8.06 ---------- */
+[
+Q("8.06 Ex13(a)","Find c, correct to 2 significant figures.",d1(4.6,"m"),"c² = 4² + 5² − 2(4)(5) cos 61°, so c = 4.6 m.",()=>T(sas(5,61,4),{s:["5 m","c","4 m"],a:["61°"]})),
+Q("8.06 Ex13(b)","Find k, correct to 2 significant figures.",d0(28,"cm"),"k² = 18² + 13² − 2(18)(13) cos 127°, so k = 28 cm.",()=>T(sas(18,127,13),{s:["18 cm","k","13 cm"],a:["127°"]})),
+Q("8.06 Q1(a)","Find the unknown side, correct to 2 decimal places.",d2(5.57,"m"),"x² = 7² + 3² − 42 cos 50°, so x = 5.57 m.",()=>T(sas(7,50,3),{s:["7 m","x","3 m"],a:["50°"]})),
+Q("8.06 Q1(e)","Find the unknown side, correct to 2 decimal places.",d2(5.17,"m"),"x² = 13² + 17² − 442 cos 12°39′, so x = 5.17 m.",()=>T(sas(17,12.65,13),{s:["17 m","x","13 m"],a:["12°39′"]})),
+Q("8.06 Q2","The jack is 8.4 m away. Amelie bowls 2°15′ off centre and the bowl travels 7.9 m. How far is it from the jack (1 decimal place)?",d1(.6,"m"),"d² = 8.4² + 7.9² − 2(8.4)(7.9) cos 2°15′, so d = 0.6 m.",()=>T(sas(8.4,14,7.9),{s:["8.4 m","?","7.9 m"],a:["2°15′"]})),
+Q("8.06 Q3","On a radar screen, plane P is 16.4 km from airport O, plane T is 7.5 km from O and ∠POT = 136°. How far apart are the planes (1 decimal place)?",d1(22.4,"km"),"PT² = 16.4² + 7.5² − 2(16.4)(7.5) cos 136°, so PT = 22.4 km.",()=>T(sas(16.4,136,7.5),{v:["O","P","T"],s:["16.4 km","?","7.5 km"],a:["136°"]})),
+Q("8.06 Q4","Z is 42 km from X on a bearing of 230°. Y is 23 km due north of X. Find YZ, to the nearest kilometre.",d0(59,"km"),"∠YXZ = 130°, so YZ² = 23² + 42² − 2(23)(42) cos 130°, YZ = 59 km.",()=>{const X=[0,0],Y=[0,23],Z=pol(X,230,42);return[["s",X,Y],["s",X,Z],["s",Y,Z],["n",X,36],["a",X,[0,36],Z,"230°",26,1],["l",X,Y,"23 km",Z],["l",X,Z,"42 km",Y],["l",Y,Z,"?",X],["t",X,"X",16,8],["t",Y,"Y",18,0],["t",Z,"Z",-16,6],["d",X],["d",Y],["d",Z]]}),
+Q("8.06 Q5","From a plain, two hill peaks are 5 km and 8 km away, with 88.2° between the lines of sight. Find the distance between the peaks, to the nearest metre.",num(9300,.6,"m"),"d² = 25 + 64 − 80 cos 88.2°, so d = 9.2998… km = 9300 m.",()=>T(sas(8,88.2,5),{s:["8 km","?","5 km"],a:["88.2°"]})),
+Q("8.06 Q7","A yacht goes 4.2 km on 130° from X to Y, then 2.9 km on 025° to Z. Find XZ, to 1 decimal place.",d1(4.4,"km"),"The bearing back to X is 310°, so ∠XYZ = 360° − 310° + 25° = 75°. XZ² = 4.2² + 2.9² − 2(4.2)(2.9) cos 75°, XZ = 4.4 km.",()=>{const X=[0,0],Y=pol(X,130,4.2),Z=pol(Y,25,2.9);return[["s",X,Y],["s",Y,Z],["s",X,Z,"d"],["n",X,1.3],["n",Y,1.3],["a",X,[0,1],Y,"130°",24],["a",Y,[Y[0],Y[1]+1],Z,"25°",40],["l",X,Y,"4.2 km",Z],["l",Y,Z,"2.9 km",X],["t",X,"X",-14,0],["t",Y,"Y",0,20],["t",Z,"Z",16,0],["d",X],["d",Y],["d",Z]]}),
+Q("8.06 Q9","Jonesville J is 84 km due north of Leeton L. Kellyfield K is 60 km S32°E of J. Find KL, to the nearest kilometre.",d0(46,"km"),"KL² = 84² + 60² − 2(84)(60) cos 32°, so KL = 46 km.",()=>{const J=[0,84],L=[0,0],K=pol(J,148,60);return[["s",J,L],["s",J,K],["s",K,L,"d"],["n",J,20],["a",J,L,K,"32°",60],["l",J,L,"84 km",K],["l",J,K,"60 km",L],["t",J,"J",-16,0],["t",L,"L",-16,6],["t",K,"K",16,0],["d",J],["d",K],["d",L]]}),
+],
+/* ---------- 8.07 ---------- */
+[
+Q("8.07 Ex14","Find θ, to the nearest degree.",d0(26,"°"),"cos θ = (4² + 6² − 3²) / (2 × 4 × 6), so θ = 26°.",()=>T(sss(6,3,4),{s:["6","3","4"],a:["θ"]})),
+Q("8.07 Ex15","Triangle DEF has DE = 4.9 m, EF = 3.4 m and DF = 2.8 m. Find ∠F, to the nearest minute.",dm(104,1),"cos F = (3.4² + 2.8² − 4.9²)/(2 × 3.4 × 2.8) = −0.2421…, so F = 104°1′.",()=>T(sss(4.9,3.4,2.8),{v:["D","E","F"],s:["4.9 m","3.4 m","2.8 m"],a:["","","?"]})),
+Q("8.07 Q1(a)","Find θ, to the nearest degree.",d0(26,"°"),"cos θ = (16² + 20² − 9²) / 640, so θ = 26°.",()=>T(sss(20,9,16),{s:["20 m","9 m","16 m"],a:["θ"]})),
+Q("8.07 Q1(c)","Find θ, to the nearest degree.",d0(123,"°"),"cos θ = (3² + 7² − 9²) / 42 is negative, so θ = 123°.",()=>T(sss(7,9,3),{s:["7 cm","9 cm","3 cm"],a:["θ"]})),
+Q("8.07 Q2","GS = ST = 8.4 cm and GT = 12.7 cm. Find, to the nearest degree, (a) ∠S and (b) ∠G.",[d0(98,"°","(a) S ="),d0(41,"°","(b) G =")],"cos S = (8.4² + 8.4² − 12.7²)/(2 × 8.4²), S = 98°. Isosceles: G = (180° − 98°)/2 = 41°.",()=>T(sss(12.7,8.4,8.4),{v:["G","T","S"],s:["12.7 cm","8.4 cm","8.4 cm"]})),
+Q("8.07 Q3","A goal is 8 m wide. A player is 20 m from one post and 15 m from the other. Within what angle must the shot be made?",mc(["21°","12°","34°","46°"],0),"cos θ = (20² + 15² − 8²)/(2 × 20 × 15), so θ = 21°.",()=>T(sss(20,8,15),{s:["20 m","8 m goal","15 m"],a:["θ"]})),
+Q("8.07 Q4","A triathlon course is a 3.6 km swim, 18.5 km cycle and 16 km run. Find the angle between the cycling and running legs (nearest degree).",d0(9,"°"),"cos θ = (18.5² + 16² − 3.6²)/(2 × 18.5 × 16), so θ = 9°.",()=>T(sss(18.5,3.6,16),{s:["18.5 km cycle","3.6 km swim","16 km run"],a:["θ"]})),
+Q("8.07 Q5","A ladder's two 2.1 m legs stand 0.9 m apart. Find (a) the angle between the legs and (b) the angle each leg makes with the ground, to the nearest minute.",[dm(24,45,"(a)"),dm(77,38,"(b)")],"cos θ = (2.1² + 2.1² − 0.9²)/(2 × 2.1²), θ = 24°45′. Base angles: (180° − 24°45′)/2 = 77°38′.",()=>T(sss(.9,2.1,2.1),{s:["0.9 m","2.1 m","2.1 m"],a:["φ","","θ"]})),
+Q("8.07 Q7","A hole is 350 m from the tee. A ball driven 200 m lands 155 m from the hole. By what angle is the shot off line (nearest minute)?",dm(8,28),"cos θ = (350² + 200² − 155²)/(2 × 350 × 200), so θ = 8°28′.",()=>T(sss(350,155,200),{s:["350 m","155 m","200 m"],a:["θ"]}).concat([["v",[0,0],"tee",[100,0]],["v",[350,0],"hole",[100,0]]])),
+Q("8.07 Q10","Find the smallest angle of the triangle with sides 9, 8 and 5, to the nearest minute.",dm(33,33),"The smallest angle is opposite 5: cos θ = (9² + 8² − 5²)/144, θ = 33°33′.",()=>T(sss(9,5,8),{s:["9","5","8"],a:["θ"]})),
+],
+/* ---------- 8.08 ---------- */
+[
+Q("8.08 Ex16(a)","Find the area, correct to 1 decimal place.",d1(6.9,"m²"),"A = ½ × 3 × 4.7 × sin 78° = 6.9 m².",()=>T(sas(4.7,78,3),{s:["4.7 m","","3 m"],a:["78°"]})),
+Q("8.08 Ex16(b)","Find the area, correct to 1 decimal place.",d1(17.3,"m²"),"A = ½ × 4.5 × 8.1 × sin 108°16′ = 17.3 m².",()=>T(sas(8.1,108.267,4.5),{s:["8.1 m","","4.5 m"],a:["108°16′"]})),
+Q("8.08 Q1(e)","Find the area, correct to 2 decimal places.",d2(24.20,"cm²"),"A = ½ × 13 × 17 × sin 12°39′ = 24.20 cm².",()=>T(sas(17,12.65,13),{s:["17 cm","","13 cm"],a:["12°39′"]})),
+Q("8.08 Q2","A parallelogram has sides 7 cm and 5.2 cm with an included angle of 130°. Find its area (1 decimal place).",d1(27.9,"cm²"),"A = 2 × ½ × 7 × 5.2 × sin 130° = 27.9 cm².",()=>{const A=[0,0],B=[7,0],D=pol(A,-40,5.2),C=[D[0]+7,D[1]];return[["s",A,B],["s",B,C],["s",C,D],["s",D,A],["a",A,B,D,"130°"],["l",A,B,"7 cm",C],["l",A,D,"5.2 cm",B]]}),
+Q("8.08 Q3","A kite has adjacent sides 4 cm and 7 cm. The longer diagonal makes angles of 45° and 23.8° with these sides. Find the area.",mc(["26.1 cm²","13.1 cm²","28.0 cm²","19.8 cm²"],0),"The angle between the sides is 111.2°, so A = 2 × ½ × 4 × 7 × sin 111.2° = 26.1 cm².",()=>{const L=[0,0],d=4*co(45)+7*co(23.8),R=[d,0],U=[4*co(45),4*si(45)],Lw=[U[0],-U[1]];return[["s",L,U],["s",U,R],["s",R,Lw],["s",Lw,L],["s",L,R,"d"],["a",L,R,U,"45°",30],["a",R,L,U,"23.8°",70],["l",L,U,"4 cm",R],["l",U,R,"7 cm",L]]}),
+Q("8.08 Q4","Find the area of the triangle, correct to 2 decimal places.",d2(152.98,"m²"),"Use the sides around the 40° angle: A = ½ × 17 × 28 × sin 40° = 152.98 m².",()=>T(sas(28,40,17),{s:["28 m","18.5 m","17 m"],a:["40°"]})),
+Q("8.08 Q6","A regular hexagon is inscribed in a circle of radius 5 cm. Find (a) θ at the centre and (b) the area of the hexagon (2 d.p.).",[d0(60,"°","(a)"),d2(64.95,"cm²","(b)")],"θ = 360°/6 = 60°; area = 6 × ½ × 5² × sin 60° = 64.95 cm².",()=>{const p=[0,1,2,3,4,5].map(i=>[5*co(i*60),5*si(i*60)]),o=[["o",[0,0],5]];p.forEach((q,i)=>o.push(["s",q,p[(i+1)%6]]));o.push(["s",[0,0],p[0],"ray"],["s",[0,0],p[1],"ray"],["a",[0,0],p[0],p[1],"θ"],["l",[0,0],p[0],"5 cm",p[1]],["d",[0,0]]);return o}),
+Q("8.08 Q9","A traffic island has sides 3.8 m, 4.0 m and 4.5 m. Find its area, correct to 1 decimal place.",d1(7.2,"m²"),"An angle from the cosine rule (70°25′), then A = ½ab sin C = 7.2 m².",()=>T(sss(4.5,4.0,3.8),{s:["4.5 m","4.0 m","3.8 m"]})),
+Q("8.08 Q10","O is the centre of a circle of radius 8 cm and ∠AOB = 100°. Find (a) the sector area, (b) the triangle area and (c) the shaded segment (2 d.p.).",[d2(55.85,"cm²","(a)"),d2(31.51,"cm²","(b)"),d2(24.34,"cm²","(c)")],"Sector = 100/360 × π × 8² = 55.85; triangle = ½ × 64 × sin 100° = 31.51; segment = 24.34 cm².",()=>{const O=[0,0],A=pol(O,-50,8),B=pol(O,50,8),o=[["o",O,8]],sh=[];for(let i=0;i<=20;i++)sh.push(pol(O,-50+i*5,8));o.unshift(["poly",sh]);o.push(["s",O,A],["s",O,B],["s",A,B],["a",O,A,B,"100°"],["l",O,A,"8 cm",B],["v",A,"A",O],["v",B,"B",O],["t",O,"O",0,18],["d",O]);return o}),
+],
+/* ---------- 8.09 ---------- */
+[
+Q("8.09 Ex17","Find u, correct to 3 significant figures.",d2(6.75,"m"),"u / sin 21° = 18.2 / sin 105°, so u = 6.75 m.",()=>T(asa(105,54,6.75),{v:["T","U","V"],s:["u m","18.2 m",""],a:["105°","","21°"]})),
+Q("8.09 Ex18(b)","Hasaan sees a tower at 11° elevation, walks 80 m towards it and sees it at 36°. Find the height h, to 2 significant figures.",d0(21,"m"),"a = 80 sin 11° / sin 25° = 36.12 m, so h = a sin 36° = 21 m.",()=>{const A=[0,0],B=[80,0],C=[80+21.2/t(36),21.2],F=[C[0],0];return[["s",A,F],["s",A,C],["s",B,C],["s",F,C],["r",F,B,C],["a",A,B,C,"11°",90],["a",B,F,C,"36°",34],["m",A,B,"80 m"],["l",F,C,"h m",A],["l",B,C,"a",A],["d",A],["d",B]]}),
+Q("8.09 Q1(a)","Find x, correct to 2 decimal places.",d2(7.11,"m"),"x² = 3.5² + 4.3² − 2(3.5)(4.3) cos 131°, so x = 7.11 m.",()=>T(sas(4.3,131,3.5),{s:["4.3 m","x m","3.5 m"],a:["131°"]})),
+Q("8.09 Q1(b)","Find p, correct to 2 decimal places.",d2(17.85,"cm"),"p / sin 74°18′ = 12 / sin 40°20′, so p = 17.85 cm.",()=>T(asa(40.333,74.3,12*si(65.367)/si(40.333)),{s:["","12 cm","p cm"],a:["40°20′","74°18′",""]})),
+Q("8.09 Q2(a)","Find θ, to the nearest degree (the angle opposite 4.0 m).",d0(40,"°"),"sin θ = 4.0 sin 66° / 5.7, so θ = 40°.",()=>T(asa(39.9,66,5.7*si(74.1)/si(66)),{s:["","4.0 m","5.7 m"],a:["θ","66°",""]})),
+Q("8.09 Q5","Instead of walking along two edges of a park (100 m and 160 m, with 140° between them), Megan takes a shortcut. How much distance does she save (nearest metre)?",d0(15,"m"),"Shortcut² = 100² + 160² − 2(100)(160) cos 140°, giving 244.9 m. Saved: 260 − 244.9 = 15 m.",()=>T(sas(160,140,100),{s:["160 m","shortcut","100 m"],a:["140°"]})),
+Q("8.09 Q7","A plane flies 670 km from Derby to Eyre, turns 30° and flies 800 km to Frankston. How far is Derby from Frankston (to the nearest 10 km)?",num(1420,5,"km"),"∠DEF = 150°, so DF² = 670² + 800² − 2(670)(800) cos 150°, DF = 1420 km.",()=>{const D=[0,0],E=[670,0],F=pol(E,60,800);return[["s",D,E],["s",E,F],["s",D,F,"d"],["s",E,[1050,0],"d"],["a",E,[1050,0],F,"30°",50],["l",D,E,"670 km",F],["l",E,F,"800 km",D],["t",D,"Derby",-30,8],["t",E,"Eyre",0,22],["t",F,"Frankston",0,-20],["d",D],["d",E],["d",F]]}),
+Q("8.09 Q8","At I, a tower top F is seen at 42° elevation. After walking 120 m towards it to H, the angle is 61°. Find the height h (nearest metre).",d0(216,"m"),"∠IFH = 19°, FH = 120 sin 42°/sin 19° and h = FH sin 61° = 216 m.",()=>{const I=[0,0],H=[120,0],G=[120+216/t(61),0],F=[G[0],216];return[["s",I,G],["s",I,F],["s",H,F],["s",G,F],["r",G,H,F],["a",I,H,F,"42°",40],["a",H,G,F,"61°",28],["m",I,H,"120 m"],["l",G,F,"h m",I],["v",I,"I",G],["t",H,"H",0,22],["v",F,"F",I]]}),
+Q("8.09 Q10","A parallelogram has adjacent sides 7 cm and 5.2 cm with an included angle of 130°. Find the length of its longer diagonal.",mc(["11.1 cm","5.4 cm","8.7 cm","12.2 cm"],0),"The longer diagonal is opposite 130°: d² = 7² + 5.2² − 2(7)(5.2) cos 130°, d = 11.1 cm.",()=>{const A=[0,0],B=[7,0],D=pol(A,-40,5.2),C=[D[0]+7,D[1]];return[["s",A,B],["s",B,C],["s",C,D],["s",D,A],["a",A,B,D,"130°"],["s",B,D,"d"],["l",A,B,"7 cm",C],["l",A,D,"5.2 cm",B]]}),
+Q("8.09 Q13","A baseline AB of 50 m is measured with ∠A = 96° and ∠B = 40°. Find (a) AC and (b) CB, to 2 decimal places.",[d2(46.27,"m","(a) AC ="),d2(71.58,"m","(b) CB =")],"∠C = 44°. AC = 50 sin 40°/sin 44° = 46.27 m; CB = 50 sin 96°/sin 44° = 71.58 m.",()=>T(asa(96,40,50),{v:["A","B","C"],s:["50 m","y","x"],a:["96°","40°",""]})),
+Q("8.09 Q12","I is due east of H and J is on a bearing of 052° from I, with HI = 17 km and IJ = 24 km. Find (a) ∠HIJ, (b) HJ (1 d.p.) and (c) the bearing of I from J.",[d0(142,"°","(a)"),d1(38.8,"km","(b)"),br(232,"(c)")],"∠HIJ = 90° + 52° = 142°; HJ² = 17² + 24² − 816 cos 142°, HJ = 38.8 km; back bearing 232°.",()=>{const H=[0,0],I=[17,0],J=pol(I,52,24);return[["s",H,I],["s",I,J],["s",H,J,"d"],["n",I,12],["a",I,[17,12],J,"52°",30],["l",H,I,"17 km",J],["l",I,J,"24 km",H],["t",H,"H",-16,4],["t",I,"I",4,22],["t",J,"J",16,0],["d",H],["d",I],["d",J]]}),
+],
+/* ---------- 8.10 ---------- */
+[
+Q("8.10 Ex19(a)","Compass radial survey of LMNK. Find the angles (a) LPM, (b) MPN, (c) NPK and (d) KPL.",[d0(67,"°","(a)"),d0(118,"°","(b)"),d0(95,"°","(c)"),d0(80,"°","(d)")],"Subtract bearings: 67°, 118°, 95°; KPL = 360° − 300° + 20° = 80°.",()=>F_radLMNK(0)),
+Q("8.10 Ex19(b)","Find the area of field LMNK, correct to 2 significant figures.",num(3700,49,"m²"),"Sum of ½ab sin C for the four triangles = 3658.65 ≈ 3700 m².",()=>F_radLMNK(1)),
+Q("8.10 Ex19(c)","Find the length of side MN, to the nearest metre.",d0(86,"m"),"MN² = 44² + 56² − 2(44)(56) cos 118°, so MN = 86 m.",()=>F_radLMNK(1)),
+Q("8.10 Q1","Radial survey of field FGH. Find (a) ∠HOG and (b) the perimeter, to the nearest 10 m.",[d0(106,"°","(a)"),num(240,5,"m","(b)")],"∠HOG = 360° − 156° − 98° = 106°. Cosine rule three times: P = 99.84 + 78.69 + 59.71 = 238 ≈ 240 m.",F_radFGH),
+Q("8.10 Q2","Find (a) ∠WOY and (b) the area of the field, correct to 2 significant figures.",[d0(94,"°","(a)"),num(4800,49,"m²","(b)")],"∠WOY = 94°. Area = 1370.66 + 1540.82 + 1876.42 = 4787.9 ≈ 4800 m².",F_radWOY),
+Q("8.10 Q3(b)","Compass radial survey of WXYZ. Find the area, correct to 2 significant figures.",num(6500,49,"m²"),"Angles 79°, 77°, 57°, 147°. Sum of ½ab sin C = 6516.67 ≈ 6500 m².",F_radWXYZ),
+Q("8.10 Q3(c)","Find (a) WX to the nearest metre and (b) the perimeter of WXYZ to the nearest metre.",[d0(84,"m","(a)"),d0(344,"m","(b)")],"WX = 83.6 m; XY = 74.18, YZ = 58.24, ZW = 127.58; P = 344 m.",F_radWXYZ),
+Q("8.10 Q4","Find (a) ∠EOF and (b) the area of DEFG, to the nearest square metre.",[d0(121,"°","(a)"),d0(5424,"m²","(b)")],"∠EOF = 360° − 80° − 73° − 86° = 121°; area = 1600.31 + 1242.89 + 1243.96 + 1336.44 = 5424 m².",F_radDEFG),
+Q("8.10 Q9","A garden bed has corners at bearings 000°, 095°, 200° and 275°, 15, 17, 28 and 22 m from O. Find (a) its area and (b) the volume of soil 20 cm deep (1 d.p.).",[d1(818.8,"m²","(a)"),d1(163.8,"m³","(b)")],"Area = 127.01 + 229.89 + 297.51 + 164.37 = 818.8 m²; volume = 818.8 × 0.2 = 163.8 m³.",F_radGARD),
+]];
+
+/* ---------- boss: The Great Storm (Sample HSC and Test yourself 8) ---------- */
+const BX=[
+Q("8 Test yourself Q1","From a rooftop, a tower 740 m away has an angle of elevation to the top of 11° and a depression to the bottom of 18°. Find the height of the tower (nearest metre).",d0(384,"m"),"740 tan 11° + 740 tan 18° = 143.84 + 240.44 = 384 m.",()=>{const E=[0,0],Tp=[740,144],Bt=[740,-240],F=[740,0];return[["s",E,Tp],["s",E,Bt],["s",E,F,"d"],["s",Tp,Bt],["a",E,F,Tp,"11°",90],["a",E,F,Bt,"18°",70],["m",E,F,"740 m"],["l",Tp,Bt,"h m",E],["d",E]]}),
+Q("8 Test yourself Q3","H is 4.2 km from F on a bearing of 200°. How far south of F is it (2 decimal places)?",d2(3.95,"km"),"200° is S20°W, so south = 4.2 cos 20° = 3.95 km.",()=>{const O=[0,0],H=pol(O,200,4.2),S=[0,H[1]];return[["n",O,1.6],["s",O,H,"ray"],["s",O,S,"d"],["s",S,H,"d"],["r",S,O,H],["a",O,[0,1],H,"200°",26,1],["l",O,H,"4.2 km",S],["l",O,S,"?",H],["t",O,"F",18,0],["t",H,"H",-16,0],["d",O],["d",H]]}),
+Q("8 Test yourself Q4","From S, trees T and U are 37 m apart. ∠T = 106.3° and ∠S = 29.5°. Find SU, to 1 decimal place.",d1(72.1,"m"),"SU = 37 sin 106.3° / sin 29.5° = 72.1 m.",()=>T(asa(29.5,106.3,37*si(44.2)/si(29.5)),{v:["S","T","U"],s:["","37 m","x"],a:["29.5°","106.3°",""]})),
+Q("8 Test yourself Q7(a)","Find φ, to the nearest minute.",dm(57,7),"cos φ = (10² + 14² − 12²) / 280, so φ = 57°7′.",()=>T(sss(10,12,14),{s:["10 m","12 m","14 m"],a:["φ"]})),
+Q("8 Test yourself Q8","In △DEF, ∠E = 42°, EF = 38 cm and DF = 27 cm. Find ∠D, to the nearest degree, if it is obtuse.",d0(110,"°"),"sin D = 38 sin 42° / 27 gives 70°; obtuse D = 110°.",()=>T(asa(42,110,38*si(28)/si(110)),{v:["E","D","F"],s:["","27 cm","38 cm"],a:["42°","D",""]})),
+Q("8 Test yourself Q9","Two ships leave port. One sails 14 km due south, the other 17 km on a bearing of 120°. How far apart are they (1 decimal place)?",d1(15.7,"km"),"Angle at port = 60°: d² = 14² + 17² − 2(14)(17) cos 60°, d = 15.7 km.",()=>{const O=[0,0],A=[0,-14],B=pol(O,120,17);return[["s",O,A],["s",O,B],["s",A,B,"d"],["n",O,7],["a",O,[0,7],B,"120°",26],["l",O,A,"14 km",B],["l",O,B,"17 km",A],["t",O,"port",-24,0],["d",A],["d",B]]}),
+Q("8 Test yourself Q11","An isosceles triangle has sides 5.1, 5.1 and 8.3 cm. Find one of the equal angles, to the nearest minute.",dm(35,32),"cos θ = (8.3² + 5.1² − 5.1²)/(2 × 8.3 × 5.1), θ = 35°32′.",()=>T(sss(8.3,5.1,5.1),{s:["8.3 cm","5.1 cm","5.1 cm"],a:["θ"]})),
+Q("8 Test yourself Q12","An iceberg cross-section is roughly a triangle. Find (a) l to the nearest 10 km and (b) its area in km² (nearest whole number).",[num(340,5,"km","(a) l ="),num(14004,3,"km²","(b)")],"Third angle 29°: l = 210 sin 128°/sin 29° = 341.3 km; A = ½ × 210 × 341.3 × sin 23° = 14004 km².",()=>T(asa(23,29,341.3),{s:["l","","210 km"],a:["23°","","128°"]})),
+Q("8 Test yourself Q13","L is 25 km from M and 20 km from N, and MN is 11 km. Find the angle between the roads at N, to the nearest degree.",d0(104,"°"),"cos N = (20² + 11² − 25²)/(2 × 20 × 11), so N = 104°.",()=>T(sss(11,20,25),{v:["M","N","L"],s:["11 km","20 km","25 km"],a:["","?",""]})),
+Q("8 Test yourself Q14","A fairway has a dogleg at A: AT = 210 m, AH = 72 m and ∠A = 118°. Find (a) TH and (b) the area of △ATH, to the nearest whole number.",[d0(252,"m","(a)"),d0(6675,"m²","(b)")],"TH² = 210² + 72² − 2(210)(72) cos 118°, TH = 252 m; area = ½ × 210 × 72 × sin 118° = 6675 m².",()=>T(sas(210,118,72),{v:["A","T","H"],s:["210 m","?","72 m"],a:["118°"]})),
+Q("8 Test yourself Q15","Compass radial survey of PQRS. Find (a) ∠POQ, (b) PQ to the nearest metre, (c) ∠POS and (d) the area of △POS to the nearest m².",[d0(78,"°","(a)"),d0(38,"m","(b)"),d0(129,"°","(c)"),d0(354,"m²","(d)")],"POQ = 78°, PQ = 38 m, POS = 129°, area = ½ × 24 × 38 × sin 129° = 354 m².",()=>radial([["P",334,24],["Q",52,35],["R",119,17],["S",205,38]],{brg:1})),
+Q("8 Sample HSC (b)","Using the sine rule, find (a) YZ and (b) ZX, each to 1 decimal place, then (c) the length of the whole course to 1 decimal place.",[d1(4.3,"km","(a)"),d1(6.4,"km","(b)"),d1(13.9,"km","(c)")],"YZ = 3.2 sin 38°/sin 27° = 4.3; ZX = 3.2 sin 115°/sin 27° = 6.4; total = 13.9 km.",()=>T(asa(38,115,3.2),{v:["X","Y","Z"],s:["3.2 km","",""],a:["38°","115°","27°"]})),
+Q("8 Sample HSC (c)","Marcus runs the 13.927 km course at 7.3 km/h. How long does it take, to the nearest minute?",d0(114,"min"),"time = 13.927 ÷ 7.3 = 1.908 h = 114 min.",()=>T(asa(38,115,3.2),{v:["X","Y","Z"],s:["3.2 km","4.3 km","6.4 km"]})),
+];
+
+const $=id=>document.getElementById(id);
+const LV=[["8.01","Harbour Soundings","Right-angled triangle trigonometry","Fishing boat Kestrel"],
+["8.02","Compass Watch","Bearings","Yacht Morning Star"],
+["8.03","The Missing Side","The sine rule","Ferry Dolphin"],
+["8.04","Fog Bank","Trigonometry with obtuse angles","Trawler Osprey"],
+["8.05","Signal Angles","The sine rule for angles","Dinghy Pip"],
+["8.06","Open Water","The cosine rule","Tug Battler"],
+["8.07","Lamp Alignment","The cosine rule for angles","Catamaran Zephyr"],
+["8.08","Search Grid","Area of a triangle","Barge Wombat"],
+["8.09","Night Run","Problems involving the sine and cosine rules","Liner Aurora"],
+["8.10","Harbour Survey","Radial surveys","Research ship Tasman"],
+["Boss","The Great Storm","Mixed rescue from Test yourself 8 and the Sample HSC question","The whole fleet"]];
+const BOSS=10,LISTS=MX.concat([BX]);
+const KEY="lighthouse_std12_ch8";
+const S={sc:LISTS.map(()=>null),sound:false};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S.sc))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(o))o.forEach((v,i)=>{if(i<S.sc.length&&typeof v==="number")S.sc[i]=v})}catch(e){}
+const total=()=>S.sc.reduce((a,b)=>a+(b||0),0);
+const stars=i=>{const s=S.sc[i];if(s===null)return 0;const m=LISTS[i].length*100;return s>=.9*m?3:s>=.6*m?2:1};
+const starTxt=n=>"★".repeat(n)+"☆".repeat(3-n);
+function upd(){$("score").textContent="Rescue points "+total()}
+/* sound */
+let AC=null;
+function tone(f,d,when,type){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+ o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const sGood=()=>[523,659,784].forEach((f,i)=>tone(f,.22,i*.09));
+const sBad=()=>tone(130,.45,0,"sawtooth");
+const sWin=()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,.3,i*.12,"triangle"));
+
+/* ===== diagram renderer (maths coordinates, y up) ===== */
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const CW=712,CH=540;
+function diagram(prims){
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const add=p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])};
+ prims.forEach(p=>{const k=p[0];if(k==="s"){add(p[1]);add(p[2])}else if(k==="d"||k==="t")add(p[1]);else if(k==="o"){add([p[1][0]-p[2],p[1][1]-p[2]]);add([p[1][0]+p[2],p[1][1]+p[2]])}
+  else if(k==="n"){add(p[1]);add([p[1][0],p[1][1]+p[2]*1.12])}else if(k==="poly")p[1].forEach(add)});
+ const PX=88,PY=58,sc=Math.min((CW-2*PX)/Math.max(x1-x0,1e-6),(CH-2*PY)/Math.max(y1-y0,1e-6));
+ const ox=(CW-(x1-x0)*sc)/2,oy=(CH-(y1-y0)*sc)/2;
+ const P=p=>[ox+(p[0]-x0)*sc,CH-oy-(p[1]-y0)*sc];
+ const f=n=>n.toFixed(1);
+ let fills="",lines="",marks="",labs="";
+ const text=(x,y,s,cls,size)=>{labs+=`<text x="${f(x)}" y="${f(y)}" class="${cls||"tx"}" font-size="${size||21}" text-anchor="middle" dominant-baseline="central">${esc(s)}</text>`};
+ const wid=(s,size)=>String(s).length*(size||21)*.54;
+ const unit=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;return[dx/L,dy/L,L]};
+ const line=(a,b,cls)=>{lines+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="${cls}"/>`};
+ prims.forEach(p=>{const k=p[0];
+  if(k==="s")line(P(p[1]),P(p[2]),p[3]||"side");
+  else if(k==="poly")fills+=`<polygon points="${p[1].map(q=>P(q).map(f).join(",")).join(" ")}" fill="#f2b84b66"/>`;
+  else if(k==="o"){const c=P(p[1]);lines+=`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(p[2]*sc)}" class="circ"/>`}
+  else if(k==="d"){const c=P(p[1]);marks+=`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="5" fill="#0b2238"/>`}
+  else if(k==="t"){const c=P(p[1]);text(c[0]+(p[3]||0),c[1]+(p[4]||0),p[2])}
+  else if(k==="n"){const a=P(p[1]),b=P([p[1][0],p[1][1]+p[2]]);line(a,b,"north");marks+=`<path d="M${f(b[0])} ${f(b[1]-7)}l-6 13h12z" fill="#4a5b6b"/>`;text(b[0],b[1]-20,"N","tn",18)}
+  else if(k==="r"){const v=P(p[1]),u=unit(v,P(p[2])),w=unit(v,P(p[3])),r=14;marks+=`<path d="M${f(v[0]+u[0]*r)} ${f(v[1]+u[1]*r)}L${f(v[0]+(u[0]+w[0])*r)} ${f(v[1]+(u[1]+w[1])*r)}L${f(v[0]+w[0]*r)} ${f(v[1]+w[1]*r)}" class="mk"/>`}
+  else if(k==="a"&&p[6]){const v=P(p[1]),u=unit(v,P(p[2])),w=unit(v,P(p[3])),r=p[5]||32,t0=Math.atan2(u[1],u[0]);let sp=Math.atan2(w[1],w[0])-t0;if(sp<0)sp+=2*Math.PI;
+   marks+=`<path d="M${f(v[0]+u[0]*r)} ${f(v[1]+u[1]*r)}A${r} ${r} 0 ${sp>Math.PI?1:0} 1 ${f(v[0]+w[0]*r)} ${f(v[1]+w[1]*r)}" class="arc"/>`;
+   const m=t0+sp/2,d=r+13+Math.abs(Math.cos(m))*wid(p[4],19)/2+Math.abs(Math.sin(m))*5;text(v[0]+Math.cos(m)*d,v[1]+Math.sin(m)*d,p[4],"ta",19)}
+  else if(k==="a"){const v=P(p[1]),u=unit(v,P(p[2])),w=unit(v,P(p[3])),r0=p[5]||32;
+   const ang=Math.acos(Math.max(-1,Math.min(1,u[0]*w[0]+u[1]*w[1]))),r=ang<.5&&!p[5]?56:r0,sw=(u[0]*w[1]-u[1]*w[0])>0?1:0;
+   marks+=`<path d="M${f(v[0]+u[0]*r)} ${f(v[1]+u[1]*r)}A${r} ${r} 0 0 ${sw} ${f(v[0]+w[0]*r)} ${f(v[1]+w[1]*r)}" class="arc"/>`;
+   let bx=u[0]+w[0],by=u[1]+w[1];const L=Math.hypot(bx,by);if(L<.02){bx=-u[1];by=u[0]}else{bx/=L;by/=L}
+   const s=p[4],ww=wid(s,19);let d=r+13+Math.abs(bx)*ww/2+Math.abs(by)*5;
+   if(ang<.9)d=Math.max(d,(Math.abs(by)*ww/2+Math.abs(bx)*11)/Math.tan(ang/2)+8);
+   text(v[0]+bx*d,v[1]+by*d,s,"ta",19)}
+  else if(k==="l"){const a=P(p[1]),b=P(p[2]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],u=unit(a,b),c=P(p[4]);let nx=-u[1],ny=u[0];if((c[0]-m[0])*nx+(c[1]-m[1])*ny>0){nx=-nx;ny=-ny}
+   const d=9+Math.abs(nx)*wid(p[3])/2+Math.abs(ny)*9;text(m[0]+nx*d,m[1]+ny*d,p[3])}
+  else if(k==="m"){const a=P(p[1]),b=P(p[2]);text(a[0]+(b[0]-a[0])*.56,a[1]+(b[1]-a[1])*.56,p[3],"tm",19)}
+  else if(k==="v"){const v=P(p[1]),c=P(p[3]),u=unit(c,v),d=12+Math.abs(u[0])*wid(p[2])/2+Math.abs(u[1])*10;text(v[0]+u[0]*d,v[1]+u[1]*d,p[2])}
+ });
+ return`<svg width="${CW}" height="${CH}" viewBox="0 0 ${CW} ${CH}"><style>#chart .side{stroke:#0b2238;stroke-width:3.5;stroke-linecap:round}#chart .d{stroke:#4a5b6b;stroke-width:2;stroke-dasharray:8 6}#chart .ax{stroke:#7b8a99;stroke-width:1.8}#chart .ray{stroke:#1563b0;stroke-width:4;stroke-linecap:round}#chart .north{stroke:#4a5b6b;stroke-width:2;stroke-dasharray:6 5}#chart .circ{fill:none;stroke:#1563b0;stroke-width:3}#chart .arc{fill:none;stroke:#e2521d;stroke-width:3}#chart .mk{fill:none;stroke:#0b2238;stroke-width:2}#chart text{font-family:Arial,Helvetica,sans-serif;font-weight:700;paint-order:stroke;stroke:#f6efda;stroke-width:6px;stroke-linejoin:round}#chart .tx{fill:#0b2238}#chart .ta{fill:#b83a0c}#chart .tm{fill:#1563b0}#chart .tn{fill:#4a5b6b}</style>
+ <g stroke="#1563b022" stroke-width="1">${Array.from({length:14},(_,i)=>`<line x1="${i*56}" y1="0" x2="${i*56}" y2="${CH}"/>`).join("")}${Array.from({length:10},(_,i)=>`<line x1="0" y1="${i*56}" x2="${CW}" y2="${i*56}"/>`).join("")}</g>${fills}${lines}${marks}${labs}</svg>`}
+
+/* ===== rescue lane ===== */
+const boat=(x,y)=>`<g transform="translate(${x},${y})"><path d="M-34 0h68l-12 18h-46z" fill="#e2521d"/><rect x="-14" y="-15" width="28" height="15" fill="#fff"/><rect x="-7" y="-11" width="7" height="6" fill="#1563b0"/><line x1="10" y1="-15" x2="10" y2="-30" stroke="#fff" stroke-width="3"/><path d="M10 -30l16 6-16 6z" fill="#ffcf4a"/></g>`;
+const ship=(x,y,safe)=>`<g transform="translate(${x},${y}) rotate(${safe?0:-9})"><path d="M-44 0h88l-14 22h-60z" fill="#6b4a32"/><line x1="0" y1="0" x2="0" y2="-46" stroke="#eaf4ff" stroke-width="4"/><path d="M3 -44l32 36h-32z" fill="#eaf4ff"/>${safe?"":'<circle cx="-22" cy="-34" r="7" fill="#ff4b2e"><animate attributeName="opacity" values="1;.15;1" dur="1s" repeatCount="indefinite"/></circle>'}</g>`;
+function lane(L,frac,safe,extra){const x=70+frac*490;
+ const wave=(y,c)=>{let d="M0 "+y;for(let i=0;i<18;i++)d+=`q20 -10 40 0t40 0`;return`<path d="${d}V140H0Z" fill="${c}"/>`};
+ $("lane").innerHTML=`<svg width="716" height="136" viewBox="0 0 716 136"><rect width="716" height="136" fill="#0c2340"/><circle cx="660" cy="30" r="16" fill="#f4ecc8"/>
+ ${wave(88,"#14507a")}${ship(640,80,safe)}${boat(x,86)}${wave(108,"#0f3f63")}<g font-family="Arial" font-size="14" font-weight="700" fill="#cfe6fa"><text x="12" y="22">${esc(LV[L][3])} ${safe?"is safe!":"needs help"}</text><text x="12" y="42" fill="#9fc3e0">${extra||""}</text></g></svg>`}
+
+/* ===== screens ===== */
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id);upd()}
+function titleScreen(){$("title").innerHTML=`<svg width="1280" height="718" viewBox="0 0 1280 718"><g fill="#fff">${[[80,60],[190,120],[420,50],[520,90],[760,40],[980,80],[1150,50],[1220,140],[360,140]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2"/>`).join("")}</g>
+ <path class="beam" d="M250 190L1280 40v230z" fill="#ffe29a" opacity=".16"/>
+ <path d="M0 610q70 -30 140 0t140 0 140 0 140 0 140 0 140 0 140 0 140 0 140 0 140 0V718H0z" fill="#14507a"/>
+ <path d="M80 640l60-90 80-30h90l90 60 40 60z" fill="#3b4652"/>
+ <path d="M205 530l18-310h54l18 310z" fill="#f3ead2"/><path d="M213 390l-3 50h80l-3-50zM219 285l-3 50h68l-3-50z" fill="#e2521d"/>
+ <rect x="208" y="208" width="84" height="12" fill="#14283c"/><rect x="224" y="170" width="52" height="38" fill="#ffe29a"/><path d="M216 172l34-32 34 32z" fill="#e2521d"/><rect x="238" y="490" width="24" height="40" fill="#14283c"/>
+ ${ship(640,620,false)}${boat(460,625)}</svg>
+ <div class="box"><h1>Lighthouse<br>Rescue</h1><p>You are the coastguard. Read the charts, take bearings and find the distances that send the rescue boat to each ship. Ten rescues follow the sections of Chapter 8, then The Great Storm tests them all.</p>
+ <p>Typed answers get two tries: 100 points first time, 50 second time. Multiple choice gets one try. Round each answer as the question asks.</p>
+ <div class="row"><button class="btn" id="start">Start the watch</button><button class="btn alt" id="reset">Reset progress</button></div></div>`;
+ $("start").onclick=()=>mapScreen();
+ let armed=false;$("reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Press again to reset";return}S.sc=LISTS.map(()=>null);save();upd();armed=false;e.target.textContent="Progress cleared"};
+ show("title")}
+function mapScreen(){const ico=i=>`<svg width="120" height="56" viewBox="-60 -34 120 62"><g transform="scale(.82)">${ship(0,0,S.sc[i]!==null&&stars(i)>=2)}</g></svg>`;
+ $("map").innerHTML=`<h2>Sea chart: choose a rescue</h2><div class="hint">Three stars for 90% or more, two for 60%. A ship with no flashing light has been rescued with two stars or better.</div>`+
+ LV.slice(0,10).map((l,i)=>`<div class="card" data-i="${i}" style="left:${20+(i%5)*251}px;top:${92+Math.floor(i/5)*234}px"><div class="sec">Section ${l[0]}</div><div class="nm">${l[1]}</div><div class="ds">${l[2]}</div>${ico(i)}<div class="st">${starTxt(stars(i))}</div><div style="font-size:12px">${S.sc[i]===null?LISTS[i].length+" questions":"Best "+S.sc[i]+" / "+LISTS[i].length*100}</div></div>`).join("")+
+ `<div class="card boss" data-i="10" style="left:20px;top:576px"><div class="nm">${LV[BOSS][1]} (boss)</div><div class="ds">${LV[BOSS][2]}. Three flares: a missed question uses one.</div><div class="st">${starTxt(stars(BOSS))}</div></div>`;
+ $("map").querySelectorAll(".card").forEach(c=>c.onclick=()=>start(+c.dataset.i));show("map")}
+
+/* ===== play ===== */
+let G=null;
+function start(L){G={L,i:0,pts:0,right:0,flares:3};show("play");ask()}
+const FLD={num:(f)=>`<input class="v" autocomplete="off" spellcheck="false" aria-label="answer"><span>${f.u}</span>`,
+ dm:()=>`<input class="v dg" autocomplete="off" aria-label="degrees"><span>°</span><input class="v dg" autocomplete="off" aria-label="minutes"><span>′</span>`,
+ cb:()=>`<select class="v"><option value="">?</option><option>N</option><option>S</option></select><input class="v dg" autocomplete="off" aria-label="degrees"><span>°</span><select class="v"><option value="">?</option><option>E</option><option>W</option></select>`};
+function cur(){return LISTS[G.L][G.i]}
+function ask(){const it=cur(),L=G.L,N=LISTS[L].length;G.tries=0;G.done=false;
+ $("chart").innerHTML=diagram(it.fig());
+ const isMc=it.f[0].k==="mc";
+ let body="";
+ if(isMc){const o=it.f[0].o;G.ord=o.map((_,j)=>j);for(let j=G.ord.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[G.ord[j],G.ord[r]]=[G.ord[r],G.ord[j]]}
+  body=G.ord.map(j=>`<button class="opt" data-j="${j}">${o[j]}</button>`).join("")}
+ else body=it.f.map((f,n)=>`<div class="fld" data-n="${n}">${f.l?`<span class="lb">${f.l}</span>`:""}${FLD[f.k](f)}</div>`).join("");
+ $("side").innerHTML=`<h3>${L===BOSS?"":"Rescue "+(L+1)+": "}${LV[L][1]}</h3><div class="meta">${LV[L][2]} · question ${G.i+1} of ${N}${L===BOSS?' · flares left: <b style="color:#ff9a7a">'+G.flares+"</b>":""}</div>
+  <span class="tag">${it.id}</span><div id="q">${it.q}</div>${body}
+  <div class="row">${isMc?"":'<button class="btn" id="chk">Check</button>'}<button class="btn" id="nxt" style="display:none">Next</button></div><div id="fbk"></div>
+  <div class="meta" style="margin-top:10px">${isMc?"One try.":it.f.some(f=>f.k==="dm")?"Give degrees and minutes. Two tries.":"Two tries."} The diagram may not be to scale.</div>`;
+ $("side").scrollTop=0;
+ lane(L,G.i/N,false,`Points this rescue: ${G.pts}`);
+ if(isMc)$("side").querySelectorAll(".opt").forEach(b=>b.onclick=()=>pickMc(+b.dataset.j));
+ else{$("chk").onclick=check;const a=$("side").querySelector(".v");if(a)a.focus()}
+ $("nxt").onclick=next}
+function parseNum(s){s=String(s).toLowerCase().replace(/[−–]/g,"-").replace(/[\s,$]/g,"").replace(/(mm²|cm²|km²|m²|m³|mm\^?2|cm\^?2|km\^?2|m\^?2|m\^?3|mm|cm|km|min|m|h|°t|°|degrees|deg|t)$/,"");
+ return/^-?(\d+(\.\d*)?|\.\d+)$/.test(s)?parseFloat(s):NaN}
+/* returns {st:"blank"|"bad"|"ok"|"no"} for one field */
+function checkField(f,v){
+ if(f.k==="num"){if(!v[0].trim())return"blank";const x=parseNum(v[0]);if(isNaN(x))return"bad";return Math.abs(x-f.v)<=f.tol+1e-9?"ok":"no"}
+ if(f.k==="dm"){let a=v[0].trim(),b=v[1].trim();const m=a.match(/^(\d+)\s*(?:°|d|\s)\s*(\d+)\s*['′]?$/);if(m&&!b){a=m[1];b=m[2]}
+  if(!a||!b)return"blank";const d=parseNum(a),n=parseNum(b.replace(/['′]/g,""));if(isNaN(d)||isNaN(n))return"bad";return d===f.v[0]&&n===f.v[1]?"ok":"no"}
+ if(!v[0]||!v[1].trim()||!v[2])return"blank";const x=parseNum(v[1]);if(isNaN(x))return"bad";const w=f.v.match(/^([NS])(\d+)([EW])$/);return v[0]===w[1]&&v[2]===w[3]&&Math.abs(x-+w[2])<=.51?"ok":"no"}
+function fmt(f){if(f.k==="num")return(f.l?f.l+" ":"")+(f.pad?String(f.v).padStart(3,"0"):(f.tol<.0001?f.v.toFixed(4):f.tol<.006?f.v.toFixed(2):f.tol<.06?f.v.toFixed(1):String(f.v)).replace("-","−"))+(f.u?(f.u[0]==="°"?f.u:" "+f.u):"");
+ if(f.k==="dm")return(f.l?f.l+" ":"")+f.v[0]+"°"+f.v[1]+"′";const w=f.v.match(/^([NS])(\d+)([EW])$/);return(f.l?f.l+" ":"")+w[1]+w[2]+"°"+w[3]}
+function feedback(kind,html){const f=$("fbk");f.className="on "+kind;f.id="fbk";f.innerHTML=html;try{f.scrollIntoView({block:"nearest"})}catch(e){}}
+function finish(ok,pts){const it=cur();G.done=true;G.pts+=pts;if(ok){G.right++;sGood()}else{sBad();if(G.L===BOSS)G.flares--}
+ const ans=it.f[0].k==="mc"?it.f[0].o[it.f[0].a]:it.f.map(fmt).join(";  ");
+ feedback(ok?"good":"bad",`<b>${ok?"Boat on course! +"+pts:"A wave hits the boat."}</b><br>${ok?"":"Answer: <b>"+ans+"</b><br>"}${it.w}`);
+ if($("chk"))$("chk").style.display="none";$("side").querySelectorAll(".v,.opt").forEach(e=>e.disabled=true);
+ const last=G.i+1>=LISTS[G.L].length||(G.L===BOSS&&G.flares<=0);$("nxt").textContent=last?"See the result":"Next";$("nxt").style.display="";$("nxt").focus({preventScroll:true});
+ lane(G.L,(G.i+1)/LISTS[G.L].length,false,`Points this rescue: ${G.pts}`)}
+function check(){if(G.done)return;const it=cur();let res=[];
+ it.f.forEach((f,n)=>{const els=[...$("side").querySelector(`.fld[data-n="${n}"]`).querySelectorAll(".v")];const r=checkField(f,els.map(e=>e.value));res.push(r);els.forEach(e=>{e.classList.remove("good","bad");if(r==="ok")e.classList.add("good");else if(r==="no")e.classList.add("bad")})});
+ if(res.includes("blank")){feedback("info","Fill in every box first.");return}
+ if(res.includes("bad")){feedback("info","Type numbers only, for example 12.5 or 62.");return}
+ G.tries++;const ok=res.every(r=>r==="ok");
+ if(ok)finish(true,G.tries===1?100:50);
+ else if(G.tries<2){sBad();feedback("info","<b>Off course.</b> Check the boxes marked red and the rounding, then try once more.")}
+ else finish(false,0)}
+function pickMc(j){if(G.done)return;const a=cur().f[0].a;$("side").querySelectorAll(".opt").forEach(b=>{if(+b.dataset.j===a)b.classList.add("right");else if(+b.dataset.j===j)b.classList.add("wrong")});finish(j===a,j===a?100:0)}
+function next(){if(!G||!G.done)return;if(G.L===BOSS&&G.flares<=0)return endScreen(false);G.i++;if(G.i>=LISTS[G.L].length)return endScreen(true);ask()}
+function endScreen(done){const L=G.L,N=LISTS[L].length;
+ if(done&&(S.sc[L]===null||G.pts>S.sc[L])){S.sc[L]=G.pts;save()}
+ const m=N*100,st=!done?0:G.pts>=.9*m?3:G.pts>=.6*m?2:1;if(st>=2)sWin();
+ $("end").innerHTML=`<div class="sum"><h2>${!done?"The storm wins this time":st>=2?"Rescue complete":"The ship is towed in, slowly"}</h2><p>${LV[L][1]} · ${LV[L][2]}</p>
+  <svg width="300" height="90" viewBox="-150 -55 300 90">${ship(50,0,done&&st>=2)}${boat(-60,4)}</svg>
+  <div class="st">${starTxt(st)}</div><div class="big">${G.pts} / ${m}</div><p id="sumtxt">${G.right} of ${N} questions correct${done?"":". All three flares are used. Try the storm again."}</p><p>Total rescue points: ${total()}</p>
+  <div class="row"><button class="btn" id="again">Try again</button><button class="btn alt" id="back">Sea chart</button>${done&&L<BOSS?'<button class="btn" id="on">Next rescue</button>':""}</div></div>`;
+ $("again").onclick=()=>start(L);$("back").onclick=mapScreen;if($("on"))$("on").onclick=()=>start(L+1);show("end")}
+/* ===== controls ===== */
+$("mapb").onclick=mapScreen;
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent="Sound: "+(S.sound?"on":"off");tone(660,.15)};
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||!$("play").classList.contains("on"))return;
+ if(e.target.classList&&(e.target.classList.contains("tbtn")||e.target.classList.contains("opt")))return;
+ e.preventDefault();if(e.repeat)return;if(G.done)next();else check()});
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();titleScreen();
+window.LR={MX,BX,S,LV,start,cur,diagram,ask,get G(){return G},goto:(L,i)=>{start(L);G.i=i;ask()}};
+</script>
+</body>
+</html>

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Prix · Chapter 5 Differentiation</title>
+<meta name="claude:search" content="A motor-racing maths game for Chapter 5 Differentiation, Year 11 Mathematics Advanced. Ten races cover rates of change, first principles, the power, chain, product and quotient rules, tangents and normals, increasing and decreasing functions, derivative graphs and motion, then a timed Grand Final. Race cars drive along curves and tangents on an asphalt track, with stars and season standings.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0b0c0f;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#eef1f6;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;border-radius:10px;background:#121418}
+#bg{position:absolute;inset:0}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;background:linear-gradient(#1d2026ee,#1d202600);z-index:5}
+#top .logo{font-family:"Arial Black",Arial,sans-serif;font-weight:900;font-style:italic;letter-spacing:2px;font-size:22px;color:#fff;text-shadow:3px 0 0 #e8002d}
+#top .sub{font-size:14px;color:#aab0bd}
+#top .grow{flex:1}
+#top .score{font-size:18px;font-weight:700;color:#ffd400;min-width:150px;text-align:right}
+.tbtn{background:#2a2e36;border:1px solid #4a505c;color:#eef1f6;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+.tbtn:hover{background:#363b45}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#aab0bd;display:flex;align-items:center;padding:0 20px;z-index:5;background:#0b0c0fcc}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+#title .box{position:absolute;left:190px;top:60px;width:900px;text-align:center}
+#title h1{font-family:"Arial Black",Arial,sans-serif;font-style:italic;font-size:88px;letter-spacing:4px;color:#fff;text-shadow:6px 0 0 #e8002d,0 0 30px #e8002d66}
+#title .chk{height:20px;width:520px;margin:10px auto 0;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/20px 20px;border-radius:3px}
+#title h2{font-size:24px;color:#ffd400;margin-top:16px;font-weight:600}
+#title p{font-size:20px;line-height:1.55;color:#d8dce4;margin:26px auto 0;max-width:800px}
+.big{display:inline-block;margin-top:32px;font-size:24px;font-weight:700;padding:16px 46px;border-radius:40px;border:0;cursor:pointer;color:#fff;background:linear-gradient(90deg,#e8002d,#ff7a00);box-shadow:0 0 26px #e8002d66}
+.big:hover{filter:brightness(1.08)}
+#map h3{position:absolute;left:0;top:14px;width:1280px;text-align:center;font-family:"Arial Black",Arial,sans-serif;font-style:italic;font-size:30px;color:#fff}
+#map .hint{position:absolute;left:0;top:58px;width:1280px;text-align:center;font-size:17px;color:#aab0bd}
+.card{position:absolute;width:190px;height:272px;border-radius:12px;background:#1c1f26;border:2px solid #333844;text-align:center;cursor:pointer;padding:8px 8px 0;transition:transform .15s}
+.card:hover{transform:translateY(-5px);border-color:var(--c)}
+.card svg{display:block;margin:0 auto}
+.card .sc{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:#111;background:var(--c);border-radius:6px;padding:1px 8px}
+.card .nm{margin-top:6px;font-size:17px;font-weight:700;font-style:italic;height:44px;display:flex;align-items:center;justify-content:center;line-height:1.15}
+.card .ds{margin-top:3px;font-size:13px;color:#b8beca;line-height:1.3;height:34px}
+.card .st{margin-top:4px;font-size:22px;letter-spacing:3px;color:#ffd400}
+#map .rep{position:absolute;left:1055px;top:520px;width:190px}
+#gfx{position:absolute;left:20px;top:14px;width:760px;height:570px;border-radius:10px;border:1px solid #3a3f4a;background:#15171c}
+#readout{position:absolute;left:20px;top:594px;width:760px;height:110px;border-radius:10px;border:1px solid #3a3f4a;background:#1c1f26;padding:12px 16px;font-size:18px;line-height:1.5;color:#e4e8ef;overflow:hidden}
+#readout b{color:#ffd400}
+#panel{position:absolute;left:800px;top:14px;width:460px;height:690px;border-radius:10px;border:1px solid #3a3f4a;background:#1c1f26;padding:16px 18px;overflow-y:auto}
+#panel h4{font-size:15px;color:#aab0bd;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+#panel .tag{float:right;font-size:13px;color:#ffd400;border:1px solid #7a6a1a;border-radius:6px;padding:2px 7px;text-transform:none;letter-spacing:0}
+#panel .q{font-size:20px;line-height:1.6;margin:10px 0 14px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.25}
+.fr .nu{border-bottom:2px solid currentColor;padding:0 4px 3px}
+.fr .de{padding:3px 4px 0}
+.tpl{font-size:21px;line-height:2.15;margin:6px 0 12px;padding:10px 12px;border-radius:10px;background:#121418;border:1px solid #3a3f4a;color:#fff3b0}
+.bx{width:62px;font-size:19px;padding:5px 6px;border-radius:7px;border:1px solid #6a7180;background:#0b0c0f;color:#fff;text-align:center;vertical-align:middle}
+sup .bx{width:54px;font-size:15px;padding:3px 4px;vertical-align:super}
+.sl{font-size:19px;padding:4px 4px;border-radius:7px;border:1px solid #6a7180;background:#0b0c0f;color:#fff;vertical-align:middle}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-size:17px;font-weight:700;padding:10px 18px;border-radius:9px;border:0;cursor:pointer;background:#ffd400;color:#111}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:#363b45;color:#eef1f6}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.fb{margin-top:12px;font-size:17px;line-height:1.5;padding:10px 12px;border-radius:8px;display:none}
+.fb.on{display:block}
+.fb.good{background:#123a26;border:1px solid #2fd27a;color:#d4ffe6}
+.fb.bad{background:#451219;border:1px solid #ff4b5c;color:#ffdfe4}
+.fb.info{background:#3a321a;border:1px solid #b89a3a;color:#fbf1d6}
+.opt{display:block;width:100%;text-align:left;font-size:18px;padding:11px 14px;margin:7px 0;border-radius:9px;border:1px solid #4a505c;background:#2a2e36;color:#eef1f6;cursor:pointer;line-height:1.35}
+.opt:hover{background:#363b45}
+.opt.right{background:#123a26;border-color:#2fd27a}
+.opt.wrong{background:#451219;border-color:#ff4b5c}
+.note{font-size:15px;color:#aab0bd;margin:4px 0 8px}
+.wk{font-size:17px;line-height:1.6;margin:4px 0 10px;padding:8px 12px;border-left:3px solid #ffd400;background:#15171c}
+#report .box{position:absolute;left:240px;top:4px;width:800px;padding:14px 34px;border-radius:14px;background:#1c1f26f0;border:1px solid #3a3f4a}
+#report h3{font-family:"Arial Black",Arial,sans-serif;font-style:italic;font-size:28px;color:#ffd400}
+#report table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+#report td,#report th{padding:3px 6px;border-bottom:1px solid #363b45;text-align:left}
+#report .rank{font-size:22px;color:#2fd27a;margin-top:8px}
+#report .rev{margin-top:6px;font-size:14px;color:#d8dce4;line-height:1.45;max-height:100px;overflow-y:auto}
+.banner{position:absolute;left:20px;top:14px;width:760px;height:570px;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<canvas id="bg" width="1280" height="800"></canvas>
+<div id="top">
+  <div class="logo">GRAND PRIX</div><div class="sub">Chapter 5 Differentiation</div>
+  <div class="grow"></div>
+  <div class="score" id="score">Points 0</div>
+  <button class="tbtn" id="snd" aria-pressed="false">Sound: off</button>
+  <button class="tbtn" id="tomap">☰ Season calendar</button>
+</div>
+<div class="screen on" id="title"><div class="box">
+  <h1>GRAND PRIX</h1><div class="chk"></div>
+  <h2>Year 11 Mathematics Advanced · Chapter 5 Differentiation</h2>
+  <p>Welcome to the team. Every corner on these tracks is a gradient and every straight is a rate of change.
+  Answer exactly and your car takes the racing line. Get it wrong and you spin out.
+  Win all ten races of the season, then take on the <b>Grand Final</b>.</p>
+  <button class="big" id="start">Start the season ▶</button>
+</div></div>
+<div class="screen" id="map">
+  <h3>Season calendar</h3>
+  <div class="hint">One race for each section, 5A to 5J, then the Grand Final. Stars show how well you raced.</div>
+  <div id="cards"></div>
+  <div class="rep"><button class="btn alt" style="width:190px" id="torep">Season standings</button></div>
+</div>
+<div class="screen" id="play">
+  <canvas id="gfx" width="760" height="570"></canvas>
+  <div class="banner" id="banner"></div>
+  <div id="readout"></div>
+  <div id="panel"></div>
+</div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from 11 Concept Mathematics Advanced</div>
+</div></div>
+<script>
+"use strict";
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+/* ================= numbers ================= */
+function parseAns(s){
+  s=String(s).trim().toLowerCase().replace(/[−–—]/g,"-").replace(/\s+/g,"");
+  if(/^[-+]?\d+(\.\d+)?$/.test(s)||/^[-+]?\.\d+$/.test(s))return parseFloat(s);
+  let m=s.match(/^\(?([-+]?\d*\.?\d+)\)?\/\(?([-+]?\d*\.?\d+)\)?$/);
+  if(m&&parseFloat(m[2])!==0)return parseFloat(m[1])/parseFloat(m[2]);
+  return NaN}
+const numv=x=>typeof x==="number"?x:parseAns(x);
+const close=(a,b)=>(a===b)||(isFinite(a)&&isFinite(b)&&Math.abs(a-b)<1e-9*(1+Math.abs(b)));
+const PTS=[1.37,2.63,0.71,4.19].map(x=>({x,t:x}));
+const ptsOf=it=>it.xs?it.xs.map(x=>({x,t:x})):PTS;
+function sqfree(n){if(!Number.isInteger(n)||n<2)return false;for(let k=2;k*k<=n;k++)if(n%(k*k)===0)return false;return true}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const M="−";const ns=n=>String(n).replace("-",M);
+const SUPS={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+const sup=n=>String(n).split("").map(c=>SUPS[c]||c).join("");
+const nd=(f,x,h)=>{h=h||1e-5;return(f(x+h)-f(x-h))/(2*h)};
+// polynomial text: terms [[coef,power],...]
+function fp(terms,v){v=v||"x";const T=terms.filter(t=>t[0]!==0);if(!T.length)return"0";
+  return T.map(([c,p],i)=>{const a=Math.abs(c),body=p===0?String(a):(a===1?"":a)+v+(p===1?"":sup(p));return i===0?(c<0?M:"")+body:(c<0?" "+M+" ":" + ")+body}).join("")}
+
+/* ================= checking ================= */
+// returns {state:"ok"|"wrong"|"blank"|"bad"|"form", msg}
+function checkTpl(it,vals,sels){
+  if(vals.some(v=>v==="")||sels.some(s=>s===""))return{state:"blank"};
+  const v=vals.map(parseAns);if(v.some(x=>Number.isNaN(x)))return{state:"bad"};
+  const selOk=!it.sels||it.sels.every((s,i)=>sels[i]===s);
+  let ok;
+  if(it.vf){ok=ptsOf(it).every(p=>{const a=it.vf(v,p),b=it.tf(p);return isFinite(a)&&Math.abs(a-b)<=1e-7*(1+Math.abs(b))})}
+  else if(it.pairs){const A=[],B=[];for(let i=0;i<v.length;i+=2){A.push([v[i],v[i+1]]);B.push([numv(it.ans[i]),numv(it.ans[i+1])])}
+    const srt=L=>L.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const a=srt(A),b=srt(B);ok=a.every((p,i)=>close(p[0],b[i][0])&&close(p[1],b[i][1]))}
+  else{const want=it.ans.map(numv),got=v.slice();const groups=it.roots?[want.map((_,i)=>i)]:(it.un||[]);
+    for(const gp of groups){const gw=gp.map(i=>want[i]).sort((a,b)=>a-b),gg=gp.map(i=>got[i]).sort((a,b)=>a-b);gp.forEach((i,k)=>{want[i]=gw[k];got[i]=gg[k]})}
+    ok=want.every((a,i)=>close(got[i],a))}
+  ok=ok&&selOk;
+  if(ok&&it.sf&&!it.sf.every(i=>sqfree(v[i])))return{state:"form",msg:"Right value, but simplify the surd: the number under the root should have no square factor (4, 9, 16, …)."};
+  return{state:ok?"ok":"wrong"}}
+
+/* ================= state, sound ================= */
+const NL=11,BOSSL=10;
+const LEVELS=[
+ {sec:"5A",nm:"Qualifying Lap",ds:"Introduction to rates of change",c:"#ff3b3b"},
+ {sec:"5B",nm:"Pole Position",ds:"First principles of differentiation",c:"#ffb000"},
+ {sec:"5C",nm:"Power Straight",ds:"Basic rules of differentiation",c:"#3ddc84"},
+ {sec:"5D",nm:"Chain Chicane",ds:"Chain rule",c:"#36c5f0"},
+ {sec:"5E",nm:"Product Pit Stop",ds:"Product rule",c:"#b388ff"},
+ {sec:"5F",nm:"Quotient Hairpin",ds:"Quotient rule",c:"#ff7ab6"},
+ {sec:"5G",nm:"Tangent Turn",ds:"Tangents and normals",c:"#ffd84d"},
+ {sec:"5H",nm:"Hill Climb",ds:"Graphical applications of the derivative",c:"#5ef0c8"},
+ {sec:"5I",nm:"Shadow Circuit",ds:"Derivative graphs",c:"#8fb3ff"},
+ {sec:"5J",nm:"Velocity Sprint",ds:"Introduction to motion",c:"#ff8a3d"},
+ {sec:"5A–5J",nm:"Grand Final",ds:"Boss: 3 minutes, 3 sets of tyres",c:"#e8002d"}];
+const TANC="#ffd400",NORC="#36c5f0",SECC="#ff7ab6";
+/* ================= RACE DATA: Chapter 5 Differentiation ================= */
+const FR=(n,d)=>`<span class="fr"><span class="nu">${n}</span><span class="de">${d}</span></span>`;
+// derivative item checked by value: F(v,x) is the student's template, dy the true derivative, y the original function (test only)
+function dv(tag,q,big,t,ans,F,y,dy,show,w,ex){return Object.assign({k:"tpl",tag,q,big,t,ans,vf:(v,p)=>F(v,p.x),tf:p=>dy(p.x),y,show,w},ex||{})}
+const TF=(tag,q,big,a,w)=>({k:"tf",tag,q:"True or false? "+q,big,a,w});
+const PW="y′ = [0]x<sup>[1]</sup>",PWF=(v,x)=>v[0]*x**v[1];
+const tanL=(m,c,lab)=>({m,c,col:TANC,lab:lab||"tangent"}),norL=(m,c)=>({m,c,col:NORC,lab:"normal"});
+const MX=[
+/* ---- 5A Introduction to rates of change ---- */
+[TF("Book Q8",`For a function f on [a, b], the average rate of change is ${FR("f(b) − f(a)","b − a")}`,"average rate =\n(f(b) − f(a)) ÷ (b − a) ?",true,"This is the gradient of the secant joining the two end points."),
+ TF("Book Q9","The average and instantaneous rates of change always have the same value.","average rate =\ninstantaneous rate ?",false,"For x² from 1 to 3 the average rate is 4, but the instantaneous rate at x = 1 is 2. They agree only for special curves such as straight lines."),
+ TF("Book Q10","If the average rate of change on [a, b] is positive, the graph must always be rising in this interval.","average rate > 0\nso always rising ?",false,"The graph can dip and then climb higher. Only the two end points decide the average rate."),
+ TF("Book Q11","If the instantaneous rate of change is zero at every point in an interval, then the average rate of change over that interval is also zero.","gradient 0 everywhere\nso average rate 0 ?",true,"A zero gradient everywhere means the graph is flat, so f(b) = f(a) and the average rate is 0."),
+ {k:"tpl",tag:"Book Q2",q:"Two lines ℓ1 and ℓ2 are drawn on the curve. Which line represents each rate of change?",t:"(a) average rate of change: {s0:ℓ1|ℓ2}<br>(b) instantaneous rate of change: {s1:ℓ1|ℓ2}",
+   ans:[],sels:["ℓ1","ℓ2"],show:"(a) ℓ1 (b) ℓ2",w:"ℓ1 cuts the curve at two points, so it is a secant (average rate). ℓ2 touches the curve at one point, so it is a tangent (instantaneous rate).",
+   gr:{xr:[-1,4],yr:[-1,5],fs:[{f:x=>.3*x*x+.5}],lines:[{m:.9,c:.5,col:SECC,lab:"ℓ1",lx:3.3},{m:1.2,c:-.7,col:TANC,lab:"ℓ2",lx:1}],pts:[[0,.5],[3,3.2],[2,1.7]]}},
+ {k:"tpl",tag:"Book Q12",q:"Find the average rate of change of the curve between the two marked points (−1, 1) and (1, 1).",t:"average rate of change = [0]",ans:[0],show:"0",
+   w:"(1 − 1) ÷ (1 − (−1)) = 0 ÷ 2 = 0. The secant is horizontal.",gr:{xr:[-2,2],yr:[-1,3],fs:[{f:x=>x*x,lab:"y = x²",lx:1.25}],lines:[{m:0,c:1,col:SECC,dash:1}],pts:[[-1,1,"(−1, 1)"],[1,1,"(1, 1)"]]}},
+ {k:"tpl",tag:"Book Q13",q:"Find the average rate of change of the curve between the marked points (0, 1) and (1, 2).",t:"average rate of change = [0]",ans:[1],show:"1",
+   w:"(2 − 1) ÷ (1 − 0) = 1.",gr:{xr:[-1,3],yr:[-2,3],fs:[{f:x=>-x*x+2*x+1}],lines:[{m:1,c:1,col:SECC,dash:1}],pts:[[0,1,"(0, 1)"],[1,2,"(1, 2)"]]}},
+ {k:"tpl",tag:"Book Q14",q:"Find the average rate of change of the curve between the marked points (−1, −1) and (1, 1).",t:"average rate of change = [0]",ans:[1],show:"1",
+   w:"(1 − (−1)) ÷ (1 − (−1)) = 2 ÷ 2 = 1.",gr:{xr:[-1.6,1.6],yr:[-1.6,1.6],fs:[{f:x=>x**3}],lines:[{m:1,c:0,col:SECC,dash:1}],pts:[[-1,-1,"(−1, −1)"],[1,1,"(1, 1)"]]}},
+ {k:"tpl",tag:"Book Q15",q:"Find the average rate of change of the curve between the marked points (0, 1) and (π/2, 0).",t:`average rate of change = ${FR("[0]","π")}`,ans:[-2],show:"−2/π",
+   w:"(0 − 1) ÷ (π/2 − 0) = −1 × 2/π = −2/π.",gr:{xr:[-.5,2.2],yr:[-.8,1.5],fs:[{f:Math.cos}],lines:[{m:-2/Math.PI,c:1,col:SECC,dash:1}],pts:[[0,1,"(0, 1)"],[Math.PI/2,0,"(π/2, 0)"]]}},
+ {k:"tpl",tag:"Book Q20",q:"For f(x) = x<sup>3</sup>, find the average rate of change between<br>(a) (1, 1) and (2, 8)<br>(b) x = 1 and x = 1.1<br>(c) x = 1 and x = 1.001",big:"f(x) = x³\naverage rates near x = 1",
+   t:"(a) [0]<br>(b) [1]<br>(c) [2]",ans:[7,3.31,3.003001],show:"(a) 7 (b) 3.31 (c) 3.003001",w:"(a) (8 − 1) ÷ 1 = 7. (b) (1.331 − 1) ÷ 0.1 = 3.31. (c) (1.003003001 − 1) ÷ 0.001 = 3.003001. The values close in on 3, the gradient at x = 1."},
+ {k:"tpl",tag:"Book Q21",q:"Let y = x<sup>2</sup>.<br>(a) Find the average rate of change between x = 1 and x = 1.01.<br>(c) State the equation of the tangent at x = 1.",
+   t:"(a) [0]<br>(c) y = [1]x + [2]",ans:[2.01,2,-1],show:"(a) 2.01 (c) y = 2x − 1",w:"(a) (1.0201 − 1) ÷ 0.01 = 2.01, so the gradient at x = 1 is about 2. (c) Through (1, 1) with gradient 2: y − 1 = 2(x − 1), so y = 2x − 1.",
+   gr:{xr:[-2,3],yr:[-2,6],fs:[{f:x=>x*x,lab:"y = x²",lx:-1.9}],pts:[[1,1,"(1, 1)"]]},gr2:{lines:[tanL(2,-1,"y = 2x − 1")]},car:1,carT:1},
+ {k:"tpl",tag:"Book Q22",q:"An object travels d(t) = 2t<sup>2</sup> + t metres in t seconds.<br>(a) Find the average speed over 1 ≤ t ≤ 1.1.<br>(b) Find the average speed over 1 ≤ t ≤ 1.01.<br>(c) Estimate the instantaneous speed at t = 1.",
+   big:"d(t) = 2t² + t\nspeed at t = 1 ?",t:"(a) [0] m/s<br>(b) [1] m/s<br>(c) [2] m/s",ans:[5.2,5.02,5],show:"(a) 5.2 m/s (b) 5.02 m/s (c) 5 m/s",
+   w:"(a) d(1.1) = 2(1.21) + 1.1 = 3.52 and d(1) = 3, so 0.52 ÷ 0.1 = 5.2. (b) d(1.01) = 3.0502, so 0.0502 ÷ 0.01 = 5.02. (c) The averages approach 5 m/s."}],
+/* ---- 5B First principles ---- */
+[TF("Book Q1",`f′(x) = ${FR("f(x + h) − f(x)","h")}`,"f′(x) = (f(x + h) − f(x)) ÷ h ?",false,"It is missing the limit as h → 0 in front."),
+ TF("Book Q2","d/dx (f(x)) = f′(x)","d/dx (f(x)) = f′(x) ?",true,"Both are notations for the derivative of f."),
+ TF("Book Q3","dy/dx = y/x, by cancelling the d's.","dy/dx = y/x ?",false,"dy/dx is one symbol for the derivative, not a fraction of d × y over d × x. Nothing cancels."),
+ {k:"mc",tag:"Book Q4",q:"What does f′(3) = 5 mean for the curve y = f(x)?",big:"f′(3) = 5",o:["The tangent to the curve at (3, f(3)) has gradient 5.","The curve passes through the point (3, 5).","The tangent at (5, f(5)) has gradient 3.","The tangent at x = 3 cuts the y-axis at 5."],a:0,
+   w:"f′(3) is the gradient of the tangent at x = 3."},
+ {k:"mc",tag:"Book Q8",q:"Bob says f(x) = 10 cannot be differentiated by first principles, because there is no expression to substitute x + h into. Is Bob correct?",big:"f(x) = 10\nf′(x) = ?",
+   o:["No. f′(x) = 0, because y = 10 is a horizontal line.","Yes. A constant has no derivative.","No. f′(x) = 10 for every x.","No. f′(x) = 1 for every x."],a:0,w:"f(x + h) = 10 as well, so (10 − 10) ÷ h = 0 and f′(x) = 0."},
+ {k:"mc",tag:"Book Q10",q:`Identify the line with the error.<div class="wk">(1) f(x) = x<sup>2</sup><br>(2) f′(x) = lim ${FR("f(x + h) − f(x)","h")}<br>(3) = lim ${FR("x<sup>2</sup> + h − x<sup>2</sup>","h")}<br>(4) = lim ${FR("h","h")}<br>(5) = 1</div>`,
+   big:"Find the error",o:["Line (2)","Line (3)","Line (4)","Line (5)"],a:1,w:"In line (3), f(x + h) should be (x + h)², not x² + h. The correct derivative is 2x."},
+ {k:"tpl",tag:"Book Q11",q:"Let f(x) = 3x + 2.<br>(a) Write down f(x + h).<br>(b) Simplify f(x + h) − f(x).<br>(c) Simplify the difference quotient.<br>(d) Find f′(x).",big:"f(x) = 3x + 2",
+   t:`(a) f(x + h) = [0]x + [1]h + [2]<br>(b) f(x + h) − f(x) = [3]h<br>(c) ${FR("f(x + h) − f(x)","h")} = [4]<br>(d) f′(x) = [5]`,ans:[3,3,2,3,3,3],show:"(a) 3x + 3h + 2 (b) 3h (c) 3 (d) 3",
+   w:"f(x + h) = 3(x + h) + 2 = 3x + 3h + 2. Subtract f(x) to get 3h, divide by h to get 3, and the limit is 3."},
+ {k:"tpl",tag:"Book Q12",q:"Let f(x) = x<sup>2</sup> + 4x + 5.<br>(b) Simplify the difference quotient.<br>(c) Find f′(x).",big:"f(x) = x² + 4x + 5",
+   t:`(b) ${FR("f(x + h) − f(x)","h")} = [0]x + [1]h + [2]<br>(c) f′(x) = [3]x + [4]`,ans:[2,1,4,2,4],show:"(b) 2x + h + 4 (c) 2x + 4",
+   w:"f(x + h) − f(x) = 2xh + h² + 4h. Divide by h: 2x + h + 4. Let h → 0: f′(x) = 2x + 4."},
+ {k:"tpl",tag:"Book Q13",q:"Let f(x) = 4x − x<sup>2</sup>.<br>(b) Simplify the difference quotient.<br>(c) Find f′(x).",big:"f(x) = 4x − x²",
+   t:`(b) ${FR("f(x + h) − f(x)","h")} = [0] + [1]x + [2]h<br>(c) f′(x) = [3] + [4]x`,ans:[4,-2,-1,4,-2],show:"(b) 4 − 2x − h (c) 4 − 2x",
+   w:"f(x + h) − f(x) = 4h − 2xh − h². Divide by h: 4 − 2x − h. Let h → 0: f′(x) = 4 − 2x."},
+ dv("Book Q14","Differentiate f(x) = 2x<sup>2</sup> by first principles.","f(x) = 2x²","f′(x) = [0]x",[4],(v,x)=>v[0]*x,x=>2*x*x,x=>4*x,"4x",
+   "(2(x + h)² − 2x²) ÷ h = (4xh + 2h²) ÷ h = 4x + 2h → 4x."),
+ dv("Book Q16","Differentiate f(x) = 2 − x<sup>2</sup> by first principles.","f(x) = 2 − x²","f′(x) = [0]x",[-2],(v,x)=>v[0]*x,x=>2-x*x,x=>-2*x,"−2x",
+   "((2 − (x + h)²) − (2 − x²)) ÷ h = (−2xh − h²) ÷ h = −2x − h → −2x."),
+ dv("Book Q17","Differentiate f(x) = x<sup>2</sup> − x by first principles.","f(x) = x² − x","f′(x) = [0]x + [1]",[2,-1],(v,x)=>v[0]*x+v[1],x=>x*x-x,x=>2*x-1,"2x − 1",
+   "(2xh + h² − h) ÷ h = 2x + h − 1 → 2x − 1.")],
+/* ---- 5C Basic rules ---- */
+[TF("Book Q1","y = π<sup>2</sup>, so y′ = 2 × π","y = π², y′ = 2π ?",false,"π² is a constant (about 9.87), so y′ = 0."),
+ TF("Book Q3","y = 2<sup>x</sup>, so y′ = x × 2<sup>x − 1</sup>","y = 2ˣ, y′ = x · 2ˣ⁻¹ ?",false,"The power rule needs a constant power. Here the variable x is in the power, so the rule does not apply."),
+ dv("Book Q10","Differentiate y = 3x<sup>5</sup>.","y = 3x⁵",PW,[15,4],PWF,x=>3*x**5,x=>15*x**4,"15x⁴","3 × 5 = 15 and the power drops to 4."),
+ dv("Book Q17",`Differentiate y = ${FR(5,"x<sup>6</sup>")}.`,"y = 5 ÷ x⁶",PW,[-30,-7],PWF,x=>5/x**6,x=>-30/x**7,"−30/x⁷","Write y = 5x⁻⁶. Then y′ = 5 × (−6)x⁻⁷ = −30x⁻⁷ = −30/x⁷."),
+ dv("Book Q20",`Differentiate y = ${FR(2,"3x<sup>2</sup>")}.`,"y = 2 ÷ (3x²)",PW,["-4/3",-3],PWF,x=>2/(3*x*x),x=>-4/(3*x**3),"−4/(3x³)","Write y = (2/3)x⁻². Then y′ = (2/3)(−2)x⁻³ = −(4/3)x⁻³."),
+ dv("Book Q22","Differentiate y = ∛x.","y = ∛x",PW,["1/3","-2/3"],PWF,x=>Math.cbrt(x),x=>Math.cbrt(x)/(3*x),"(1/3)x^(−2/3)","∛x = x^(1/3). Bring down 1/3 and subtract 1: 1/3 − 1 = −2/3."),
+ dv("Book Q26",`Differentiate y = ${FR(1,"∛(x<sup>2</sup>)")}.`,"y = 1 ÷ ∛(x²)",PW,["-2/3","-5/3"],PWF,x=>x**(-2/3),x=>-2/3*x**(-5/3),"−(2/3)x^(−5/3)","1/∛(x²) = x^(−2/3). Then y′ = −(2/3)x^(−5/3)."),
+ dv("Book Q34","Differentiate y = 2x<sup>3</sup> − 5x<sup>2</sup> − 1.","y = 2x³ − 5x² − 1","y′ = [0]x<sup>2</sup> + [1]x",[6,-10],(v,x)=>v[0]*x*x+v[1]*x,x=>2*x**3-5*x*x-1,x=>6*x*x-10*x,"6x² − 10x",
+   "Differentiate term by term. The constant −1 has derivative 0."),
+ dv("Book Q36",`Differentiate y = 4x − ${FR(5,"x<sup>3</sup>")}.`,"y = 4x − 5 ÷ x³","y′ = [0] + [1]x<sup>[2]</sup>",[4,15,-4],(v,x)=>v[0]+v[1]*x**v[2],x=>4*x-5/x**3,x=>4+15/x**4,"4 + 15/x⁴",
+   "y = 4x − 5x⁻³, so y′ = 4 + 15x⁻⁴."),
+ dv("Book Q41","Differentiate y = (4x − 2)<sup>2</sup> + (2x − 1)<sup>2</sup>.","y = (4x − 2)² + (2x − 1)²","y′ = [0]x + [1]",[40,-20],(v,x)=>v[0]*x+v[1],x=>(4*x-2)**2+(2*x-1)**2,x=>40*x-20,"40x − 20",
+   "Expand first: y = 16x² − 16x + 4 + 4x² − 4x + 1 = 20x² − 20x + 5, so y′ = 40x − 20."),
+ dv("Book Q43",`Differentiate y = ${FR("x<sup>2</sup> + x − 6","x − 2")}.`,"y = (x² + x − 6) ÷ (x − 2)","y′ = [0]",[1],(v,x)=>v[0],x=>(x*x+x-6)/(x-2),x=>1,"1",
+   "Factorise: (x + 3)(x − 2) ÷ (x − 2) = x + 3, so y′ = 1."),
+ dv("Book Q49",`Differentiate y = ${FR("x − 1","√x")}.`,"y = (x − 1) ÷ √x","y′ = [0]x<sup>[1]</sup> + [2]x<sup>[3]</sup>",["1/2","-1/2","1/2","-3/2"],(v,x)=>v[0]*x**v[1]+v[2]*x**v[3],x=>(x-1)/Math.sqrt(x),x=>.5*x**-.5+.5*x**-1.5,
+   "1/(2√x) + 1/(2x^(3/2))","Split the fraction: y = x^(1/2) − x^(−1/2). Then y′ = (1/2)x^(−1/2) + (1/2)x^(−3/2).")],
+/* ---- 5D Chain rule ---- */
+[TF("Book Q1","If y = f(g(x)), then y′ = f′(g′(x)) g(x).","y′ = f′(g′(x)) g(x) ?",false,"The chain rule is y′ = f′(g(x)) g′(x): differentiate the outside, keep the inside, then multiply by the derivative of the inside."),
+ TF("Book Q3","If y = f(g(x)), then y′ = f′(g(x)) g′(x).","y′ = f′(g(x)) g′(x) ?",true,"This is the chain rule."),
+ dv("Book Q6","Differentiate y = (2x + 1)<sup>5</sup>.","y = (2x + 1)⁵","y′ = [0](2x + 1)<sup>[1]</sup>",[10,4],(v,x)=>v[0]*(2*x+1)**v[1],x=>(2*x+1)**5,x=>10*(2*x+1)**4,"10(2x + 1)⁴","5(2x + 1)⁴ × 2 = 10(2x + 1)⁴."),
+ dv("Book Q7","Differentiate y = (4 − 3x)<sup>6</sup>.","y = (4 − 3x)⁶","y′ = [0](4 − 3x)<sup>[1]</sup>",[-18,5],(v,x)=>v[0]*(4-3*x)**v[1],x=>(4-3*x)**6,x=>-18*(4-3*x)**5,"−18(4 − 3x)⁵","6(4 − 3x)⁵ × (−3) = −18(4 − 3x)⁵."),
+ dv("Book Q9","Differentiate y = (5x<sup>2</sup> + 4)<sup>7</sup>.","y = (5x² + 4)⁷","y′ = [0]x(5x<sup>2</sup> + 4)<sup>[1]</sup>",[70,6],(v,x)=>v[0]*x*(5*x*x+4)**v[1],x=>(5*x*x+4)**7,x=>70*x*(5*x*x+4)**6,"70x(5x² + 4)⁶","7(5x² + 4)⁶ × 10x = 70x(5x² + 4)⁶."),
+ dv("Book Q11","Differentiate y = (x<sup>2</sup> + 2)<sup>1/2</sup>.","y = √(x² + 2)","y′ = [0]x(x<sup>2</sup> + 2)<sup>[1]</sup>",[1,"-1/2"],(v,x)=>v[0]*x*(x*x+2)**v[1],x=>Math.sqrt(x*x+2),x=>x/Math.sqrt(x*x+2),"x/√(x² + 2)",
+   "(1/2)(x² + 2)^(−1/2) × 2x = x(x² + 2)^(−1/2) = x/√(x² + 2)."),
+ dv("Book Q12",`Differentiate y = ${FR(1,"5x + 8")}.`,"y = 1 ÷ (5x + 8)",`y′ = ${FR("[0]","(5x + 8)<sup>[1]</sup>")}`,[-5,2],(v,x)=>v[0]/(5*x+8)**v[1],x=>1/(5*x+8),x=>-5/(5*x+8)**2,"−5/(5x + 8)²",
+   "y = (5x + 8)⁻¹, so y′ = −(5x + 8)⁻² × 5."),
+ dv("Book Q14",`Differentiate y = ${FR(2,"x<sup>2</sup> + 4")}.`,"y = 2 ÷ (x² + 4)",`y′ = ${FR("[0]x","(x<sup>2</sup> + 4)<sup>[1]</sup>")}`,[-4,2],(v,x)=>v[0]*x/(x*x+4)**v[1],x=>2/(x*x+4),x=>-4*x/(x*x+4)**2,"−4x/(x² + 4)²",
+   "y = 2(x² + 4)⁻¹, so y′ = −2(x² + 4)⁻² × 2x."),
+ dv("Book Q17",`Differentiate y = ${FR(4,"(2x + 1)<sup>3</sup>")}.`,"y = 4 ÷ (2x + 1)³",`y′ = ${FR("[0]","(2x + 1)<sup>[1]</sup>")}`,[-24,4],(v,x)=>v[0]/(2*x+1)**v[1],x=>4/(2*x+1)**3,x=>-24/(2*x+1)**4,"−24/(2x + 1)⁴",
+   "y = 4(2x + 1)⁻³, so y′ = −12(2x + 1)⁻⁴ × 2 = −24(2x + 1)⁻⁴."),
+ dv("Book Q19","Differentiate y = √(1 − x<sup>2</sup>).","y = √(1 − x²)","y′ = [0]x(1 − x<sup>2</sup>)<sup>[1]</sup>",[-1,"-1/2"],(v,x)=>v[0]*x*(1-x*x)**v[1],x=>Math.sqrt(1-x*x),x=>-x/Math.sqrt(1-x*x),"−x/√(1 − x²)",
+   "(1/2)(1 − x²)^(−1/2) × (−2x) = −x(1 − x²)^(−1/2).",{xs:[.31,.57,-.42,.83]}),
+ dv("Book Q21",`Differentiate y = ${FR(1,"√(2x + 1)")}.`,"y = 1 ÷ √(2x + 1)","y′ = [0](2x + 1)<sup>[1]</sup>",[-1,"-3/2"],(v,x)=>v[0]*(2*x+1)**v[1],x=>1/Math.sqrt(2*x+1),x=>-((2*x+1)**-1.5),"−1/√((2x + 1)³)",
+   "y = (2x + 1)^(−1/2), so y′ = −(1/2)(2x + 1)^(−3/2) × 2 = −(2x + 1)^(−3/2)."),
+ {k:"tpl",tag:"Book Q24",q:"f(5) = 8, f′(5) = −2, g(2) = 5 and g′(2) = −3. Let h(x) = f(g(x)).<br>(a) Find the point on y = h(x) where x = 2.<br>(b) Find h′(2).<br>(c) Find the equation of the tangent at x = 2.",
+   big:"h(x) = f(g(x))\nat x = 2",t:"(a) (2, [0])<br>(b) h′(2) = [1]<br>(c) y = [2]x + [3]",ans:[8,6,6,-4],show:"(a) (2, 8) (b) 6 (c) y = 6x − 4",
+   w:"h(2) = f(g(2)) = f(5) = 8. h′(2) = f′(g(2)) × g′(2) = (−2)(−3) = 6. Tangent: y − 8 = 6(x − 2), so y = 6x − 4."}],
+/* ---- 5E Product rule ---- */
+[TF("Book Q1","Let y = k × f(x), where k is a constant. Using the product rule with u = k and v = f(x) gives the correct y′.","y = k f(x)\nproduct rule works ?",true,"u′ = 0, so y′ = u′v + uv′ = 0 + k f′(x) = k f′(x), the right answer."),
+ {k:"mc",tag:"Book Q3",q:"Bob differentiates y = (x<sup>2</sup> + 1)(3x + 1) and writes y′ = 2x × 3 = 6x. What did he do wrong?",big:"y = (x² + 1)(3x + 1)\ny′ = 2x × 3 ?",
+   o:["He differentiated each factor and multiplied the results. He needs the product rule.","He should have added the two derivatives: y′ = 2x + 3.","Nothing. y′ = 6x is correct.","He forgot the chain rule on x² + 1."],a:0,
+   w:"With the product rule, y′ = 2x(3x + 1) + 3(x² + 1) = 9x² + 2x + 3."},
+ {k:"mc",tag:"Book Q5",q:"Mary writes the product rule as y′ = g′(x)f(x) + f′(x)g(x). Does this matter?",big:"y′ = g′f + f′g ?",
+   o:["No. Addition can be done in any order.","Yes. The order of the terms matters in the product rule.","Yes. The two terms must be subtracted.","It only works when f = g."],a:0,w:"The two products are the same as in u′v + uv′, just added in the other order."},
+ dv("Book Q6","Differentiate y = (x<sup>2</sup> + 3x)(2x − 1).","y = (x² + 3x)(2x − 1)","y′ = [0]x<sup>2</sup> + [1]x + [2]",[6,10,-3],(v,x)=>v[0]*x*x+v[1]*x+v[2],x=>(x*x+3*x)*(2*x-1),x=>6*x*x+10*x-3,"6x² + 10x − 3",
+   "y′ = (2x + 3)(2x − 1) + 2(x² + 3x) = 4x² + 4x − 3 + 2x² + 6x = 6x² + 10x − 3."),
+ dv("Book Q11","Differentiate y = x(2x − 1)<sup>3</sup>.","y = x(2x − 1)³","y′ = (2x − 1)<sup>[0]</sup>([1]x + [2])",[2,8,-1],(v,x)=>(2*x-1)**v[0]*(v[1]*x+v[2]),x=>x*(2*x-1)**3,x=>(2*x-1)**2*(8*x-1),"(2x − 1)²(8x − 1)",
+   "y′ = (2x − 1)³ + x × 6(2x − 1)² = (2x − 1)²(2x − 1 + 6x) = (2x − 1)²(8x − 1)."),
+ dv("Book Q12","Differentiate y = x<sup>2</sup>(2x + 1)<sup>3</sup>.","y = x²(2x + 1)³","y′ = [0]x(2x + 1)<sup>[1]</sup>([2]x + 1)",[2,2,5],(v,x)=>v[0]*x*(2*x+1)**v[1]*(v[2]*x+1),x=>x*x*(2*x+1)**3,x=>2*x*(2*x+1)**2*(5*x+1),"2x(2x + 1)²(5x + 1)",
+   "y′ = 2x(2x + 1)³ + 6x²(2x + 1)² = 2x(2x + 1)²(2x + 1 + 3x)."),
+ dv("Book Q14","Differentiate y = x<sup>2</sup>(4 − 3x)<sup>4</sup>.","y = x²(4 − 3x)⁴","y′ = [0]x(4 − 3x)<sup>[1]</sup>([2] − [3]x)",[2,3,4,9],(v,x)=>v[0]*x*(4-3*x)**v[1]*(v[2]-v[3]*x),x=>x*x*(4-3*x)**4,x=>2*x*(4-3*x)**3*(4-9*x),"2x(4 − 3x)³(4 − 9x)",
+   "y′ = 2x(4 − 3x)⁴ − 12x²(4 − 3x)³ = 2x(4 − 3x)³(4 − 3x − 6x)."),
+ dv("Book Q15","Differentiate y = (x − 1)<sup>3</sup>(2x + 5).","y = (x − 1)³(2x + 5)","y′ = (x − 1)<sup>[0]</sup>([1]x + [2])",[2,8,13],(v,x)=>(x-1)**v[0]*(v[1]*x+v[2]),x=>(x-1)**3*(2*x+5),x=>(x-1)**2*(8*x+13),"(x − 1)²(8x + 13)",
+   "y′ = 3(x − 1)²(2x + 5) + 2(x − 1)³ = (x − 1)²(6x + 15 + 2x − 2)."),
+ dv("Book Q18","Differentiate y = (2x − 1)(x<sup>2</sup> + 3)<sup>2</sup>.","y = (2x − 1)(x² + 3)²","y′ = [0](x<sup>2</sup> + 3)([1]x<sup>2</sup> + [2]x + [3])",[2,5,-2,3],(v,x)=>v[0]*(x*x+3)*(v[1]*x*x+v[2]*x+v[3]),x=>(2*x-1)*(x*x+3)**2,x=>2*(x*x+3)*(5*x*x-2*x+3),"2(x² + 3)(5x² − 2x + 3)",
+   "y′ = 2(x² + 3)² + (2x − 1) × 4x(x² + 3) = 2(x² + 3)(x² + 3 + 4x² − 2x)."),
+ dv("Book Q24","Simplify y = x<sup>3</sup>(x + 2/x)<sup>3</sup>, then differentiate without the product rule.","y = x³(x + 2/x)³","y′ = [0]x(x<sup>2</sup> + 2)<sup>[1]</sup>",[6,2],(v,x)=>v[0]*x*(x*x+2)**v[1],x=>x**3*(x+2/x)**3,x=>6*x*(x*x+2)**2,
+   "y = (x² + 2)³, y′ = 6x(x² + 2)²","x³(x + 2/x)³ = (x(x + 2/x))³ = (x² + 2)³. Chain rule: 3(x² + 2)² × 2x."),
+ dv("Book Q25","Simplify y = (x + 3)√(4x + 12), then differentiate without the product rule.","y = (x + 3)√(4x + 12)","y′ = [0](x + 3)<sup>[1]</sup>",[3,"1/2"],(v,x)=>v[0]*(x+3)**v[1],x=>(x+3)*Math.sqrt(4*x+12),x=>3*Math.sqrt(x+3),
+   "y = 2(x + 3)^(3/2), y′ = 3√(x + 3)","√(4x + 12) = 2√(x + 3), so y = 2(x + 3)^(3/2) and y′ = 2 × (3/2)(x + 3)^(1/2)."),
+ {k:"tpl",tag:"Book Q27",q:"f(2) = −1, f′(2) = 3, g(2) = 4 and g′(2) = −2. Let h(x) = f(x)g(x).<br>(a) Find the gradient of h at x = 2.<br>(b) Find the equation of the tangent at x = 2.",big:"h(x) = f(x)g(x)\nat x = 2",
+   t:"(a) h′(2) = [0]<br>(b) y = [1]x + [2]",ans:[14,14,-32],show:"(a) 14 (b) y = 14x − 32",w:"h′(2) = f′(2)g(2) + f(2)g′(2) = 3(4) + (−1)(−2) = 14. h(2) = (−1)(4) = −4, so y + 4 = 14(x − 2) and y = 14x − 32."}],
+/* ---- 5F Quotient rule ---- */
+[{k:"mc",tag:"Book Q2",q:`Let y = ${FR("2x + 1","3x + 1")}. What error was made in<br>y′ = ${FR("2(3x + 1) + 3(2x + 1)","(3x + 1)<sup>2</sup>")} ?`,big:"spot the error",
+   o:["The sign in the middle should be minus, not plus.","The top and bottom were differentiated separately.","The terms in the numerator are the wrong way round.","The denominator should not be squared."],a:0,w:"The quotient rule is (u′v − uv′)/v²: a minus in the middle."},
+ {k:"mc",tag:"Book Q3",q:`Let y = ${FR("2x + 1","3x + 1")}. What error was made in<br>y′ = ${FR("3(2x + 1) − 2(3x + 1)","(3x + 1)<sup>2</sup>")} ?`,big:"spot the error",
+   o:["The sign in the middle should be plus, not minus.","The top and bottom were differentiated separately.","The terms in the numerator are the wrong way round.","The denominator should not be squared."],a:2,w:"It should be u′v − uv′ = 2(3x + 1) − 3(2x + 1). This version is uv′ − u′v, the wrong way round."},
+ {k:"tpl",tag:"Book Q8",q:`f(2) = −1, f′(2) = 3, g(2) = 4 and g′(2) = −2. Find the gradient of the tangent to y = ${FR("f(x)","g(x)")} at x = 2. Repeat for y = ${FR("g(x)","f(x)")}.`,big:"y = f ÷ g and y = g ÷ f\nat x = 2",
+   t:`gradient of ${FR("f","g")}: [0]<br>gradient of ${FR("g","f")}: [1]`,ans:["5/8",-10],show:"5/8, −10",w:"(f′g − fg′)/g² = (12 − 2)/16 = 5/8. (g′f − gf′)/f² = (2 − 12)/1 = −10."},
+ dv("Book Q9",`Differentiate y = ${FR("x − 1","x + 1")}.`,"y = (x − 1) ÷ (x + 1)",`y′ = ${FR("[0]","(x + 1)<sup>[1]</sup>")}`,[2,2],(v,x)=>v[0]/(x+1)**v[1],x=>(x-1)/(x+1),x=>2/(x+1)**2,"2/(x + 1)²",
+   "y′ = (1(x + 1) − (x − 1)(1)) ÷ (x + 1)² = 2/(x + 1)²."),
+ dv("Book Q11",`Differentiate y = ${FR("2x","1 − 2x")}.`,"y = 2x ÷ (1 − 2x)",`y′ = ${FR("[0]","(1 − 2x)<sup>[1]</sup>")}`,[2,2],(v,x)=>v[0]/(1-2*x)**v[1],x=>2*x/(1-2*x),x=>2/(1-2*x)**2,"2/(1 − 2x)²",
+   "y′ = (2(1 − 2x) − 2x(−2)) ÷ (1 − 2x)² = 2/(1 − 2x)²."),
+ dv("Book Q13",`Differentiate y = ${FR("7x","3 − 4x")}.`,"y = 7x ÷ (3 − 4x)",`y′ = ${FR("[0]","(4x − 3)<sup>[1]</sup>")}`,[21,2],(v,x)=>v[0]/(4*x-3)**v[1],x=>7*x/(3-4*x),x=>21/(4*x-3)**2,"21/(4x − 3)²",
+   "y′ = (7(3 − 4x) − 7x(−4)) ÷ (3 − 4x)² = 21/(3 − 4x)², and (3 − 4x)² = (4x − 3)²."),
+ dv("Book Q15",`Differentiate y = ${FR("2x + 7","3x + 2")}.`,"y = (2x + 7) ÷ (3x + 2)",`y′ = ${FR("[0]","(3x + 2)<sup>[1]</sup>")}`,[-17,2],(v,x)=>v[0]/(3*x+2)**v[1],x=>(2*x+7)/(3*x+2),x=>-17/(3*x+2)**2,"−17/(3x + 2)²",
+   "y′ = (2(3x + 2) − 3(2x + 7)) ÷ (3x + 2)² = (4 − 21)/(3x + 2)²."),
+ dv("Book Q17",`Differentiate y = ${FR("x<sup>2</sup>","x + 1")}.`,"y = x² ÷ (x + 1)",`y′ = ${FR("x(x + [0])","(x + 1)<sup>[1]</sup>")}`,[2,2],(v,x)=>x*(x+v[0])/(x+1)**v[1],x=>x*x/(x+1),x=>x*(x+2)/(x+1)**2,"x(x + 2)/(x + 1)²",
+   "y′ = (2x(x + 1) − x²) ÷ (x + 1)² = (x² + 2x)/(x + 1)²."),
+ dv("Book Q18",`Differentiate y = ${FR("x","x<sup>2</sup> + 1")}.`,"y = x ÷ (x² + 1)",`y′ = ${FR("[0] − x<sup>2</sup>","(x<sup>2</sup> + 1)<sup>[1]</sup>")}`,[1,2],(v,x)=>(v[0]-x*x)/(x*x+1)**v[1],x=>x/(x*x+1),x=>(1-x*x)/(x*x+1)**2,"(1 − x²)/(x² + 1)²",
+   "y′ = ((x² + 1) − x(2x)) ÷ (x² + 1)² = (1 − x²)/(x² + 1)²."),
+ dv("Book Q20",`Differentiate y = ${FR("x<sup>2</sup> + 1","x + 1")}.`,"y = (x² + 1) ÷ (x + 1)",`y′ = ${FR("x<sup>2</sup> + [0]x + [1]","(x + 1)<sup>2</sup>")}`,[2,-1],(v,x)=>(x*x+v[0]*x+v[1])/(x+1)**2,x=>(x*x+1)/(x+1),x=>(x*x+2*x-1)/(x+1)**2,"(x² + 2x − 1)/(x + 1)²",
+   "y′ = (2x(x + 1) − (x² + 1)) ÷ (x + 1)² = (x² + 2x − 1)/(x + 1)²."),
+ dv("Book Q21",`Simplify y = ${FR("x","√x")} first, then differentiate.`,"y = x ÷ √x",PW,["1/2","-1/2"],PWF,x=>x/Math.sqrt(x),x=>.5/Math.sqrt(x),"y′ = 1/(2√x)","x ÷ x^(1/2) = x^(1/2), so y′ = (1/2)x^(−1/2) = 1/(2√x)."),
+ dv("Book Q23",`Simplify y = ${FR("x<sup>4</sup> − x<sup>2</sup>","x")} first, then differentiate.`,"y = (x⁴ − x²) ÷ x","y′ = [0]x<sup>2</sup> + [1]",[3,-1],(v,x)=>v[0]*x*x+v[1],x=>(x**4-x*x)/x,x=>3*x*x-1,"y′ = 3x² − 1",
+   "y = x³ − x, so y′ = 3x² − 1.")],
+/* ---- 5G Tangents and normals ---- */
+[TF("Book Q1","Tangents can only intersect the curve once.","a tangent meets\nthe curve once ?",false,"A tangent can cut the curve again further away. The tangent to y = x³ at x = 1 is y = 3x − 2, which meets the curve again at x = −2."),
+ TF("Book Q5","The gradients of the tangent and the normal are reciprocals.","m(normal) = 1 ÷ m(tangent) ?",false,"They are negative reciprocals: m₁ × m₂ = −1."),
+ {k:"tpl",tag:"Book Q9",q:"Let f(x) = x<sup>2</sup> + 4x + 3. Find the equations of the tangent and the normal at x = 2.",t:"(b) tangent: y = [0]x + [1]<br>(c) normal: y = [2]x + [3]",ans:[8,-1,"-1/8","61/4"],show:"(b) y = 8x − 1 (c) y = −x/8 + 61/4",
+   w:"f(2) = 15 and f′(x) = 2x + 4, so f′(2) = 8. Tangent: y − 15 = 8(x − 2), y = 8x − 1. Normal gradient −1/8: y − 15 = −(x − 2)/8, y = −x/8 + 61/4.",
+   gr:{xr:[-6,5],yr:[-4,26],fs:[{f:x=>x*x+4*x+3,lab:"y = x² + 4x + 3",lx:-5.8}],pts:[[2,15,"(2, 15)"]]},gr2:{lines:[tanL(8,-1),norL(-1/8,61/4)]},car:2,carT:1},
+ {k:"tpl",tag:"Book Q10",q:"Find the equations of the tangent and the normal to y = x<sup>3</sup> at x = 1.",t:"tangent: y = [0]x + [1]<br>normal: y = [2]x + [3]",ans:[3,-2,"-1/3","4/3"],show:"Tangent y = 3x − 2; normal y = −x/3 + 4/3",
+   w:"y′ = 3x², so the gradient at (1, 1) is 3. Tangent y = 3x − 2. Normal gradient −1/3: y − 1 = −(x − 1)/3, y = −x/3 + 4/3.",
+   gr:{xr:[-2.5,2.5],yr:[-6,6],fs:[{f:x=>x**3,lab:"y = x³",lx:1.55}],pts:[[1,1,"(1, 1)"]]},gr2:{lines:[tanL(3,-2),norL(-1/3,4/3)]},car:1,carT:1},
+ {k:"tpl",tag:"Book Q11",q:"Find the equations of the tangent and the normal to y = 2x<sup>2</sup> − 3 at x = −1.",t:"tangent: y = [0]x + [1]<br>normal: y = [2]x + [3]",ans:[-4,-5,"1/4","-3/4"],show:"Tangent y = −4x − 5; normal y = x/4 − 3/4",
+   w:"At x = −1, y = −1 and y′ = 4x = −4. Tangent: y + 1 = −4(x + 1), y = −4x − 5. Normal gradient 1/4: y = x/4 − 3/4.",
+   gr:{xr:[-3,3],yr:[-5,8],fs:[{f:x=>2*x*x-3,lab:"y = 2x² − 3",lx:1.35}],pts:[[-1,-1,"(−1, −1)"]]},gr2:{lines:[tanL(-4,-5),norL(1/4,-3/4)]},car:-1,carT:1},
+ {k:"tpl",tag:"Book Q13",q:`Find the equations of the tangent and the normal to y = ${FR("x + 1","x + 2")} at x = −3.`,t:"tangent: y = [0]x + [1]<br>normal: y = [2]x + [3]",ans:[1,5,-1,-1],show:"Tangent y = x + 5; normal y = −x − 1",
+   w:"At x = −3, y = (−2)/(−1) = 2. y′ = 1/(x + 2)², so the gradient is 1. Tangent y = x + 5, normal y = −x − 1.",
+   gr:{xr:[-7,3],yr:[-5,7],fs:[{f:x=>(x+1)/(x+2),br:[-2]}],vl:[-2],hl:[1],pts:[[-3,2,"(−3, 2)"]]},gr2:{lines:[tanL(1,5),norL(-1,-1)]},car:-3,carT:1},
+ {k:"tpl",tag:"Book Q14",q:"Find the equations of the tangent and the normal to y = x<sup>3</sup> − 6x<sup>2</sup> + 12x − 4 at x = 2.",t:"tangent: y = [0]<br>normal: x = [1]",ans:[4,2],show:"Tangent y = 4; normal x = 2",
+   w:"y(2) = 4 and y′ = 3x² − 12x + 12 = 3(x − 2)², so y′(2) = 0. The tangent is horizontal, y = 4, and the normal is vertical, x = 2.",
+   gr:{xr:[-1,5],yr:[-6,12],fs:[{f:x=>x**3-6*x*x+12*x-4}],pts:[[2,4,"(2, 4)"]]},gr2:{lines:[tanL(0,4),{vx:2,col:NORC,lab:"normal"}]},car:2,carT:1},
+ {k:"tpl",tag:"Book Q16",q:"Find the point on y = x<sup>2</sup> where the tangent has gradient 6.",t:"( [0] , [1] )",ans:[3,9],show:"(3, 9)",w:"y′ = 2x = 6 gives x = 3, and y = 9.",
+   gr:{xr:[-4,5],yr:[-3,20],fs:[{f:x=>x*x,lab:"y = x²",lx:-3.9}]},gr2:{pts:[[3,9,"(3, 9)"]],lines:[tanL(6,-9,"gradient 6")]},car:3,carT:1},
+ {k:"tpl",tag:"Book Q17",q:"Find the points on y = (x<sup>2</sup> − 1)<sup>3</sup> where the tangent is horizontal. Enter the points in any order.",t:"( [0] , [1] ), &nbsp;( [2] , [3] ), &nbsp;( [4] , [5] )",pairs:true,ans:[-1,0,0,-1,1,0],
+   show:"(−1, 0), (0, −1), (1, 0)",w:"y′ = 3(x² − 1)² × 2x = 6x(x² − 1)² = 0 gives x = 0 or x = ±1. The points are (−1, 0), (0, −1) and (1, 0).",
+   gr:{xr:[-2,2],yr:[-2,3],fs:[{f:x=>(x*x-1)**3}]},gr2:{pts:[[-1,0],[0,-1],[1,0]],lines:[tanL(0,-1,"y = −1"),tanL(0,0,"y = 0")]}},
+ {k:"tpl",tag:"Book Q19",q:"Find the equation of the tangent to y = x<sup>2</sup> − 3x + 2 that is parallel to y = 3x − 2.",t:"y = [0]x + [1]",ans:[3,-7],show:"y = 3x − 7",
+   w:"Parallel means gradient 3: 2x − 3 = 3 gives x = 3 and y = 2. Then y − 2 = 3(x − 3), so y = 3x − 7.",
+   gr:{xr:[-2,6],yr:[-4,12],fs:[{f:x=>x*x-3*x+2}],lines:[{m:3,c:-2,col:"#aab0bd",dash:1,lab:"y = 3x − 2",lx:.4}]},gr2:{pts:[[3,2,"(3, 2)"]],lines:[tanL(3,-7)]},car:3,carT:1},
+ {k:"tpl",tag:"Book Q20",q:"Find the equation of the tangent to y = 3x<sup>2</sup> + 6x + 1 that is perpendicular to y = −x/3 + 4.",t:"y = [0]x + [1]",ans:[3,"1/4"],show:"y = 3x + 1/4",
+   w:"Perpendicular to gradient −1/3 means gradient 3: 6x + 6 = 3 gives x = −1/2 and y = −5/4. Then y + 5/4 = 3(x + 1/2), so y = 3x + 1/4.",
+   gr:{xr:[-4,2],yr:[-4,8],fs:[{f:x=>3*x*x+6*x+1}],lines:[{m:-1/3,c:4,col:"#aab0bd",dash:1,lab:"y = −x/3 + 4",lx:-3.8}]},gr2:{pts:[[-.5,-1.25,"(−1/2, −5/4)"]],lines:[tanL(3,.25)]},car:-.5,carT:1},
+ {k:"tpl",tag:"Book Q28",q:"The tangent at x = 1 to y = (x − 2)<sup>2</sup> meets the x-axis at X and the y-axis at Y. Find the area of triangle OXY.",t:"area = [0] square units",ans:["9/4"],show:"9/4",
+   w:"At x = 1, y = 1 and y′ = 2(x − 2) = −2. Tangent y = −2x + 3, so X(3/2, 0) and Y(0, 3). Area = (1/2)(3/2)(3) = 9/4.",
+   gr:{xr:[-1,5],yr:[-1,6],fs:[{f:x=>(x-2)**2,lab:"y = (x − 2)²",lx:3.4}],pts:[[1,1,"(1, 1)"]]},gr2:{lines:[tanL(-2,3)],pts:[[1.5,0,"X"],[0,3,"Y"]]},car:1,carT:1}],
+/* ---- 5H Graphical applications ---- */
+[TF("Book Q1","Given f′(x) > 0 for all x in the domain of f and a < b, then f(a) < f(b).","f′ > 0 on the domain\nso f(a) < f(b) ?",false,"The domain can have a gap. f(x) = x − 1/x has f′(x) = 1 + 1/x² > 0, yet f(−1) = f(1) = 0."),
+ TF("Book Q2","Given f′(x) > 0 for all x ∈ ℝ and a < b, then f(a) < f(b).","f′ > 0 for all real x\nso f(a) < f(b) ?",true,"With no gaps in the domain, a positive gradient everywhere means the graph keeps rising."),
+ {k:"tpl",tag:"Book Q16",q:"The graph shows y = f′(x). State where f is increasing, decreasing or stationary.",t:"increasing for x {s0:<|>} [0]<br>decreasing for x {s1:<|>} [1]<br>stationary at x = [2]",sels:[">","<"],ans:[2,2,2],
+   show:"Increasing (2, ∞); decreasing (−∞, 2); stationary x = 2",w:"f is increasing where f′(x) > 0 (above the x-axis) and decreasing where f′(x) < 0.",
+   gr:{xr:[-2,5],yr:[-6,4],fs:[{f:x=>2*x-4,lab:"y = f′(x)",lx:-1.9}],pts:[[2,0,"2"],[0,-4,"−4"]]},gr2:{fs:[{f:x=>2*x-4,ps:1,w:5}]}},
+ {k:"tpl",tag:"Book Q17",q:"The graph shows y = f′(x). State where f is increasing, decreasing or stationary.",t:"increasing for x &lt; [0] or x &gt; [1]<br>decreasing for [2] &lt; x &lt; [3]<br>stationary at x = [4] and x = [5]",ans:[-1,2,-1,2,-1,2],un:[[4,5]],
+   show:"Increasing (−∞, −1) ∪ (2, ∞); decreasing (−1, 2); stationary x = −1, 2",w:"f′(x) > 0 outside the roots −1 and 2, f′(x) < 0 between them, and f′(x) = 0 at the roots.",
+   gr:{xr:[-3,4],yr:[-3,6],fs:[{f:x=>(x+1)*(x-2),lab:"y = f′(x)",lx:2.6}],pts:[[-1,0,"−1"],[2,0,"2"]]},gr2:{fs:[{f:x=>(x+1)*(x-2),ps:1,w:5}]}},
+ {k:"tpl",tag:"Book Q18",q:"The graph shows y = f′(x). State where f is increasing, decreasing or stationary.",t:"increasing for [0] &lt; x &lt; [1]<br>decreasing for x &lt; [2] or x &gt; [3]<br>stationary at x = [4] and x = [5]",ans:[-3,4,-3,4,-3,4],un:[[4,5]],
+   show:"Increasing (−3, 4); decreasing (−∞, −3) ∪ (4, ∞); stationary x = −3, 4",w:"f′(x) > 0 between the roots −3 and 4, and f′(x) < 0 outside them.",
+   gr:{xr:[-5,6],yr:[-6,5],fs:[{f:x=>-(x+3)*(x-4)/3,lab:"y = f′(x)",lx:-4.9}],pts:[[-3,0,"−3"],[4,0,"4"]]},gr2:{fs:[{f:x=>-(x+3)*(x-4)/3,ps:1,w:5}]}},
+ {k:"mc",tag:"Book Q19",q:"Is y = x<sup>3</sup> − 6x<sup>2</sup> + 3 increasing, decreasing or stationary at x = 4?",big:"y = x³ − 6x² + 3\nat x = 4",o:["Increasing","Decreasing","Stationary"],a:2,
+   w:"y′ = 3x² − 12x, so y′(4) = 48 − 48 = 0: stationary.",gr2:{xr:[-2,6],yr:[-36,10],sy:5,fs:[{f:x=>x**3-6*x*x+3,sg:1,w:4}],pts:[[4,-29,"x = 4"]]},car:4},
+ {k:"tpl",tag:"Book Q24",q:"Find the x values where y = x<sup>3</sup> − 6x + 1 is stationary.",big:"y = x³ − 6x + 1\ny′ = 0 ?",t:"x = ±√[0]",ans:[2],sf:[0],show:"x = ±√2",
+   w:"y′ = 3x² − 6 = 0 gives x² = 2, so x = ±√2.",gr2:{xr:[-3,3],yr:[-8,10],fs:[{f:x=>x**3-6*x+1,sg:1,w:4}],pts:[[-Math.SQRT2,1+4*Math.SQRT2],[Math.SQRT2,1-4*Math.SQRT2]]}},
+ {k:"tpl",tag:"Book Q26",q:"Find the x values where y = x<sup>3</sup> − 3x<sup>2</sup> + 1 is increasing.",big:"y = x³ − 3x² + 1\nincreasing where?",t:"x &lt; [0] or x &gt; [1]",ans:[0,2],show:"x ∈ (−∞, 0) ∪ (2, ∞)",
+   w:"y′ = 3x² − 6x = 3x(x − 2) > 0 outside the roots 0 and 2.",gr2:{xr:[-2,4],yr:[-4,5],fs:[{f:x=>x**3-3*x*x+1,sg:1,w:4}]}},
+ {k:"tpl",tag:"Book Q28",q:"Find the x values where y = 12x + 6x<sup>2</sup> − 3x<sup>3</sup> is increasing.",big:"y = 12x + 6x² − 3x³\nincreasing where?",t:"[0] &lt; x &lt; [1]",ans:["-2/3",2],show:"x ∈ (−2/3, 2)",
+   w:"y′ = 12 + 12x − 9x² = −3(3x + 2)(x − 2) > 0 between the roots −2/3 and 2.",gr2:{xr:[-2,3.5],yr:[-16,30],sy:5,fs:[{f:x=>12*x+6*x*x-3*x**3,sg:1,w:4}]}},
+ {k:"tpl",tag:"Book Q31",q:"Find the x values where y = −3x<sup>3</sup> + x + 3 is decreasing.",big:"y = −3x³ + x + 3\ndecreasing where?",t:"x &lt; [0] or x &gt; [1]",ans:["-1/3","1/3"],show:"x ∈ (−∞, −1/3) ∪ (1/3, ∞)",
+   w:"y′ = −9x² + 1 < 0 when x² > 1/9, that is x < −1/3 or x > 1/3.",gr2:{xr:[-1.5,1.5],yr:[-6,12],fs:[{f:x=>-3*x**3+x+3,sg:1,w:4}]}},
+ {k:"tpl",tag:"Book Q37",q:"Find the x value where y = 2x√(x + 2) is stationary.",big:"y = 2x√(x + 2)\ny′ = 0 ?",t:"x = [0]",ans:["-4/3"],show:"x = −4/3",
+   w:"y′ = 2√(x + 2) + x/√(x + 2) = (2(x + 2) + x)/√(x + 2) = (3x + 4)/√(x + 2). This is 0 when x = −4/3.",gr2:{xr:[-2.5,2],yr:[-3,8],fs:[{f:x=>2*x*Math.sqrt(x+2),sg:1,w:4}],pts:[[-4/3,-8/3*Math.sqrt(2/3),"x = −4/3"]]}}],
+/* ---- 5I Derivative graphs ---- */
+[TF("Book Q1","Turning points on the graph of y = f(x) become x-intercepts on y = f′(x).","turning points\nbecome x-intercepts ?",true,"At a turning point the gradient is 0, so f′(x) = 0 there."),
+ TF("Book Q2","Horizontal asymptotes on the graph of y = f(x) stay the same on y = f′(x).","horizontal asymptotes\nstay the same ?",false,"As f flattens out, its gradient tends to 0, so f′ has the asymptote y = 0 instead."),
+ TF("Book Q5","If f(x) is defined at x = a, then f′(x) is also defined at x = a.","f defined at a\nso f′ defined at a ?",false,"y = |x| is defined at x = 0, but it has a sharp corner there, so f′(0) does not exist."),
+ {k:"gm",tag:"Book Q13",key:"horizontal line y = 2",q:"The top graph is y = f(x), a straight line with gradient 2. Which graph, A to D, is y = f′(x)?",f:x=>2*x-1,xr:[-3,3],yr:[-4,4],yr2:[-4,4],
+   fs:[x=>2,x=>2*x-1,x=>-2,x=>2*x],show:"the horizontal line y = 2",w:"A straight line has the same gradient everywhere, so f′ is the horizontal line y = 2."},
+ {k:"gm",tag:"Book Q14",key:"straight line through origin",q:"The top graph is y = f(x), a parabola with its minimum on the y-axis. Which graph is y = f′(x)?",f:x=>x*x-1,xr:[-3,3],yr:[-2,4],yr2:[-4,4],
+   fs:[x=>2*x,x=>-2*x,x=>x*x,x=>2],show:"a straight line through the origin",w:"f falls to the left of the minimum (f′ < 0), is flat at x = 0 and rises to the right (f′ > 0)."},
+ {k:"gm",tag:"Book Q15",key:"upward parabola",q:"The top graph is y = f(x), a cubic with a maximum then a minimum. Which graph is y = f′(x)?",f:x=>x**3-3*x,xr:[-2.5,2.5],yr:[-4,4],yr2:[-5,8],
+   fs:[x=>3*x*x-3,x=>3-3*x*x,x=>6*x,x=>3*x*x+1],show:"an upward parabola crossing the x-axis at the turning points",w:"f′ is positive, then negative between the turning points, then positive again: an upward parabola."},
+ {k:"gm",tag:"Book Q17",key:"cubic through origin",q:"The top graph is y = f(x). It is flat at the origin, then dips to a minimum and rises. Which graph is y = f′(x)?",f:x=>x**4/4-2/3*x**3,xr:[-1.5,3],yr:[-2,3],yr2:[-4,4],
+   fs:[x=>x**3-2*x*x,x=>2*x*x-x**3,x=>x*x*(x+2),x=>3*x*x-4*x],show:"a cubic that touches the axis at the origin and crosses at the minimum",w:"f′ = 0 at the flat point x = 0 and at the minimum. f′ is negative on both sides of 0 until the minimum, so the cubic touches the axis at 0."},
+ {k:"gm",tag:"Book Q18",key:"negative, decreasing curve",q:"The top graph is y = f(x), always decreasing, with asymptote y = 2 on the left. Which graph is y = f′(x)?",f:x=>2-Math.exp(x),xr:[-4,2],yr:[-4,3],hl:[2],yr2:[-4,4],
+   fs:[x=>-Math.exp(x),x=>Math.exp(x),x=>2-Math.exp(x),x=>-Math.exp(-x)],show:"a negative curve that falls further as x increases",w:"f is always decreasing, so f′ < 0. On the left f flattens, so f′ → 0. On the right f gets steeper, so f′ becomes more negative."},
+ {k:"gm",tag:"Book Q19",key:"jump: y = −c for x < 0, y = +c for x > 0 (open circles at x = 0)",q:"The top graph is y = f(x), a V shape with its corner at the origin. Which graph is y = f′(x)?",f:Math.abs,xr:[-3,3],yr:[-1,3],yr2:[-2,2],br:[0],
+   fs:[x=>x>0?1:-1,x=>x>0?-1:1,x=>x,x=>Math.abs(x)-1],show:"a jump: y = −1 for x < 0 and y = 1 for x > 0",w:"Each arm of the V is a straight line: gradient −1 on the left, 1 on the right. f′(0) does not exist."},
+ {k:"gm",tag:"Book Q20",key:"positive, decreasing to 0, vertical asymptote at x = 0",q:"The top graph is y = f(x), defined for x > 0, increasing, with the y-axis as an asymptote. Which graph is y = f′(x)?",f:Math.log,xr:[-1,5],yr:[-3,2],vl:[0],yr2:[-3,4],vl2:[0],
+   fs:[x=>x>0?1/x:NaN,x=>x>0?-1/x:NaN,x=>x>=0?Math.sqrt(x):NaN,x=>x>0?x-1:NaN],show:"positive, decreasing to 0, with a vertical asymptote at x = 0",w:"f rises steeply near the y-axis and flattens to the right, so f′ is positive, large near x = 0 and tends to 0."},
+ {k:"gm",tag:"Book Q21",key:"same shape, x > 0 only",q:"The top graph is y = f(x), starting at the origin with a vertical tangent, then rising more and more slowly. Which graph is y = f′(x)?",f:x=>x>=0?Math.sqrt(x):NaN,xr:[-1,5],yr:[-1,3],yr2:[-2,3],vl2:[0],
+   fs:[x=>x>0?.5/Math.sqrt(x):NaN,x=>x>0?-.5/Math.sqrt(x):NaN,x=>x>=0?2*Math.sqrt(x):NaN,x=>x>0?.5:NaN],show:"positive and decreasing to 0, for x > 0 only",w:"The vertical tangent at the origin makes f′ very large near x = 0. f keeps rising but flattens, so f′ > 0 and f′ → 0."}],
+/* ---- 5J Introduction to motion ---- */
+[TF("Book Q1","The origin is the initial position of the particle.","start = origin ?",false,"The initial position is x(0), which can be anywhere."),
+ TF("Book Q2","If a particle is initially at the origin and the velocity is strictly positive, the particle will never return to the origin.","starts at O, v > 0\nnever returns ?",true,"With v > 0 the particle only moves right, so x stays above 0 after the start."),
+ TF("Book Q5","If a particle is in motion and its velocity approaches zero as t gets larger, it will eventually come to a stop.","v → 0\nso it stops ?",false,"v can get closer and closer to 0 without ever being 0, e.g. v = 1/(t + 1)²."),
+ {k:"mc",tag:"Book Q10",q:"Bob must find when a particle has a speed of 2 m/s. He solves ẋ(t) = 2 and gets two solutions, but there are actually three. What went wrong?",big:"speed = 2 m/s",
+   o:["Speed 2 means v = 2 or v = −2. He should also solve ẋ(t) = −2.","He should have solved x(t) = 2.","He should have solved ẍ(t) = 2.","Nothing. A speed of 2 m/s only means v = 2."],a:0,w:"Speed is the size of the velocity, |v| = 2, so v = 2 or v = −2."},
+ {k:"tpl",tag:"Book Q12",q:"x(t) = t<sup>2</sup> + 3t + 1 (metres, seconds).<br>(a) Where is the particle initially?<br>(b) Where is it after two seconds?<br>(c) When is it at x = 5?",big:"x(t) = t² + 3t + 1",
+   t:"(a) x(0) = [0]<br>(b) x(2) = [1]<br>(c) t = [2]",ans:[1,11,1],show:"(a) x(0) = 1 (b) x(2) = 11 (c) t = 1",w:"x(0) = 1. x(2) = 4 + 6 + 1 = 11. t² + 3t + 1 = 5 gives (t + 4)(t − 1) = 0, and t ≥ 0, so t = 1.",
+   mo:{x:t=>t*t+3*t+1,T:2.5,xr:[-1,16]}},
+ {k:"tpl",tag:"Book Q13(a)(b)",q:"x(t) = 2t<sup>3</sup> − 10t<sup>2</sup> + 3.<br>(a) Find the average velocity from t = 0 to t = 2.<br>(b) Find the velocity–time equation.",big:"x(t) = 2t³ − 10t² + 3",
+   t:"(a) average velocity = [0] m/s<br>(b) v(t) = [1]t<sup>2</sup> + [2]t",ans:[-12,6,-20],show:"(a) −12 m/s (b) v(t) = 6t² − 20t",w:"(a) x(2) = 16 − 40 + 3 = −21 and x(0) = 3, so (−21 − 3) ÷ 2 = −12. (b) v(t) = 6t² − 20t.",
+   mo:{x:t=>2*t**3-10*t*t+3,T:5.2,xr:[-36,15]}},
+ {k:"tpl",tag:"Book Q13(d)(e)",q:"x(t) = 2t<sup>3</sup> − 10t<sup>2</sup> + 3.<br>(d) What is the speed after two seconds?<br>(e) When is the particle stationary?",big:"x(t) = 2t³ − 10t² + 3",
+   t:"(d) speed = [0] m/s<br>(e) t = [1] and t = [2]",ans:[16,0,"10/3"],un:[[1,2]],show:"(d) 16 m/s (e) t = 0, 10/3",w:"v(2) = 24 − 40 = −16, so the speed is 16 m/s. v = 2t(3t − 10) = 0 gives t = 0 or t = 10/3.",
+   mo:{x:t=>2*t**3-10*t*t+3,T:5.2,xr:[-36,15]}},
+ {k:"tpl",tag:"Book Q14",q:"x(t) = t<sup>2</sup> − 4t + 3. Find when the particle is<br>(a) at the origin<br>(b) at x = 3 for the second time<br>(c) stationary.",big:"x(t) = t² − 4t + 3",
+   t:"(a) t = [0] or t = [1]<br>(b) t = [2]<br>(c) t = [3]",ans:[1,3,4,2],un:[[0,1]],show:"(a) t = 1 or t = 3 (b) t = 4 (c) t = 2",w:"(a) (t − 1)(t − 3) = 0. (b) t² − 4t = 0 gives t = 0 (first time) or t = 4. (c) v = 2t − 4 = 0 at t = 2.",
+   mo:{x:t=>t*t-4*t+3,T:5,xr:[-2,9]}},
+ {k:"tpl",tag:"Book Q15",q:"x(t) = t<sup>3</sup> − 3t + 1.<br>(a) Find the velocity–time equation.<br>(b) Find the average velocity for t ∈ [1, 2].<br>(c) Find the velocity at t = 2.<br>(d) When is the particle stationary?",big:"x(t) = t³ − 3t + 1",
+   t:"(a) v(t) = [0]t<sup>2</sup> + [1]<br>(b) average velocity = [2] m/s<br>(c) v(2) = [3] m/s<br>(d) t = [4]",ans:[3,-3,4,9,1],show:"(a) v(t) = 3(t² − 1) (b) 4 m/s (c) v(2) = 9 m/s (d) t = 1",
+   w:"v(t) = 3t² − 3. x(2) = 3 and x(1) = −1, so the average is 4 m/s. v(2) = 9. v = 0 at t = 1 (t ≥ 0).",mo:{x:t=>t**3-3*t+1,T:2.5,xr:[-2,10]}},
+ {k:"tpl",tag:"Book Q16",q:"A particle is projected upwards. Its height is y(t) = 20t − 5t<sup>2</sup>.<br>(a) Find the initial speed.<br>(b) Find the maximum height.<br>(c) When is the height 15 m?<br>(d) When does it land?<br>(e) Find the speed when it lands.",big:"y(t) = 20t − 5t²",
+   t:"(a) [0] m/s<br>(b) [1] m<br>(c) t = [2] and t = [3]<br>(d) t = [4]<br>(e) [5] m/s",ans:[20,20,1,3,4,20],un:[[2,3]],show:"(a) 20 m/s (b) 20 m (c) t = 1, 3 (d) 4 (e) 20 m/s",
+   w:"v = 20 − 10t, so v(0) = 20. v = 0 at t = 2, y(2) = 20. 20t − 5t² = 15 gives t = 1 or 3. y = 0 again at t = 4, where v = −20: speed 20 m/s.",mo:{x:t=>20*t-5*t*t,T:4,xr:[-2,22],lab:"y"}},
+ {k:"tpl",tag:"Book Q18",q:`x(t) = ${FR(4,"t + 1")} + 1.<br>(a) Find the initial displacement.<br>(b) Find the initial velocity.<br>(c) When is the speed 1 m/s?<br>(d) When is the particle at x = 2, and what is its velocity then?`,big:"x(t) = 4 ÷ (t + 1) + 1",
+   t:"(a) x(0) = [0]<br>(b) v(0) = [1]<br>(c) t = [2]<br>(d) t = [3], v = [4]",ans:[5,-4,1,3,"-1/4"],show:"(a) x(0) = 5 (b) v(0) = −4 (c) t = 1 (d) t = 3, v(3) = −1/4",
+   w:"v = −4/(t + 1)². v(0) = −4. Speed 1: (t + 1)² = 4, t = 1. x = 2: 4/(t + 1) = 1, t = 3, v(3) = −4/16 = −1/4.",mo:{x:t=>4/(t+1)+1,T:6,xr:[0,6]}},
+ {k:"tpl",tag:"Book Q20",q:`x(t) = ${FR(4,"(t + 1)<sup>2</sup>")}. Find the displacement of the particle when it is travelling with speed 1 m/s.`,big:"x(t) = 4 ÷ (t + 1)²",t:"x = [0]",ans:[1],show:"x(1) = 1",
+   w:"v = −8/(t + 1)³. Speed 1: (t + 1)³ = 8, so t = 1 and x(1) = 4/4 = 1.",mo:{x:t=>4/(t+1)**2,T:4,xr:[-.5,4.5]}}]];
+
+const MAXES=MX.map(l=>l.length*100).concat([0]);
+const S={lv:Array.from({length:NL},()=>({score:0,res:{}})),boss:0,sound:false};
+function fixLv(lv){const out=Array.from({length:NL},()=>({score:0,res:{}}));(lv||[]).forEach((l,i)=>{if(i<NL&&l&&typeof l.score==="number")out[i]=l});return out}
+function save(){try{localStorage.setItem("grandprix5",JSON.stringify({lv:S.lv,boss:S.boss}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem("grandprix5")||"null");if(o){S.lv=fixLv(o.lv);S.boss=o.boss||0}}catch(e){}}
+function total(){return S.lv.slice(0,BOSSL).reduce((s,l)=>s+l.score,0)+S.boss}
+function updScore(){document.getElementById("score").textContent="Points "+total()}
+let AC=null;
+function tone(f,dur,type,vol,when,slide){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+const SFX={click:()=>tone(660,.05,"triangle",.05),pop:()=>tone(880,.06,"sine",.08,0,1200),
+  good:()=>{tone(140,.5,"sawtooth",.05,0,520);[659,880,1175].forEach((f,i)=>tone(f,.18,"sine",.09,.25+i*.08))},bad:()=>tone(240,.4,"sawtooth",.05,0,70),
+  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,"triangle",.1,i*.09)),hit:()=>tone(110,.4,"square",.08,0,45),
+  lights:i=>tone(i<5?440:880,.2,"square",.06)};
+
+/* ================= background ================= */
+const bg=document.getElementById("bg"),bx=bg.getContext("2d");
+const STREAKS=Array.from({length:60},()=>({x:Math.random()*1280,y:Math.random()*800,l:40+Math.random()*120,s:2+Math.random()*5}));
+function drawBg(t){const gr=bx.createLinearGradient(0,0,0,800);gr.addColorStop(0,"#1b1e24");gr.addColorStop(1,"#0c0d10");bx.fillStyle=gr;bx.fillRect(0,0,1280,800);
+  const n=bx.createRadialGradient(1080,140,10,1080,140,480);n.addColorStop(0,"#e8002d22");n.addColorStop(1,"#e8002d00");bx.fillStyle=n;bx.fillRect(0,0,1280,800);
+  bx.lineWidth=2;for(const s of STREAKS){s.x-=s.s;if(s.x+s.l<0){s.x=1280+Math.random()*200;s.y=Math.random()*800}bx.strokeStyle="#ffffff0d";bx.beginPath();bx.moveTo(s.x,s.y);bx.lineTo(s.x+s.l,s.y);bx.stroke()}}
+
+/* ================= play canvas ================= */
+const gc=document.getElementById("gfx"),g=gc.getContext("2d");const W=760,H=570;
+let SC={type:"none"};const PARTS=[];
+function burst(x,y,col,n){for(let i=0;i<(n||60);i++){const a=Math.random()*6.3,s=1+Math.random()*4;PARTS.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,l:60+Math.random()*40,c:col||["#fff","#111","#e8002d","#ffd400"][i%4],sz:4})}}
+function smoke(x,y){for(let i=0;i<30;i++)PARTS.push({x:x+(Math.random()-.5)*30,y,vx:(Math.random()-.5)*1.2,vy:-1-Math.random()*1.5,l:70+Math.random()*30,c:"#8a8f99",sz:7})}
+function drawParts(){for(let i=PARTS.length-1;i>=0;i--){const p=PARTS[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.sz>5?-.01:.05;p.l--;g.globalAlpha=Math.max(0,p.l/100);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.sz,p.sz);if(p.l<=0)PARTS.splice(i,1)}g.globalAlpha=1}
+function car(x,y,ang,col,s){g.save();g.translate(x,y);g.rotate(ang);g.scale(s||1,s||1);
+  g.fillStyle="#0008";g.beginPath();g.ellipse(2,3,22,9,0,0,6.3);g.fill();
+  g.fillStyle="#111";[[-15,-10],[-15,6],[8,-10],[8,6]].forEach(([a,b])=>{g.beginPath();g.roundRect(a,b,8,4,1.5);g.fill()});
+  g.fillStyle=col;g.beginPath();g.moveTo(-17,-5);g.lineTo(10,-3.5);g.lineTo(21,0);g.lineTo(10,3.5);g.lineTo(-17,5);g.closePath();g.fill();
+  g.fillRect(-21,-9,5,18);g.fillRect(17,-8,3,16);
+  g.fillStyle="#111";g.beginPath();g.ellipse(-2,0,6,3.2,0,0,6.3);g.fill();g.fillStyle="#ffd400";g.beginPath();g.arc(-3,0,2.6,0,6.3);g.fill();g.restore()}
+function board(txt,x,y,w,h,lab){g.save();g.fillStyle="#0e0f12";g.shadowColor="#000a";g.shadowBlur=14;g.beginPath();g.roundRect(x,y,w,h,10);g.fill();g.shadowBlur=0;
+  g.strokeStyle="#ffd400";g.lineWidth=4;g.stroke();g.fillStyle="#ffd400";g.font="bold 13px Arial";g.textAlign="left";g.fillText(lab||"PIT BOARD",x+14,y+22);
+  const lines=String(txt||"").split("\n");let fs=40;g.font=`bold ${fs}px Arial`;
+  while(fs>15&&(lines.some(l=>g.measureText(l).width>w-40)||lines.length*fs*1.25>h-34)){fs-=2;g.font=`bold ${fs}px Arial`}
+  g.fillStyle="#fff";g.textAlign="center";const lh=fs*1.25,y0=y+h/2-(lines.length-1)*lh/2+fs*.35+8;lines.forEach((l,i)=>g.fillText(l,x+w/2,y0+i*lh));g.restore()}
+// ---- graph plotting ----
+function plot(G,B,o){o=o||{};const[x0,x1]=G.xr,[y0,y1]=G.yr;
+  const X=x=>B.x+(x-x0)/(x1-x0)*B.w,Y=y=>B.y+B.h-(y-y0)/(y1-y0)*B.h;
+  g.save();g.beginPath();g.rect(B.x,B.y,B.w,B.h);g.clip();g.fillStyle=o.bgc||"#15171c";g.fillRect(B.x,B.y,B.w,B.h);
+  const stp=r=>r<=12?1:r<=24?2:r<=60?5:10,sx=G.sx||stp(x1-x0),sy=G.sy||stp(y1-y0);
+  g.strokeStyle="#ffffff12";g.lineWidth=1;
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){g.beginPath();g.moveTo(X(x),B.y);g.lineTo(X(x),B.y+B.h);g.stroke()}
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1+1e-9;y+=sy){g.beginPath();g.moveTo(B.x,Y(y));g.lineTo(B.x+B.w,Y(y));g.stroke()}
+  g.strokeStyle="#c8ccd6";g.lineWidth=2;const ax=Math.min(Math.max(X(0),B.x),B.x+B.w),ay=Math.min(Math.max(Y(0),B.y),B.y+B.h);
+  if(x0<=0&&x1>=0){g.beginPath();g.moveTo(X(0),B.y);g.lineTo(X(0),B.y+B.h);g.stroke()}
+  if(y0<=0&&y1>=0){g.beginPath();g.moveTo(B.x,Y(0));g.lineTo(B.x+B.w,Y(0));g.stroke()}
+  if(!o.mini){g.fillStyle="#9aa1ae";g.font="13px Arial";g.textAlign="center";
+    for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){if(Math.abs(x)<1e-9||X(x)<B.x+10||X(x)>B.x+B.w-10)continue;g.fillText(ns(+x.toFixed(6)),X(x),Math.min(ay+17,B.y+B.h-5))}
+    g.textAlign="right";for(let y=Math.ceil(y0/sy)*sy;y<=y1+1e-9;y+=sy){if(Math.abs(y)<1e-9||Y(y)<B.y+10||Y(y)>B.y+B.h-6)continue;g.fillText(ns(+y.toFixed(6)),Math.max(ax-6,B.x+26),Y(y)+5)}
+    g.textAlign="left";g.font="italic 15px Arial";g.fillStyle="#c8ccd6";g.fillText("x",B.x+B.w-14,Math.min(ay-6,B.y+B.h-8));g.fillText("y",Math.min(ax+6,B.x+B.w-14),B.y+16)}
+  g.setLineDash([6,6]);g.lineWidth=1.5;g.strokeStyle="#aab0bd";
+  (G.vl||[]).forEach(v=>{g.beginPath();g.moveTo(X(v),B.y);g.lineTo(X(v),B.y+B.h);g.stroke()});(G.hl||[]).forEach(v=>{g.beginPath();g.moveTo(B.x,Y(v));g.lineTo(B.x+B.w,Y(v));g.stroke()});g.setLineDash([]);
+  (G.lines||[]).forEach(L=>{g.strokeStyle=L.col||TANC;g.lineWidth=L.w||2.5;g.setLineDash(L.dash?[9,7]:[]);g.beginPath();
+    if(L.vx!==undefined){g.moveTo(X(L.vx),B.y);g.lineTo(X(L.vx),B.y+B.h)}else{g.moveTo(X(x0),Y(L.m*x0+L.c));g.lineTo(X(x1),Y(L.m*x1+L.c))}g.stroke();g.setLineDash([]);
+    if(L.lab){const lx=L.lx!==undefined?L.lx:x0+(x1-x0)*(L.col===NORC?.04:.8),ly=L.vx!==undefined?y0+(y1-y0)*.9:L.m*lx+L.c;g.font="bold 15px Arial";g.fillStyle=L.col||TANC;g.textAlign="left";
+      g.fillText(L.lab,Math.min(X(L.vx!==undefined?L.vx:lx)+8,B.x+B.w-110),Math.max(B.y+18,Math.min(Y(ly)-8,B.y+B.h-8)))}});
+  const N=o.mini?220:520,cl=v=>Math.max(B.y-2*B.h,Math.min(B.y+3*B.h,v));
+  (G.fs||[]).forEach(F=>{const br=F.br||[];let pa=null,xa=null,ya=null;g.lineWidth=F.w||3;g.lineCap="round";
+    for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N,y=F.f(x);if(!isFinite(y)){pa=null;continue}const p=[X(x),cl(Y(y))];
+      if(pa&&!br.some(b=>(xa-b)*(x-b)<=0)&&Math.abs(p[1]-pa[1])<2*B.h){let c=F.col||"#fff";
+        if(F.sg){const d=y-ya;c=Math.abs(d)<1e-12?"#ffd400":d>0?"#2fd27a":"#ff4b5c"}if(F.ps){const m=(y+ya)/2;c=Math.abs(m)<1e-12?"#ffd400":m>0?"#2fd27a":"#ff4b5c"}
+        g.strokeStyle=c;g.beginPath();g.moveTo(pa[0],pa[1]);g.lineTo(p[0],p[1]);g.stroke()}pa=p;xa=x;ya=y}
+    if(F.lab){const lx=F.lx!==undefined?F.lx:x0+(x1-x0)*.06,ly=F.f(lx);g.font="bold 16px Arial";g.fillStyle=F.lc||F.col||"#fff";g.textAlign="left";
+      g.fillText(F.lab,X(lx)+6,isFinite(ly)?Math.max(B.y+18,Math.min(Y(ly)-10,B.y+B.h-8)):B.y+20)}});
+  (G.pts||[]).forEach(P=>{g.fillStyle=P[3]||"#fff";g.beginPath();g.arc(X(P[0]),Y(P[1]),6,0,6.3);g.fill();g.strokeStyle="#111";g.lineWidth=2;g.stroke();
+    if(P[2]){g.font="bold 15px Arial";g.fillStyle="#fff";g.textAlign=X(P[0])>B.x+B.w-120?"right":"left";g.fillText(P[2],X(P[0])+(g.textAlign==="right"?-10:10),Y(P[1])-10)}});
+  g.restore();return{X,Y}}
+function mergeG(a,b){if(!b)return a;if(!a)return b;const o=Object.assign({},a);["fs","lines","pts","vl","hl"].forEach(k=>{o[k]=(a[k]||[]).concat(b[k]||[])});return o}
+const GB={x:20,y:20,w:720,h:530};
+function graphScene(t){const G=SC.rev?mergeG(SC.gr,SC.gr2):SC.gr;if(!G)return;const m=plot(G,GB);
+  const inb=(X,Y)=>X>GB.x+20&&X<GB.x+GB.w-26&&Y>GB.y+22&&Y<GB.y+GB.h-22;let x00=SC.car;
+  if(x00===undefined&&SC.rev&&G.fs&&G.fs[0]&&G.fs[0].sg){const f=G.fs[0].f;for(let k=0;k<=300;k++){const x=G.xr[0]+k*(G.xr[1]-G.xr[0])/300;if(isFinite(f(x))&&inb(m.X(x),m.Y(f(x)))){x00=x;break}}}
+  if(x00!==undefined&&G.fs&&G.fs[0]){const f=G.fs[0].f,x0=x00;let px,py,ang;
+    const lim=(yf,far)=>{let xe=x0;for(let k=1;k<=300;k++){const x=x0+k*(far-x0)/300;if(!isFinite(yf(x))||!inb(m.X(x),m.Y(yf(x))))break;xe=x}return xe};const sl=x=>{const e=1e-3;return Math.atan2(m.Y(f(x+e))-m.Y(f(x-e)),m.X(x+e)-m.X(x-e))};
+    const p=SC.drive?Math.min(1,(t-SC.drive)/1800):0,span=(G.xr[1]-G.xr[0]);
+    if(SC.carT){const d=(f(x0+1e-5)-f(x0-1e-5))/2e-5,xe=lim(x=>f(x0)+d*(x-x0),x0+span*.35),x=x0+p*(xe-x0);px=m.X(x);py=m.Y(f(x0)+d*(x-x0));ang=Math.atan2(m.Y(f(x0)+d)-m.Y(f(x0)),m.X(x0+1)-m.X(x0))}
+    else{const xe=lim(f,G.xr[1]-span*.04),x=x0+p*(xe-x0);px=m.X(x);py=m.Y(f(x));ang=sl(x)}
+    if(isFinite(py))car(px,py,ang,SC.col,1.3)}}
+function trackScene(t){const cx=380,cy=322,rx=300,ry=178;g.fillStyle="#13251a";g.fillRect(0,0,W,H);
+  g.strokeStyle="#34373f";g.lineWidth=64;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,6.3);g.stroke();
+  for(const[r,off]of[[33,0],[-33,0]]){g.lineWidth=7;g.setLineDash([20,20]);g.strokeStyle="#e8002d";g.lineDashOffset=off;g.beginPath();g.ellipse(cx,cy,rx+r,ry+r,0,0,6.3);g.stroke();
+    g.strokeStyle="#fff";g.lineDashOffset=20;g.beginPath();g.ellipse(cx,cy,rx+r,ry+r,0,0,6.3);g.stroke()}g.setLineDash([]);g.lineDashOffset=0;
+  g.strokeStyle="#ffffff30";g.lineWidth=2;g.setLineDash([16,18]);g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,6.3);g.stroke();g.setLineDash([]);
+  for(let i=0;i<8;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?"#111":"#fff";g.fillRect(cx-8+j*8,cy+ry-32+i*8,8,8)}
+  SC.level=(SC.level||0)+((SC.levelT||0)-(SC.level||0))*.05;const th=Math.PI/2+Math.min(.995,SC.level)*Math.PI*2,px=cx+rx*Math.cos(th),py=cy+ry*Math.sin(th);
+  car(px,py,Math.atan2(ry*Math.cos(th),-rx*Math.sin(th)),SC.col,1.4);
+  board(SC.big,cx-215,cy-88,430,176);
+  if(SC.lap){g.fillStyle="#fff";g.font="bold 18px Arial";g.textAlign="right";g.fillText(SC.lap,W-20,H-16)}}
+function motionScene(t){const Mo=SC.mo;board(SC.big,40,74,680,140);const[a,b]=Mo.xr,X=v=>70+(v-a)/(b-a)*620,y=370;
+  g.fillStyle="#34373f";g.fillRect(40,y-30,680,60);g.fillStyle="#e8002d";for(let k=0;k<34;k++){g.fillStyle=k%2?"#fff":"#e8002d";g.fillRect(40+k*20,y-34,20,5);g.fillRect(40+k*20,y+29,20,5)}
+  const r=b-a,st=r<=12?1:r<=24?2:r<=60?5:10;g.fillStyle="#c8ccd6";g.strokeStyle="#c8ccd6";g.lineWidth=2;g.font="14px Arial";g.textAlign="center";
+  for(let v=Math.ceil(a/st)*st;v<=b+1e-9;v+=st){g.beginPath();g.moveTo(X(v),y+36);g.lineTo(X(v),y+46);g.stroke();g.fillText(ns(v),X(v),y+64)}
+  if(a<=0&&b>=0){g.fillStyle="#ffd400";g.font="bold 16px Arial";g.fillText("O",X(0),y+86)}
+  const T=Mo.T,tt=(t/1000*(Mo.sp||1))%(T+1.2),tc=Math.min(tt,T),xv=Mo.x(tc),v=nd(Mo.x,Math.max(tc,1e-4),1e-4);
+  car(X(Math.max(a,Math.min(b,xv))),y,v<0?Math.PI:0,SC.col,1.6);
+  g.fillStyle="#fff";g.font="bold 20px Arial";g.textAlign="center";g.fillText(`t = ${tc.toFixed(2)} s     ${Mo.lab||"x"} = ${xv.toFixed(2)} m`+(SC.rev?`     v = ${v.toFixed(2)} m/s`:""),380,y+128);
+  g.font="15px Arial";g.fillStyle="#aab0bd";g.fillText("The car shows the particle's position for 0 ≤ t ≤ "+T+". It replays on a loop.",380,y+156)}
+const GMB=[0,1,2,3].map(j=>({x:20+j*182,y:318,w:170,h:220}));
+function gmScene(){const it=SC.it;plot({xr:it.xr,yr:it.yr,fs:[{f:it.f,col:"#fff",w:3,br:it.br}],vl:it.vl,hl:it.hl},{x:20,y:20,w:720,h:252});
+  g.fillStyle="#fff";g.font="bold 18px Arial";g.textAlign="left";g.fillText("y = f(x)",34,44);
+  GMB.forEach((B,j)=>{plot({xr:it.xr,yr:it.yr2||it.yr,fs:[{f:it.fs[SC.perm[j]],col:SC.col,w:3,br:it.br}],vl:it.vl2},B,{mini:true});
+    const st=SC.rev&&SC.perm[j]===0?"#2fd27a":SC.pick===j?"#ff4b5c":"#4a505c";g.strokeStyle=st;g.lineWidth=SC.rev&&(SC.perm[j]===0||SC.pick===j)?4:2;g.strokeRect(B.x,B.y,B.w,B.h);
+    g.fillStyle="#ffd400";g.font="bold 20px Arial";g.textAlign="left";g.fillText("Graph "+"ABCD"[j],B.x+2,B.y-10)})}
+function frame(t){drawBg(t);
+  if(document.getElementById("play").classList.contains("on")){g.fillStyle="#15171c";g.fillRect(0,0,W,H);
+    if(SC.type==="graph")graphScene(t);else if(SC.type==="motion")motionScene(t);else if(SC.type==="gm")gmScene(t);else if(SC.type==="track")trackScene(t);
+    if(BOSS&&!BOSS.over&&SC.type!=="none"){const left=Math.max(0,BOSS.dur-(performance.now()-BOSS.t0));if(left<=0)endBoss();
+      g.fillStyle="#0e0f12ee";g.fillRect(0,0,W,52);g.font="bold 22px Arial";g.textAlign="left";g.fillStyle="#ffd400";g.fillText("Time "+Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0"),20,35);
+      g.fillStyle="#2fd27a";g.fillText("Tyres "+"◆".repeat(BOSS.lives)+"◇".repeat(3-BOSS.lives),190,35);g.textAlign="right";g.fillStyle="#fff";g.fillText("Score "+BOSS.score,W-20,35)}
+    drawParts()}
+  requestAnimationFrame(frame)}
+
+/* ================= DOM helpers ================= */
+const $=id=>document.getElementById(id);
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id);$("banner").innerHTML=""}
+function el(html){const d=document.createElement("div");d.innerHTML=html;return d.firstElementChild}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{f.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}
+const panel=()=>$("panel");
+function readout(h){$("readout").innerHTML=h}
+function record(L,i,score,status,tag,txt){const lv=S.lv[L];const old=lv.res[i];if(old&&old.score>=score)return;lv.res[i]={score,status,tag,txt};
+  lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0);save();updScore()}
+function renderTpl(t){return t.replace(/\{s(\d+):([^}]+)\}/g,(_,i,o)=>`<select class="sl" data-i="${i}"><option value="">?</option>${o.split("|").map(x=>`<option>${x}</option>`).join("")}</select>`)
+  .replace(/\[(\d+)\]/g,(_,i)=>`<input class="bx" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`)}
+const HINT={tpl:"Off the racing line. Check your working and try once more."};
+function carPos(){if(SC.type==="graph")return[380,260];if(SC.type==="motion")return[380,370];if(SC.type==="gm")return[380,420];return[380,200]}
+
+/* ================= one question ================= */
+// o: {head, tries, col, level, step, onDone(status), next, auto, lap}
+function renderItem(it,o){panel().onkeydown=null;
+  const plainQ=it.big?it.big.replace(/\n/g," "):it.q.replace(/<span class="fr"><span class="nu">(.*?)<\/span><span class="de">(.*?)<\/span><\/span>/g,"($1)/($2)").replace(/<sup>(.*?)<\/sup>/g,"^$1").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+  const base={big:it.big,col:o.col,level:o.level,levelT:o.level,it,lap:o.lap,rev:false};
+  if(it.k==="gm")SC=Object.assign(base,{type:"gm",perm:shuffle([0,1,2,3])});
+  else if(it.mo)SC=Object.assign(base,{type:"motion",mo:it.mo});
+  else if(it.gr)SC=Object.assign(base,{type:"graph",gr:it.gr,gr2:it.gr2,car:it.car,carT:it.carT});
+  else SC=Object.assign(base,{type:"track"});
+  let body="";
+  if(it.k==="tpl")body=`<div class="tpl">${renderTpl(it.t)}</div>`;
+  if(it.k==="mc"||it.k==="tf"||it.k==="gm")body=`<div id="opts"></div>`;
+  const hasChk=it.k==="tpl";
+  panel().innerHTML=`<h4>${o.head} <span class="tag">${it.tag}</span></h4><div class="q">${it.q}</div>${body}
+    <div class="row">${hasChk?`<button class="btn" id="chk">Go ▶</button>`:""}<button class="btn alt" id="nxt" style="display:none">Next ▶</button></div>
+    <div class="fb" id="fbk"></div>`;
+  let tries=0,done=false;
+  const finish=status=>{done=true;panel().querySelectorAll("input,select,.opt").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+    SC.rev=true;if(SC.type==="track"&&it.gr2){SC.type="graph";SC.gr=it.gr2;SC.gr2=null;SC.car=it.car;SC.carT=it.carT}
+    if(status!=="missed"){SC.levelT=Math.min(1,o.level+o.step);SC.drive=performance.now()}
+    o.onDone(status,plainQ);if(o.auto)return;const n=$("nxt");n.style.display="";n.focus();n.onclick=()=>{SFX.click();o.next()}};
+  const good=()=>{SFX.good();const[x,y]=carPos();burst(x,y);fb("good",`<b>Clean lap!</b> ${it.w}`)};
+  const reveal=()=>{SFX.bad();const[x,y]=carPos();smoke(x,y);fb("info",`<b>The answer:</b> ${it.show}. ${it.w}`)};
+  if(it.k==="mc"||it.k==="tf"||it.k==="gm"){const opts=it.k==="tf"?["True","False"]:it.k==="gm"?["Graph A","Graph B","Graph C","Graph D"]:it.o;
+    const right=it.k==="tf"?(it.a?0:1):it.k==="gm"?SC.perm.indexOf(0):it.a;
+    const ord=it.k==="mc"?shuffle(opts.map((_,j)=>j)):opts.map((_,j)=>j);const btns=[];
+    ord.forEach(j=>{const b=el(`<button class="opt">${opts[j]}</button>`);btns[j]=b;$("opts").appendChild(b);
+      b.onclick=()=>{if(done)return;const ok=j===right;SC.pick=j;b.classList.add(ok?"right":"wrong");btns[right].classList.add("right");
+        if(ok)good();else{SFX.bad();const[x,y]=carPos();smoke(x,y);fb("bad",`<b>Spin-out.</b> ${it.k==="gm"?"The answer is Graph "+"ABCD"[right]+". ":""}${it.w}`)}finish(ok?"first":"missed")}});return}
+  const first=panel().querySelector("input,select");if(first)first.focus();
+  $("chk").onclick=()=>{if(done)return;
+    const vals=[...panel().querySelectorAll(".bx")].sort((a,b)=>a.dataset.i-b.dataset.i).map(e=>e.value.trim());
+    const sels=[...panel().querySelectorAll(".sl")].sort((a,b)=>a.dataset.i-b.dataset.i).map(e=>e.value);const r=checkTpl(it,vals,sels);
+    if(r.state==="blank"){fb("info","Fill in every box first.");return}
+    if(r.state==="bad"){fb("info","Type numbers like 3, −2, 5/2 or 0.5.");return}
+    if(r.state==="form"){fb("info",r.msg);return}
+    tries++;
+    if(r.state==="ok"){good();finish(tries===1?"first":"later");return}
+    if(tries<o.tries){SFX.bad();const[x,y]=carPos();smoke(x,y);fb("bad",`<b>Spin-out!</b> ${it.hint||HINT.tpl}`);return}
+    reveal();finish("missed")};
+  let lastEnter=0;panel().onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const now=performance.now();if(now-lastEnter<400)return;lastEnter=now;
+    const n=$("nxt");if(n&&n.style.display!=="none")n.click();else if($("chk")&&!done)$("chk").click()}}
+
+/* ================= missions ================= */
+function lvM(L,i){const list=MX[L],it=list[i],N=list.length,lv=LEVELS[L];
+  readout(`<b>Race ${L+1} · ${lv.nm}</b> · ${lv.sec} ${lv.ds} · lap ${i+1} of ${N}<br>${it.k==="tf"||it.k==="mc"?"Choose the right answer. One try only.":it.k==="gm"?"Match the derivative graph. One try only.":"Fill the boxes, then press Go. Two tries. Fractions like 5/2 are fine."}`);
+  renderItem(it,{head:`${lv.sec} · lap ${i+1} of ${N}`,tries:2,col:lv.c,level:i/N,step:1/N,lap:`Lap ${i+1} / ${N}`,
+    onDone:(st,txt)=>record(L,i,st==="first"?100:st==="later"?50:0,st,it.tag,txt.length>70?txt.slice(0,68)+"…":txt),
+    next:()=>i+1<N?lvM(L,i+1):levelEnd(L)})}
+function stars(L){if(L===BOSSL){const b=S.boss;return b>=3000?3:b>=1800?2:b>0?1:0}const s=S.lv[L].score;return s>=.9*MAXES[L]?3:s>=.6*MAXES[L]?2:s>0?1:0}
+function trackSVG(n,c){const pts=[];for(let k=0;k<64;k++){const th=k/64*Math.PI*2,r=1+.22*Math.cos(2*th+n*1.3)+.12*Math.sin(3*th+n*2.1)+.06*Math.cos(5*th+n);
+    pts.push([80+66*r*Math.cos(th),48+36*r*Math.sin(th)])}const d="M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L")+" Z";
+  return`<svg width="160" height="96" viewBox="0 0 160 96"><path d="${d}" fill="none" stroke="#3a3e47" stroke-width="11" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="7 6"/>
+  <rect x="${(pts[16][0]-6).toFixed(1)}" y="${(pts[16][1]-6).toFixed(1)}" width="12" height="12" fill="#fff" stroke="#111" stroke-width="2"/></svg>`}
+function showMap(){show("map");SC={type:"none"};const P=$("cards");P.innerHTML="";
+  LEVELS.forEach((l,i)=>{const s=stars(i),row=i<6?0:1,x=35+(i%6)*204,y=row?386:92;
+    const d=el(`<div class="card" style="left:${x}px;top:${y}px;--c:${l.c}">${trackSVG(i,l.c)}<div class="sc">${l.sec}</div><div class="nm">${i+1}. ${l.nm}</div><div class="ds">${l.ds}</div><div class="st">${"★".repeat(s)}${"☆".repeat(3-s)}</div></div>`);
+    d.onclick=()=>{SFX.click();startLevel(i)};P.appendChild(d)})}
+function startLevel(i){show("play");BOSS=null;if(i===BOSSL)lvBoss();else lvM(i,0)}
+function levelEnd(L){panel().onkeydown=null;SFX.win();const s=stars(L);SC={type:"track",big:LEVELS[L].nm+"\nchequered flag!",col:LEVELS[L].c,level:1,levelT:1};
+  burst(380,200,null,140);readout(`<b>Race ${L+1} complete!</b> ${LEVELS[L].nm} is in the record book.`);
+  panel().innerHTML=`<h4>Race ${L+1} · ${LEVELS[L].nm}</h4><div class="q">Points: <b style="color:#ffd400;font-size:30px">${S.lv[L].score}</b> / ${MAXES[L]}<br>
+   <span style="font-size:40px;color:#ffd400;letter-spacing:6px">${"★".repeat(s)}${"☆".repeat(3-s)}</span></div>
+   <div class="row"><button class="btn" id="nx">Next race ▶</button><button class="btn alt" id="rp">Replay</button><button class="btn alt" id="mp">Season calendar</button></div>`;
+  $("nx").onclick=()=>{SFX.click();startLevel(L+1)};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()}}
+
+/* ================= boss ================= */
+const nz=a=>a.filter(v=>v!==0);
+function genBoss(){const k=pick(["pow","pow","chain","chain","grad","tan","stat","vel"]);
+  if(k==="pow"){const a=pick([2,3,4,5,6,-2,-3,-4]),n=pick([2,3,4,5,6,7,-1,-2,-3]);
+    const yq=n>0?fp([[a,n]]):`${a<0?M:""}${Math.abs(a)}/x${n===-1?"":sup(-n)}`,yh=n>0?`${a<0?M:""}${Math.abs(a)===1?"":Math.abs(a)}x<sup>${n}</sup>`:`${FR(ns(a),"x"+(n===-1?"":`<sup>${-n}</sup>`))}`;
+    return{k:"tpl",tag:"Power rule",q:`Differentiate y = ${yh}.`,big:"y = "+yq,t:"y′ = [0]x<sup>[1]</sup>",ans:[a*n,n-1],vf:(V,p)=>V[0]*p.x**V[1],tf:p=>a*n*p.x**(n-1),
+      show:`y′ = ${fp([[a*n,n-1]])}`,w:`Bring the power down and subtract 1: ${ns(a)} × ${ns(n)} = ${ns(a*n)}, and the new power is ${ns(n-1)}.`}}
+  if(k==="chain"){const b=pick([2,3,4,5,-2,-3]),c=pick([1,2,3,4,5,7,-1,-3,-5]),n=pick([2,3,4,5,6]),inner=fp([[b,1],[c,0]]);
+    return{k:"tpl",tag:"Chain rule",q:`Differentiate y = (${inner})<sup>${n}</sup>.`,big:`y = (${inner})${sup(n)}`,t:`y′ = [0](${inner})<sup>[1]</sup>`,ans:[n*b,n-1],
+      vf:(V,p)=>V[0]*(b*p.x+c)**V[1],tf:p=>n*b*(b*p.x+c)**(n-1),show:`y′ = ${ns(n*b)}(${inner})${n-1===1?"":sup(n-1)}`,w:`Outside: ${n}(${inner})${sup(n-1)}. Inside: the derivative of ${inner} is ${ns(b)}. Multiply: ${ns(n*b)}.`}}
+  if(k==="grad"){const a=pick([1,2,3,-1,-2]),b=ri(-6,6),c=ri(-5,5),x=ri(-3,3),poly=fp([[a,2],[b,1],[c,0]]),m=2*a*x+b;
+    return{k:"tpl",tag:"Gradient at a point",q:`f(x) = ${poly}. Find f′(${ns(x)}).`,big:`f(x) = ${poly}\nf′(${ns(x)}) = ?`,t:`f′(${ns(x)}) = [0]`,ans:[m],show:`f′(${ns(x)}) = ${ns(m)}`,w:`f′(x) = ${fp([[2*a,1],[b,0]])}, so f′(${ns(x)}) = ${ns(m)}.`}}
+  if(k==="tan"){const b=ri(-5,5),c=ri(-5,5),x=ri(-3,3),m=2*x+b,y0=x*x+b*x+c,ci=y0-m*x,poly=fp([[1,2],[b,1],[c,0]]);
+    return{k:"tpl",tag:"Tangent",q:`Find the equation of the tangent to y = ${poly} at x = ${ns(x)}.`,big:`y = ${poly}\ntangent at x = ${ns(x)}`,t:"y = [0]x + [1]",ans:[m,ci],
+      show:`y = ${fp([[m,1],[ci,0]])}`,w:`At x = ${ns(x)}: y = ${ns(y0)} and the gradient is 2(${ns(x)}) + ${ns(b)} = ${ns(m)}. Then y − ${ns(y0)} = ${ns(m)}(x − ${ns(x)}).`.replace(/− −/g,"+ ").replace(/\+ −/g,"− ")}}
+  if(k==="stat"){const a=pick([1,2,3,-1,-2]),h=ri(-4,4),c=ri(-6,6),b=-2*a*h,poly=fp([[a,2],[b,1],[c,0]]);
+    return{k:"tpl",tag:"Stationary point",q:`Find the x value where y = ${poly} is stationary.`,big:`y = ${poly}\ny′ = 0 ?`,t:"x = [0]",ans:[h],show:`x = ${ns(h)}`,w:`y′ = ${fp([[2*a,1],[b,0]])} = 0 gives x = ${ns(h)}.`}}
+  const b=ri(-6,6),c=ri(-8,8),t0=ri(1,4),poly=fp([[1,3],[b,2],[c,1]],"t"),v=3*t0*t0+2*b*t0+c;
+  return{k:"tpl",tag:"Velocity",q:`A particle has x(t) = ${poly}. Find its velocity at t = ${t0}.`,big:`x(t) = ${poly}\nv(${t0}) = ?`,t:`v(${t0}) = [0] m/s`,ans:[v],show:`v(${t0}) = ${ns(v)} m/s`,
+    w:`v(t) = ${fp([[3,2],[2*b,1],[c,0]],"t")}, so v(${t0}) = ${ns(v)}.`}}
+let BOSS=null;
+function lvBoss(){panel().onkeydown=null;BOSS=null;SC={type:"track",big:"Grand\nFinal",col:"#e8002d",level:0,levelT:0};
+  readout(`<b>Race 11 · Grand Final</b><br>3 minutes, 3 sets of tyres. Each right answer scores 100 × your streak bonus (up to ×3). A wrong answer costs a set of tyres.`);
+  panel().innerHTML=`<h4>Grand Final</h4><div class="q">Answer as many as you can in 3 minutes. Mixed questions from the whole of Chapter 5. One try each.</div>
+    <button class="big" id="bgo" style="margin-top:10px;font-size:22px">Lights out ▶</button><div class="q" style="margin-top:24px;font-size:17px;color:#aab0bd">Best score so far: ${S.boss}</div>`;
+  $("bgo").onclick=()=>{SFX.click();BOSS={t0:performance.now(),dur:180000,lives:3,streak:0,score:0,n:0,right:0,over:false};nextBoss()}}
+function nextBoss(){if(!BOSS||BOSS.over)return;const it=genBoss();BOSS.it=it;const mult=BOSS.streak>=6?3:BOSS.streak>=3?2:1;
+  renderItem(it,{head:`Final · streak ×${mult}`,tries:1,col:"#e8002d",level:Math.min(1,BOSS.right/20),step:.05,auto:true,lap:`Correct ${BOSS.right}`,
+    onDone:async st=>{if(!BOSS||BOSS.over)return;BOSS.n++;
+      if(st==="first"){BOSS.streak++;BOSS.right++;const m=BOSS.streak>=6?3:BOSS.streak>=3?2:1;BOSS.score+=100*m;await new Promise(r=>setTimeout(r,900))}
+      else{BOSS.streak=0;BOSS.lives--;SFX.hit();await new Promise(r=>setTimeout(r,2200))}
+      if(!BOSS||BOSS.over)return;if(BOSS.lives<=0)return endBoss();nextBoss()}})}
+function endBoss(){if(!BOSS||BOSS.over)return;BOSS.over=true;S.boss=Math.max(S.boss,BOSS.score);save();updScore();SFX.win();panel().onkeydown=null;
+  panel().innerHTML=`<h4>Chequered flag</h4><div class="q">Score: <b style="color:#ffd400;font-size:30px">${BOSS.score}</b><br>${BOSS.right} right out of ${BOSS.n}.<br>Best: ${S.boss}</div>
+   <div class="row"><button class="btn" id="again">Race again</button><button class="btn alt" id="rep">Season standings</button></div>`;
+  $("again").onclick=()=>{SFX.click();lvBoss()};$("rep").onclick=()=>{SFX.click();showReport()}}
+
+/* ================= report ================= */
+function rank(t){const Mx=MAXES.reduce((a,b)=>a+b,0);return t>=.85*Mx+1500?"World Champion":t>=.7*Mx?"Podium Finisher":t>=.5*Mx?"Points Scorer":t>=.25*Mx?"Rookie Driver":"Karting Cadet"}
+function showReport(){show("report");SC={type:"none"};const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>${i+1}. ${l.sec} ${l.nm}</td><td>${i<BOSSL?S.lv[i].score+" / "+MAXES[i]:"best "+S.boss}</td><td style="color:#ffd400">${"★".repeat(stars(i))}${"☆".repeat(3-stars(i))}</td></tr>`).join("");
+  const rev=[];S.lv.slice(0,BOSSL).forEach((lv,L)=>Object.values(lv.res).forEach(r=>{if(r.status!=="first")rev.push(`Race ${L+1} · ${r.tag} · ${r.txt} <span style="color:${r.status==="missed"?"#ff8fa3":"#ffd400"}">(${r.status==="missed"?"missed":"needed a second try"})</span>`)}));
+  $("repbox").innerHTML=`<h3>Season standings</h3><table><tr><th>Race</th><th>Points</th><th>Stars</th></tr>${rows}<tr><th>Total</th><th>${t}</th><th></th></tr></table>
+   <div class="rank">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join("<br>"):"Nothing yet: every answer so far was right on the first try."}</div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="rmap">Season calendar</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";b.style.background="#d9536a";return}
+    S.lv=fixLv([]);S.boss=0;save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();load();
+try{const Hh=window.claude&&window.claude.hot;if(Hh){Hh.snapshot(()=>({lv:S.lv,boss:S.boss}));const apply=d=>{if(d&&d.lv){S.lv=fixLv(d.lv);S.boss=d.boss||0}updScore()};Hh.ready?Hh.ready(apply):apply(Hh.data)}}catch(e){}
+updScore();
+$("start").onclick=()=>{SFX.click();showMap()};$("tomap").onclick=()=>{SFX.click();if(BOSS&&!BOSS.over)endBoss();BOSS=null;showMap()};$("torep").onclick=()=>{SFX.click();showReport()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+requestAnimationFrame(frame);
+window.CL={MX,MAXES,LEVELS,checkTpl,genBoss,parseAns,sqfree,S,startLevel,showMap,showReport,lvM,levelEnd,ptsOf,nd,sc:()=>SC};
+</script>
+</body>
+</html>

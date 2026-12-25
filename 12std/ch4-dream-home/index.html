@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Home · Chapter 4 Loans and annuities</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#22313f;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#33291f;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;border-radius:12px;background:linear-gradient(#9fd3ee,#e8f5f4 70%,#cfe6b8)}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;background:#7a4a2b;color:#fff3dd;border-bottom:4px solid #5b341c}
+.logo{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:26px;letter-spacing:1px}
+.sub{font-size:14px;color:#f1d3ae}.grow{flex:1}
+#score{font-size:18px;font-weight:700;color:#ffd97a;min-width:200px;text-align:right}
+.tbtn{background:#96603c;border:1px solid #d6a57c;color:#fff3dd;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;background:#4d6b34;color:#f2f8e6;display:flex;align-items:center;padding:0 20px}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+.card{background:#fffaf0;border:3px solid #c99a6b;border-radius:14px;box-shadow:0 8px 24px #3b2a1a33}
+.big{font-size:22px;font-weight:700;padding:14px 36px;border-radius:40px;border:0;cursor:pointer;color:#fff;background:#c4562c;box-shadow:0 5px 0 #8a3718}
+.btn{font-size:17px;font-weight:700;padding:10px 20px;border-radius:9px;border:0;cursor:pointer;background:#c4562c;color:#fff}
+.btn.alt{background:#eadbc3;color:#4a3320}
+.btn:disabled{opacity:.45;cursor:default}
+h1{font-family:Georgia,serif;font-size:66px;color:#7a4a2b}
+#tbox{position:absolute;left:60px;top:70px;width:560px;padding:32px 36px}
+#tbox h2{font-size:19px;color:#a2542c;margin:6px 0 18px}
+#tbox p{font-size:19px;line-height:1.55;margin-bottom:24px}
+#tart{position:absolute;left:660px;top:60px}
+#map .side{position:absolute;left:20px;top:20px;width:270px;padding:18px}
+#map .side h3{font-family:Georgia,serif;font-size:26px;color:#7a4a2b;margin-bottom:8px}
+#map .side p{font-size:15px;line-height:1.5;margin-bottom:14px}
+#map .side .btn{width:100%;margin-top:8px}
+#house{position:absolute;left:300px;top:0}
+.room{cursor:pointer}
+.room:hover .hl{stroke:#ffb000;stroke-width:6}
+#left{position:absolute;left:14px;top:14px;width:396px;height:690px;padding:12px}
+#left h3{font-family:Georgia,serif;font-size:23px;color:#7a4a2b}
+#left .ds{font-size:14px;color:#7c6650;margin:2px 0 10px}
+#roomview{width:366px;height:252px;border:3px solid #8b5e3c;border-radius:6px;overflow:hidden}
+#dots{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.dot{width:36px;height:30px;border-radius:7px;border:2px solid #c99a6b;background:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dot.first{background:#4f9a54;color:#fff;border-color:#2f6b34}
+.dot.later{background:#e8b64c;border-color:#a87a18}
+.dot.missed{background:#d9776a;color:#fff;border-color:#98392d}
+.dot.cur{outline:3px solid #2b5d8a}
+#tip{font-size:15px;line-height:1.55;color:#4a3a2a;background:#f4e7d0;border-radius:10px;padding:12px}
+#panel{position:absolute;left:424px;top:14px;width:842px;height:690px;padding:16px 24px;overflow-y:auto}
+.hd{display:flex;justify-content:space-between;font-size:14px;color:#8a6c4f;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.tag{border:2px solid #c99a6b;border-radius:7px;padding:2px 9px;color:#7a4a2b;text-transform:none;letter-spacing:0;background:#fff}
+.q{font-size:20px;line-height:1.5;margin:10px 0}
+table{border-collapse:collapse;margin:8px 0;font-size:15px;background:#fff}
+th,td{border:1px solid #b99a78;padding:4px 11px;text-align:center;white-space:nowrap}
+th{background:#f0dfc2}
+td.rk{background:#f8efdd;font-weight:700}
+.tcap{font-size:13px;font-weight:700;color:#7a4a2b;margin-top:6px}
+.fl{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:18px}
+.fl label{flex:0 1 430px;text-align:right;line-height:1.3}
+.fl .un{font-weight:700;width:14px;text-align:right}
+.bx{width:190px;font-size:19px;padding:6px 9px;border-radius:8px;border:2px solid #b08a66;background:#fff;color:#222}
+.bx.good{background:#e1f3df;border-color:#4f9a54}.bx.bad{background:#fbe1dd;border-color:#c4483a}
+.suf{font-size:16px;min-width:40px}
+.opt{display:block;width:100%;text-align:left;font-size:18px;padding:10px 14px;margin:7px 0;border-radius:9px;border:2px solid #c9ab89;background:#fff;color:#33291f;cursor:pointer}
+.opt:hover{background:#f8efdd}
+.opt.right{background:#dcf0d9;border-color:#3f8a45}
+.opt.wrong{background:#fadcd7;border-color:#b8392b}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.fb{margin-top:12px;font-size:17px;line-height:1.5;padding:10px 14px;border-radius:9px;display:none}
+.fb.on{display:block}
+.fb.good{background:#dcf0d9;border:2px solid #3f8a45}
+.fb.bad{background:#fadcd7;border:2px solid #b8392b}
+.fb.info{background:#fdf0c8;border:2px solid #c39a22}
+#rbox{position:absolute;left:190px;top:14px;width:900px;height:688px;padding:18px 36px;overflow-y:auto}
+#rbox h3{font-family:Georgia,serif;font-size:30px;color:#7a4a2b}
+#rbox table{width:100%;font-size:16px}
+#rbox .rank{font-size:22px;font-weight:700;color:#2f6b34;margin:8px 0}
+#rbox .rev{font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div id="top"><div class="logo">Dream Home</div><div class="sub">Chapter 4 Loans and annuities</div><div class="grow"></div>
+<div id="score">Home fund $0</div>
+<button class="tbtn" id="snd" aria-pressed="false">Sound: off</button>
+<button class="tbtn" id="tomap">House plan</button></div>
+<div class="screen on" id="title">
+ <div class="card" id="tbox"><h1>Dream Home</h1><h2>Year 12 Mathematics Standard 2 · Chapter 4 Loans and annuities</h2>
+ <p>You have a block of land and a plan. Save, borrow and pay off loans to build your house one room at a time.
+ Every right answer puts something new in the room. Finish all six rooms, then put the roof on at the <b>Housewarming</b>.</p>
+ <button class="big" id="start">Start building</button></div>
+ <svg id="tart" width="560" height="580" viewBox="0 0 560 580"></svg>
+</div>
+<div class="screen" id="map"><div class="card side"><h3>House plan</h3><p>Click a room to build it: one mission for each section, 4.01 to 4.06. The roof is the boss round.</p>
+ <p id="mapstat"></p><button class="btn alt" id="torep">Home report</button></div>
+ <svg id="house" width="980" height="716" viewBox="0 0 980 716"></svg></div>
+<div class="screen" id="play"><div class="card" id="left"><h3 id="mname"></h3><div class="ds" id="mds"></div>
+ <svg id="roomview" viewBox="0 0 320 220"></svg><div id="dots"></div><div id="tip"></div></div><div class="card" id="panel"></div></div>
+<div class="screen" id="report"><div class="card" id="rbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 12 Mathematics Standard 2</div>
+</div></div>
+<script>
+"use strict";
+/* ===== Chapter 4 Loans and annuities: question data ===== */
+/* field: M money, N number, P percent, W whole */
+const M=(l,a,tol)=>({l,a,u:"$",tol:tol===undefined?0.005:tol});
+const N=(l,a,u,tol)=>({l,a,u:u||"",tol:tol===undefined?0.005:tol});
+const Q=(id,src,q,f,w,x)=>Object.assign({id,src,q,f,w},x||{});
+const MC=(id,src,q,o,a,w,x)=>Object.assign({id,src,q,o,a,w},x||{});
+/* tables: {h:[headings],r:[[cells]]}; annuity tables: {fv|pv:true,rates:[...%],ns:[...]} or explicit */
+const LT=(rows,h)=>({h:h||["n","P ($)","I ($)","P + I ($)","P + I − R ($)"],r:rows});
+const FVT={ann:"fv",rates:[0.25,1,2,2.5,3,5],ns:[3,6,8,10,12]};
+const PVT={ann:"pv",rates:[1,2,3,4,6,8,10],ns:[4,8,10,12]};
+const fvt=(rates,ns)=>({ann:"fv",rates,ns}),pvt=(rates,ns)=>({ann:"pv",rates,ns});
+/* loan graph: amount owing, in $1000s. c: [P,rate per period,number of periods] */
+const loan=(P,r,n)=>({P,r,n});
+const G=(xmax,ymax,xs,ys,xl,curves)=>({xmax,ymax,xs,ys,xl,curves});
+
+const MISSIONS=[
+{sec:"4.01",nm:"Loans",room:"Living room",ds:"Flat-rate loans and buy now, pay later",qs:[
+ Q("101a","Book 4.01 Ex 1","Billie borrowed $16 500 for 4 years at a flat rate of 9% p.a. to buy a motorbike.",[M("(a) Interest",5940),M("(b) Total repaid",22440),M("(c) Monthly repayment",467.50)],"I = 16 500 × 0.09 × 4 = $5940. Total $22 440, and 22 440 ÷ 48 months = $467.50."),
+ Q("101b","Book 4.01 Q1","Jolvin borrowed $12 000 at 10% p.a. flat over 5 years.",[M("Total to repay",18000),M("Monthly repayment",300)],"Interest = 12 000 × 0.1 × 5 = $6000, so $18 000 in total; ÷ 60 = $300."),
+ Q("101c","Book 4.01 Q2","Georgia borrowed $13 500 at 15% p.a. flat, repaid fortnightly over 3 years. Round repayments up to the next cent.",[M("Total to repay",19575),M("Fortnightly repayment",250.97)],"13 500 + 13 500 × 0.15 × 3 = $19 575; 19 575 ÷ 78 = 250.961…, rounded up to $250.97."),
+ Q("101d","Book 4.01 Ex 2","Lucija borrowed $8200 over 3 years at 12% p.a. flat. Stamp duty $39.50, insurance $67.50 and an establishment fee of $130 are added to the principal. Round the repayment up to the next cent.",[M("Fortnightly repayment",147.11)],"P = $8437, I = 8437 × 0.12 × 3 = $3037.32; 11 474.32 ÷ 78 = $147.11."),
+ MC("101e","Book 4.01 Q4","Mai borrowed $2300 at 14.6% p.a. simple interest for 18 months. Her fortnightly repayment is:",["$71.89","$70.90","$107.84","$154.99"],0,"I = 2300 × 0.146 × 1.5 = $503.70; 18 months = 39 fortnights; 2803.70 ÷ 39 = $71.89."),
+ Q("101f","Book 4.01 Q6","Chloe borrows $24 000 for 4½ years to buy a new boat. Use the rate for her loan from the table (flat rate). Round the repayment up to the next cent.",[M("Total interest",11329.20),M("Monthly repayment",654.25)],"Rate 10.49%: I = 24 000 × 0.1049 × 4.5 = $11 329.20; 35 329.20 ÷ 54 = $654.25.",{t:{h:["Loan security","Over $20 000","$20 000 or less"],r:[["New motor vehicle","9.4%","9.4%"],["Used motor vehicle","9.9%","10.75%"],["Motorbike, caravan or boat","10.49%","10.75%"]]}}),
+ Q("101g","Book 4.01 Q7","A $32 000 home improvement loan is repaid fortnightly over 4 years. Use the flat rate from the table. Round up to the next cent.",[M("Fortnightly repayment",412.31)],"Other types: 8.5%. 32 000 × (1 + 0.085 × 4) = $42 880; ÷ 104 = $412.31.",{t:{h:["Loan type","Maximum term","Rate (p.a.)"],r:[["New car","10 years","9.25%"],["New computer","5 years","7.25%"],["Other types","4 years","8.5%"]]}}),
+ Q("101h","Book 4.01 Q8","A $600 short-term loan is due in 15 days with a 10% fee. If it is not repaid, it rolls over with another 10% fee on the whole amount owing.",[M("Owing after 15 days",660),M("Owing after 30 days",726)],"600 × 1.1 = $660, then 660 × 1.1 = $726."),
+ Q("101i","Book 4.01 Q9","A $650 loan. Option 1: an 18% one-off fee. Option 2: a 3.5% fee (on $650) every week for 4 weeks.",[M("Total for Option 1",767),M("Total for Option 2",741),M("How much cheaper is the better option?",26)],"Option 1: 650 × 1.18 = $767. Option 2: 650 + 4 × 22.75 = $741. Option 2 is $26 cheaper."),
+ Q("101j","Book 4.01 Ex 3","A $3600 refrigerator. Option 1: a 3-year loan at 7% p.a. flat, monthly. Option 2: no interest for 1 year (no payments), then 15% interest is added and it is repaid monthly over 2 years.",[M("Option 1 monthly payment",121),M("Option 2 monthly payment",172.50),M("How much cheaper is Option 2 in total?",216)],"Option 1: 3600 + 756 = $4356, ÷ 36 = $121. Option 2: 3600 × 1.15 = $4140, ÷ 24 = $172.50. Saving $216."),
+ Q("101k","Book 4.01 Q13","Carlos borrows $12 000 for 5 years at 6% p.a. flat, with a $250 fee plus $5 per month.",[M("Total he repays, including all fees",16150)],"12 000 + 3600 interest + 250 + 60 × 5 = $16 150."),
+ Q("101l","Book 4.01 Q16","Jordan took a 5-year loan at 4.5% p.a. flat and made annual repayments of $4830. A $350 fee was paid upfront. Find the amount borrowed, to the nearest cent.",[M("Amount borrowed",19714.29)],"5 × 4830 = 24 150 = 1.225P, so P = $19 714.29.")
+]},
+{sec:"4.02",nm:"Reducing balance loans",room:"Kitchen",ds:"Interest on the balance owing",qs:[
+ Q("102a","Book 4.02 Ex 4","Ciara borrowed $595 000 at 6.25% p.a. reducible, repaying $3925 a month. Find the first month's interest and the balance after the first repayment (nearest cent).",[M("Interest for month 1",3098.96),M("Balance after month 1",594173.96)],"I = 595 000 × 0.0625 ÷ 12 = $3098.96; 595 000 + 3098.96 − 3925 = $594 173.96."),
+ Q("102b","Book 4.02 Ex 4","Ciara's loan (6.25% p.a., $3925 a month): complete row 3 (nearest cent).",[M("A (interest)",3090.33),M("B (balance)",592508.95)],"A = 593 343.62 × 0.0625 ÷ 12 = $3090.33; B = 596 433.95 − 3925 = $592 508.95.",{t:LT([["1","595 000","3098.96","598 098.96","594 173.96"],["2","594 173.96","3094.66","597 268.62","593 343.62"],["3","593 343.62","A","596 433.95","B"]])}),
+ Q("102c","Book 4.02 Q1","In Ciara's $595 000 loan, how much has been paid off the principal by the end of month 4?",[M("Paid off the principal",3330.07)],"595 000 − 591 669.93 = $3330.07.",{t:LT([["4","592 508.95","3085.98","595 594.93","591 669.93"]])}),
+ Q("102d","Book 4.02 Q2","Continue Ciara's loan (6.25% p.a., R = $3925). Find the interest and new balance for month 6 (nearest cent).",[M("I for month 6",3077.22),M("Balance after month 6",589978.76)],"I = 590 826.54 × 0.0625 ÷ 12 = $3077.22; balance = 593 903.76 − 3925 = $589 978.76.",{t:LT([["5","591 669.93","3081.61","594 751.54","590 826.54"],["6","590 826.54","?","?","?"]])}),
+ Q("102e","Book 4.02 Q3","Stavros borrows $1 370 000 at 5.6% p.a. compounded monthly. Find the balance after the first repayment of $8495, to the nearest dollar.",[M("Balance",1367898,0.5)],"1 370 000 + 1 370 000 × 0.056 ÷ 12 − 8495 = $1 367 898."),
+ Q("102f","Book 4.02 Q4","A $780 000 loan at 6% p.a. over 12 years has fortnightly repayments of $3805.82.",[M("(a) Total repaid",1187415.84),M("(b) Total interest",407415.84)],"312 × 3805.82 = $1 187 415.84; less $780 000 = $407 415.84."),
+ Q("102g","Book 4.02 Q5","Zoe's loan: $875 000 at 7.2% p.a. reducible, fortnightly repayments $3444.65. How much of the principal has she paid off after 6 fortnights, and how much interest has she paid?",[M("Principal paid off",6172.03),M("Total interest",14495.87)],"875 000 − 868 827.97 = $6172.03; the six interest amounts total $14 495.87.",{t:LT([["1","875 000","2423.08","877 423.08","873 978.43"],["2","873 978.43","2420.25","876 398.68","872 954.03"],["3","872 954.03","2417.41","875 371.44","871 926.79"],["4","871 926.79","2414.57","874 341.36","870 896.71"],["5","870 896.71","2411.71","873 308.42","869 863.77"],["6","869 863.77","2408.85","872 272.62","868 827.97"]])}),
+ Q("102h","Book 4.02 Q6","Nick borrows $36 200 at 13.6% p.a., repaying $835 a month. Find the interest for month 2, to the nearest cent.",[M("Interest, month 2",405.45)],"35 775.27 × 0.136 ÷ 12 = $405.45.",{t:LT([["1","36 200","410.27","36 610.27","35 775.27"],["2","35 775.27","?","",""]])}),
+ Q("102i","Book 4.02 Q7","Rumi and Jinu borrow $27 800 at 12.5% p.a., repaying $313 a fortnight. How much interest is charged in the first 2 fortnights (nearest cent)?",[M("Total interest",266.44)],"I1 = 27 800 × 0.125 ÷ 26 = $133.65, I2 = $132.79; total $266.44."),
+ MC("102j","Book 4.02 Q8","Som borrows $260 000 at 4.2% p.a. charged monthly. After her first repayment she owes $259 660. The repayment was:",["$820","$910","$1180","$1250"],3,"Interest = $910. 260 910 − R = 259 660, so R = $1250."),
+ Q("102k","Book 4.02 Q9","A loan of $18 000 at 8.8% p.a. has monthly repayments of only $130. Find the balance after month 2 (nearest cent).",[M("Balance after month 2",18004.01)],"Month 1: 18 000 + 132 − 130 = 18 002. Month 2: 18 002 + 132.01 − 130 = $18 004.01. The loan grows."),
+ MC("102l","Book 4.02 theory","Which of these does NOT reduce the interest paid on a reducing balance loan?",["Taking longer to repay","Making extra payments","Repaying fortnightly instead of monthly","Increasing each repayment"],0,"A longer term leaves more owing for longer, so more interest is charged.")
+]},
+{sec:"4.03",nm:"Credit cards",room:"Bathroom",ds:"Daily compound interest and statements",qs:[
+ MC("103a","Book 4.03 Q1","Interest of 0.04% per day, compounded daily, on $1200. The interest after 30 days is:",["$4.80","$12.00","$14.40","$14.48"],3,"1200 × 1.0004^30 − 1200 = $14.48. ($14.40 is simple interest.)"),
+ MC("103b","Book 4.03 Q2","A card charges 22.5% p.a. compounded daily, with no interest-free period. Shoes bought for $235 on 21 December are paid on 29 December (count both days). The amount paid is:",["$1.31","$235","$236.31","$287.88"],2,"9 days: 235 × (1 + 0.225/365)^9 = $236.31."),
+ Q("103c","Book 4.03 Ex 5","Mitchell's card: 14% p.a. compounded daily, no interest-free period. He pays the $85 recharge (2 August), jeans $129 (16 August) and movie $22 (29 August) in full on 3 September. He is charged 32, 18 and 5 days. Give the answers to the nearest cent.",[M("Total interest",1.99),M("Amount he pays",237.99)],"85, 129 and 22 earn 1.0495 + 0.8935 + 0.0422 = $1.99, so he pays $237.99."),
+ Q("103d","Book 4.03 Q3","Jad's card charges 0.0453% per day with no interest-free period. He pays in full on 1 November. Days charged: 28, 14 and 7. Give the total he pays (nearest cent).",[M("Total paid",788.62)],"Interest 1.4038 + 0.1590 + 2.0639 = $3.63, so 784.99 + 3.63 = $788.62.",{t:{h:["Date","Purchase","Amount ($)","Days"],r:[["4 October","swim trunks","110.00","28"],["18 October","swim goggles","25.00","14"],["25 October","wetsuit","649.99","7"]]}}),
+ Q("103e","Book 4.03 Q4","MIF Bank: no interest-free period, 17.49% p.a. compounded daily. All is paid on the due date, 1 April, and interest includes that day. The coffee maker is charged 17 days and the tyres 4 days.",[N("(a) Days of interest on the football tickets (20 March)",12,"days"),M("(b) Total paid (nearest cent)",2067.61)],"20 to 31 March is 12 days. Interest 7.08 + 1.38 + 1.83 = $10.29 on $2057.32: $2067.61.",{q2:1,t:{h:["Date","Purchase","Amount ($)"],r:[["15 March","coffee maker","865.95"],["20 March","football tickets","239.37"],["28 March","car tyres","952.00"]]}}),
+ Q("103f","Book 4.03 Q5","A statement shows the figures below. Find the closing balance.",[M("Closing balance",2455.75)],"3256.43 − 3000 + 2195.48 + 3.84 = $2455.75.",{t:{h:["Previous balance","Payments","Purchases","Interest"],r:[["$3256.43","$3000.00","$2195.48","$3.84"]]}}),
+ Q("103g","Book 4.03 Q5","The closing balance of $2455.75 (55-day interest-free card, due 25 July, 0.05% per day) is paid late, on 30 July. Interest runs from 25 to 30 July, counting both days (nearest cent).",[M("Interest charged",7.38)],"6 days: 2455.75 × 1.0005^6 − 2455.75 = $7.38."),
+ MC("103h","Book 4.03 Q6","Charlene's closing balance is $904.52. The minimum payment is $50 or 5% of the closing balance, whichever is larger. She must pay at least:",["$904.52","$45.23","$452.26","$50.00"],3,"5% of 904.52 = $45.23, which is less than $50, so the minimum is $50."),
+ Q("103i","Book 4.03 Q7","Sarah buys for $2600 on 11 July and pays on 19 August. 20.35% p.a. compounded daily, no interest-free period, both days count (nearest cent).",[N("Days of interest",40,"days"),M("Amount paid",2658.62)],"21 days in July + 19 = 40; 2600 × (1 + 0.2035/365)^40 = $2658.62."),
+ Q("103j","Book 4.03 Q8","Hassan pays on 31 August. 20% p.a. compounded daily, from purchase date to payment, both counted. Days: 25, 22 and 4 (nearest cent).",[M("Total paid",2223.36)],"Interest 3.94 + 22.25 + 0.17 = $26.36, so 2197 + 26.36 = $2223.36.",{t:{h:["Date","Description","Debit ($)"],r:[["07/08","power and gas","286"],["10/08","beds","1835"],["28/08","petrol","76"]]}}),
+ Q("103k","Book 4.03 Q9","Dylan paid $9.74 interest on $672.38 for 25 days, compounded daily. Find the daily rate as a percentage, to 4 decimal places.",[N("Daily rate",0.0575,"%",0.00005)],"(1 + r)^25 = 682.12 ÷ 672.38, so r = 0.000575 = 0.0575% per day."),
+ Q("103l","Book 4.03 Q10","Aparna buys a washing machine ($667) and vacuum ($549) on 24 March. Statement date 20 April, daily rate 0.0512%, both days count, no interest-free period (nearest cent).",[N("(a) Days of interest",28,"days"),M("(b) Interest",17.55),M("(c) Minimum payment (5% of closing balance, or $50 if larger)",61.68)],"28 days; 1216 × 1.000512^28 − 1216 = $17.55; 5% of $1233.55 = $61.68.")
+]},
+{sec:"4.04",nm:"Annuities",room:"Bedroom",ds:"Regular saving and future value",qs:[
+ Q("104a","Book 4.04 Ex 7","$600 is paid in at the end of each year at 3% p.a. Complete the annuity table.",[M("A",1854.54),M("C (nearest cent)",55.64)],"A = 1218 + 36.54 + 600 = $1854.54; C = 0.03 × 1854.54 = $55.64.",{t:{h:["Year","Start P","Interest I","Contribution","End"],r:[["1","0","0","600","600"],["2","600","18","600","1218"],["3","1218","36.54","600","A"],["4","A","C","600","2510.18"]]}}),
+ Q("104b","Book 4.04 Ex 8","Dominic saves $100 at the end of each month for 6 months at 3% p.a. compounded monthly. Use the future value table.",[M("Future value",603.76),M("Interest earned",3.76)],"3% ÷ 12 = 0.25%, n = 6: 6.0376 × 100 = $603.76; less $600 = $3.76.",{t:FVT}),
+ Q("104c","Book 4.04 Ex 9","What equal yearly contribution gives a future value of $15 000 at 2.5% p.a. for 3 years? Round up to the next cent.",[M("Contribution each year",4877.10)],"15 000 ÷ 3.0756 = 4877.097…, rounded up to $4877.10.",{t:FVT}),
+ Q("104d","Book 4.04 Q1","$5000 is paid at the end of each year. Find the interest rate and X.",[N("Rate p.a.",8,"%"),M("X",1298.56)],"400 ÷ 5000 = 8%; X = 0.08 × 16 232 = $1298.56.",{t:{h:["Year","Start P","Interest I","Contribution","End"],r:[["1","0","0","5000","5000"],["2","5000","400","5000","10 400"],["3","10 400","832","5000","16 232"],["4","16 232","X","5000","22 530.56"]]}}),
+ Q("104e","Book 4.04 Q2","Find the future value of $900 per month for 10 months at 12% p.a. compounded monthly.",[M("Future value",9415.98)],"1% per month, 10 periods: 900 × 10.4622 = $9415.98.",{t:FVT}),
+ Q("104f","Book 4.04 Q2","Find the future value of $5400 every half-year for 5 years at 6% p.a. compounded half-yearly.",[M("Future value",61905.06)],"3% for 10 half-years: 5400 × 11.4639 = $61 905.06.",{t:FVT}),
+ Q("104g","Book 4.04 Q4","Tom saves $750 a month for 12 months at 6% p.a. compounded monthly, to buy a $9300 boat. How much is he short?",[M("Short by",48.30)],"750 × 12.3356 = $9251.70, so he is $48.30 short.",{t:fvt([0.5,0.75,1],[6,9,12])}),
+ Q("104h","Book 4.04 Q7","Asher wants $400 000 after 6 years. He deposits every half-year into an account paying 8% p.a. compounded half-yearly. Round up to the next cent.",[M("Each half-yearly deposit",26620.88)],"4% for 12 periods: 400 000 ÷ 15.0258 = $26 620.88.",{t:fvt([2,4,8],[6,12])}),
+ Q("104i","Book 4.04 Q8","Deposits are made on 10 birthdays from the 8th, to have $50 000 on the 18th, at 5% p.a. compounded yearly. Round up to the next cent.",[M("Each deposit",3975.23)],"50 000 ÷ 12.5779 = 3975.22…, rounded up to $3975.23.",{t:FVT}),
+ Q("104j","Book 4.04 Q10","$50 000 is needed in 2 years. Payments are made quarterly at 4% p.a. compounded quarterly. Give the payment to the nearest cent.",[M("(a) Quarterly payment",6034.49),M("(b) Interest earned",1724.08,0.03)],"50 000 ÷ 8.2857 = 6034.493…, so $6034.49; interest = 50 000 − 8 × 6034.49 = $1724.08 (the book gets $1724.05 from the unrounded payment; both are accepted).",{t:FVT}),
+ Q("104k","Book 4.04 Q13","Azaa needs $16 000 in 3 years. What single sum, invested now at 1.5% p.a. compounded twice a year, would give it (nearest dollar)?",[M("Single sum now",15299,0.5)],"PV = 16 000 ÷ 1.0075^6 = $15 299."),
+ Q("104l","Book 4.04 Q14","(a) Find the future value of $5000 every quarter for 3 years at 8% p.a. compounded quarterly. (b) What single sum, invested for 4 years at 3% p.a. compounded quarterly, gives the same amount (nearest cent)?",[M("(a) Future value",67060.50),M("(b) Single sum",59503.97)],"(a) 5000 × 13.4121 = $67 060.50. (b) 67 060.50 ÷ 1.0075^16 = $59 503.97.",{t:FVT})
+]},
+{sec:"4.05",nm:"Present value of an annuity",room:"Study",ds:"The value today of regular payments",qs:[
+ Q("105a","Book 4.05 Ex 10","Finn deposits $1200 every 6 months for 5 years at 8% p.a. compounded half-yearly. What single amount could he invest now to get the same result?",[M("Present value",9733.08)],"4%, 10 periods: 1200 × 8.1109 = $9733.08.",{t:PVT}),
+ Q("105b","Book 4.05 Ex 11","At 12% p.a. compounded half-yearly for 2 years, the present value is $7000. Find the contribution each half-year. Round up to the next cent.",[M("Contribution",2020.15)],"6%, 4 periods: 7000 ÷ 3.4651 = 2020.143…, rounded up to $2020.15.",{t:PVT}),
+ Q("105c","Book 4.05 Ex 12","Andrea borrows $3000 at 12% p.a., repaid quarterly over 2 years. Round the repayment up to the next cent.",[M("(a) Quarterly repayment",427.37),M("(b) Total interest",418.96)],"3000 ÷ 7.0197 = 427.369…, rounded up to $427.37; interest = 8 × 427.37 − 3000 = $418.96.",{t:PVT}),
+ Q("105d","Book 4.05 Q1","Find the present value of $1600 a year for 11 years at 8% p.a.",[M("Present value",11422.40)],"1600 × 7.1390 = $11 422.40.",{t:pvt([6,8,10],[9,10,11,12])}),
+ MC("105e","Book 4.05 Q3","The present value of $10 000 each year for 5 years at 8% p.a. is:",["$3993","$39 927","$86 200","$3570"],1,"10 000 × 3.9927 = $39 927.",{t:pvt([6,8,10],[4,5,6])}),
+ Q("105f","Book 4.05 Q5","Lulu pays $5000 every 6 months for 5 years at 6% p.a. compounded half-yearly. Use both tables.",[M("(a) Future value",57319.50),M("(b) Present value",42651)],"FV = 5000 × 11.4639 = $57 319.50; PV = 5000 × 8.5302 = $42 651.",{t:FVT,t2:PVT}),
+ Q("105g","Book 4.05 Q8","Chloe pays $310 a quarter for 2 years. To match a present value of $2500 at 12% p.a. compounded quarterly, how much more per quarter is needed? Round the contribution up to the next cent.",[M("Extra each quarter",46.15)],"2500 ÷ 7.0197 = $356.15; 356.15 − 310 = $46.15.",{t:PVT}),
+ Q("105h","Book 4.05 Q9","A $38 000 loan is repaid with 8 equal payments at 4% per period. Round up to the next cent.",[M("Each repayment",5644.10)],"38 000 ÷ 6.7327 = 5644.09…, rounded up to $5644.10.",{t:PVT}),
+ Q("105i","Book 4.05 Q11","$32 000 is borrowed at 12% p.a. and repaid quarterly over 3 years. Round the repayment up to the next cent.",[M("(a) Repayment",3214.79),M("(b) Total interest",6577.48)],"32 000 ÷ 9.9540 = $3214.79; 12 × 3214.79 − 32 000 = $6577.48.",{t:PVT}),
+ Q("105j","Book 4.05 Q14","Boris bought an annuity paying $10 000 a year for 9 years at 10% p.a. How much was his Lotto win (the present value)?",[M("Lotto win",57590)],"10 000 × 5.7590 = $57 590.",{t:pvt([8,10,12],[8,9,10])}),
+ Q("105k","Book 4.05 Q15","Callum repays $550 a month for 10 months at 12% p.a. compounded monthly.",[M("(a) Total repaid",5500),M("(b) Amount borrowed (nearest cent)",5209.22,0.006)],"10 × 550 = $5500; 1%, 10 periods: 550 × 9.4713 = $5209.22.",{t:PVT}),
+ Q("105l","Book 4.05 Q16","A retiree takes $1500 a month for 10 years, then $1000 a month for the next 10 years (rate 0.3% a month). Find the smallest deposit (nearest cent).",[M("Deposit needed",221232.50)],"1000 × 170.908 + 500 × 100.649 = $221 232.50.",{t:{h:["Months n","Present value of $1, r = 0.003"],r:[["120","100.649"],["240","170.908"]]}})
+]},
+{sec:"4.06",nm:"Paying off loans",room:"Kids' room",ds:"Fees, loan graphs and paying sooner",qs:[
+ Q("106a","Book 4.06 Ex 13","Broden borrows $545 000. Stamp duty $20 015, mortgage registration $140, transfer registration $272, establishment fee $600, mortgage insurance $7920.",[M("(a) Total of these upfront charges",28947),N("(b) As a percentage of the loan (1 d.p.)",5.3,"%",0.05)],"20 015 + 140 + 272 + 600 + 7920 = $28 947, which is 5.3% of $545 000."),
+ Q("106b","Book 4.06 Q2","Vaesna's home loan has: mortgage registration $140, transfer registration $272, establishment fee $600, late payment $20, service fee $10 a month. Use the fees to find:",[M("(b) Registration and establishment costs",1012),M("(c) Cost of 2 late payments and 2 months of service fee",60)],"140 + 272 + 600 = $1012; 2 × 20 + 2 × 10 = $60."),
+ Q("106c","Book 4.06 Q4","The graph shows a $910 000 home loan with monthly repayments of $6132. Estimate from the graph.",[N("(a) Years to pay it off",20,"years",0.5),M("(c) Owing after 15 years (180 months)",320000,20000)],"The curve reaches 0 at 240 months (20 years); at 180 months it is about $320 000.",{g:G(300,1000,30,100,"months",[{L:loan(910,0.004074,240)}])}),
+ Q("106d","Book 4.06 Q4","That $910 000 loan is repaid with 240 monthly payments of $6132.",[M("(d) Total repaid",1471680),M("(e) Total interest",561680)],"6132 × 240 = $1 471 680; less $910 000 = $561 680."),
+ Q("106e","Book 4.06 Q4","Paid weekly instead, $1533 a week clears the same $910 000 loan in 620 weeks. Total interest under monthly payments was $561 680.",[M("(j) Interest with weekly payments",40460),M("(l) Interest saved",521220)],"1533 × 620 − 910 000 = $40 460; 561 680 − 40 460 = $521 220."),
+ Q("106f","Book 4.06 Q5","The graph shows a $400 000 loan over 20 years. Estimate the amount still owing.",[M("After 5 years",330000,15000),M("After 15 years",140000,15000)],"Read up from 5 and 15 years: about $330 000 and $140 000.",{g:G(21,450,1,50,"years",[{L:loan(400,0.05,20)}])}),
+ MC("106g","Book 4.06 Q5","For the same $400 000 loan, during which year does the amount owing fall to half ($200 000)?",["the 8th year","the 10th year","the 13th year","the 16th year"],2,"The curve crosses $200 000 at about 12.4 years, which is in the 13th year.",{g:G(21,450,1,50,"years",[{L:loan(400,0.05,20)}])}),
+ Q("106h","Book 4.06 Q6","A $300 000 loan is repaid monthly (15 years) or fortnightly (11 years).",[N("(a) Years saved by paying fortnightly",4,"years"),M("(c) Owing after 5 years, fortnightly (from the graph)",175000,15000)],"15 − 11 = 4 years. At 5 years the fortnightly curve is about $175 000.",{g:G(16,350,1,50,"years",[{L:loan(300,0.06,15),lab:"monthly",col:"#c4402f"},{L:loan(300,0.03,11),lab:"fortnightly",col:"#1c6fb8"}])}),
+ Q("106i","Book 4.06 Q7","The Hayes family borrow $600 000 and repay $3295 a month. The graph shows the term.",[N("(c) Term in years",30,"years",0.5),M("(e) Total interest (monthly payments for the whole term)",586200)],"360 months = 30 years; 3295 × 360 − 600 000 = $586 200.",{g:G(372,700,60,100,"months",[{L:loan(600,0.00432,360)}])}),
+ Q("106j","Book 4.06 Q7","After 180 months the Hayes pay an extra $10 000. The loan now ends after 354 months.",[M("(g) Total paid",1176430),M("(j) Money saved compared with $1 186 200",9770)],"3295 × 354 + 10 000 = $1 176 430; 1 186 200 − 1 176 430 = $9770."),
+ Q("106k","Book 4.06 Ex 14","A $48 700 loan: Option 1 pays $741.11 a fortnight for 78 payments; Option 2 pays $1360.70 a month for 44 payments.",[M("(c) Total with Option 1",57806.58),M("(d) Interest saved by Option 1",2064.22)],"741.11 × 78 = $57 806.58; 1360.70 × 44 = $59 870.80; difference $2064.22."),
+ MC("106l","Book 4.06 Ex 14","On that loan, fortnightly takes 78 fortnights and monthly 44 months. How much sooner is fortnightly paid off?",["8 months","3 years","1 year 4 months","34 months"],0,"78 fortnights = 3 years = 36 months; 44 − 36 = 8 months.")
+]},
+{sec:"4.01–4.06",nm:"Housewarming",room:"Roof",ds:"Boss round: the whole chapter",boss:true,qs:[
+ Q("201","Book HSC","Madison buys clothes for $207 on 18 July and pays in full on 31 July. Card: 18% p.a. compounded daily, no interest-free period, both days counted (nearest cent).",[M("Amount paid",208.43)],"14 days: 207 × (1 + 0.18/365)^14 = $208.43."),
+ Q("202","Book SkillCheck Q6","One row of a loan table: P = $870 000, interest rate 0.375% for the period, repayment $5624. Find the new balance P + I − R.",[M("New balance",867638.50)],"I = $3262.50, so 870 000 + 3262.50 − 5624 = $867 638.50."),
+ Q("203","Book TY Q2","$1250 for 4 months. Option 1: 1.5% per month flat. Option 2: $65 fee plus 1% per month.",[M("Total, Option 1",1325),M("Total, Option 2",1365),M("Saving with the cheaper one",40)],"1: 1250 + 75 = $1325. 2: 1250 + 50 + 65 = $1365. Saves $40."),
+ Q("204","Book TY Q3","Chantha repays $14 400 in total over 3 years at 6% p.a. flat. Find the principal (nearest cent).",[M("Principal",12203.39)],"1.18P = 14 400, so P = $12 203.39."),
+ Q("205","Book TY Q4","Thomas: $18 000 at 9% p.a. reducible, $420 a month. After 4 months the balance is $16 847.11. Find:",[M("(b) Principal paid off",1152.89),M("(d) Total of the 4 repayments",1680)],"18 000 − 16 847.11 = $1152.89; 4 × 420 = $1680."),
+ MC("206","Book TY Q6","Interest is charged at 19.65% p.a. compounded daily on $2135 for 21 days. The interest is:",["$19.98","$24.27","$412.65","$419.53"],1,"2135 × (1 + 0.1965/365)^21 − 2135 = $24.27."),
+ Q("207","Book TY Q7","Minjee's card: 0.0542% per day, paid on 5 November, no interest-free period. Days charged: 21, 16 and 8. Total interest (nearest cent)?",[M("Interest",6.89)],"3.7250 + 2.5687 + 0.5952 = $6.89.",{t:{h:["Date","Purchase","Amount ($)"],r:[["15 October","golf coaching","325.50"],["20 October","golf shoes","295.00"],["28 October","massage","137.00"]]}}),
+ Q("208","Book TY Q8","Tahlia saves $5000 a year for 10 years at 2.5% p.a.",[M("(a) Future value",56017),M("(b) Interest earned",6017)],"5000 × 11.2034 = $56 017; less $50 000 = $6017.",{t:FVT}),
+ Q("209","Book TY Q9","Irven invests $16 000 a quarter for 1 year at 3% p.a. compounded quarterly. Find the future value.",[M("Future value",64723.20)],"0.75%, 4 periods: 16 000 × 4.0452 = $64 723.20.",{t:fvt([0.5,0.75,1],[4,8])}),
+ Q("210","Book TY Q11","Greta receives $2000 a month for 9 months at 12% p.a. compounded monthly. What single amount is this worth now?",[M("Present value",17132)],"1%, 9 periods: 2000 × 8.5660 = $17 132.",{t:pvt([1,2,3],[8,9,10])}),
+ Q("211","Book TY Q12","Find the repayment on $13 500 repaid with 6 payments at 2% per period. Round up to the next cent.",[M("Repayment",2410.12)],"13 500 ÷ 5.6014 = 2410.11…, rounded up to $2410.12.",{t:pvt([1,2,6],[6,10])}),
+ Q("212","Book TY Q14","Month 2 of a loan: P = $349 562.00, interest rate 0.4% a month, repayment $1838. Find the interest A and new balance C (nearest cent).",[M("A",1398.25),M("C",349122.25)],"A = 349 562 × 0.004 = $1398.25; C = 349 562 + 1398.25 − 1838 = $349 122.25.")
+]}];
+
+/* ================= numbers ================= */
+function parseAns(s,unit){
+  s=String(s).trim().toLowerCase().replace(/[−–]/g,"-");
+  if(unit!=="%"&&/%/.test(s))return NaN;
+  s=s.replace(/^\$\s*/,"").replace(/\s*(per\s+\w+|a\s+(week|fortnight|month|quarter|year)|p\.a\.?)$/,"").replace(/\s*(days?|years?|months?|%|dollars?)$/,"").replace(/^\$/,"").trim();
+  if(!/^-?(\d{1,3}([ ,\u00a0\u2009]\d{3})+|\d*)(\.\d*)?$/.test(s)||!/\d/.test(s))return NaN;
+  return parseFloat(s.replace(/[ ,\u00a0\u2009]/g,""))}
+const within=(v,f)=>Math.abs(v-f.a)<=f.tol+1e-7;
+function checkFields(q,vals){
+  if(vals.some(v=>v.trim()===""))return{state:"blank"};
+  const v=vals.map((x,i)=>parseAns(x,q.f[i].u));
+  if(v.some(Number.isNaN))return{state:"bad"};
+  const marks=q.f.map((f,i)=>within(v[i],f));
+  return{state:marks.every(Boolean)?"ok":"wrong",marks}}
+function money(a){const s=Number.isInteger(a)?String(a):a.toFixed(2);const[i,d]=s.split(".");return"$"+i.replace(/\B(?=(\d{3})+(?!\d))/g,i.length>4?" ":"")+(d?"."+d:"")}
+const showF=f=>f.u==="$"?money(f.a):f.a+(f.u==="%"?"%":f.u?" "+f.u:"");
+
+/* ================= tables and loan graphs ================= */
+const fvf=(r,n)=>(Math.pow(1+r,n)-1)/r, pvf=(r,n)=>(1-Math.pow(1+r,-n))/r;
+function tableHTML(t){if(!t)return"";
+  if(t.ann){const f=t.ann==="fv"?fvf:pvf;
+    return`<div class="tcap">${t.ann==="fv"?"Future":"Present"} value of $1 invested each period</div><table class="ann"><tr><th>Periods n</th>${t.rates.map(r=>`<th>${r}%</th>`).join("")}</tr>${t.ns.map(n=>`<tr><td class="rk">${n}</td>${t.rates.map(r=>`<td>${f(r/100,n).toFixed(4)}</td>`).join("")}</tr>`).join("")}</table>`}
+  return`<table><tr>${t.h.map(h=>`<th>${h}</th>`).join("")}</tr>${t.r.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`}
+function owing(L,x){const a=Math.pow(1+L.r,L.n);return L.P*(a-Math.pow(1+L.r,x))/(a-1)}
+function graphSVG(g){const W=760,H=320,x0=70,y0=276,w=664,h=258,X=x=>x0+x/g.xmax*w,Y=y=>y0-y/g.ymax*h;let s="";
+  const mx=g.xl==="years"?1:g.xs/(g.xs===60?5:3),my=g.ys/(g.ys===50?1:2);
+  for(let x=0;x<=g.xmax+1e-9;x+=mx)s+=`<line x1="${X(x)}" y1="${y0}" x2="${X(x)}" y2="${y0-h}" stroke="#eadfce"/>`;
+  for(let y=0;y<=g.ymax+1e-9;y+=my)s+=`<line x1="${x0}" y1="${Y(y)}" x2="${x0+w}" y2="${Y(y)}" stroke="#eadfce"/>`;
+  for(let x=0;x<=g.xmax+1e-9;x+=g.xs)s+=`<line x1="${X(x)}" y1="${y0}" x2="${X(x)}" y2="${y0-h}" stroke="#cdb99d"/><text x="${X(x)}" y="${y0+17}" text-anchor="middle">${x}</text>`;
+  for(let y=0;y<=g.ymax+1e-9;y+=g.ys)s+=`<line x1="${x0}" y1="${Y(y)}" x2="${x0+w}" y2="${Y(y)}" stroke="#cdb99d"/><text x="${x0-8}" y="${Y(y)+5}" text-anchor="end">${y}</text>`;
+  s+=`<path d="M${x0} ${y0-h}V${y0}H${x0+w}" fill="none" stroke="#33291f" stroke-width="2"/><text x="${x0+w/2}" y="${H-6}" text-anchor="middle" font-weight="700">Time (${g.xl})</text><text x="16" y="${y0-h/2}" text-anchor="middle" font-weight="700" transform="rotate(-90 16 ${y0-h/2})">Owing ($ thousands)</text>`;
+  g.curves.forEach((c,k)=>{const col=c.col||"#1c6fb8";let d="";for(let i=0;i<=120;i++){const x=c.L.n*i/120;d+=(i?"L":"M")+X(x).toFixed(1)+" "+Y(Math.max(0,owing(c.L,x))).toFixed(1)}
+    s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="3.5"/>`;
+    if(c.lab)s+=`<line x1="${x0+w-150}" y1="${34+k*22}" x2="${x0+w-118}" y2="${34+k*22}" stroke="${col}" stroke-width="4"/><text x="${x0+w-110}" y="${39+k*22}" font-weight="700">${c.lab}</text>`});
+  return`<svg class="graph" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-size="13" fill="#33291f" style="background:#fff;border:1px solid #b99a78;border-radius:6px">${s}</svg>`}
+
+/* ================= room art (320 x 220) ================= */
+const R=(x,y,w,h,f,rx,ex)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||0}" fill="${f}" ${ex||""}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const P=(d,f,s,w)=>`<path d="${d}" fill="${f||"none"}" ${s?`stroke="${s}" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round"`:""}/>`;
+const lamp=(x,y)=>R(x-2,y,4,46,"#6b5138")+P(`M${x-17} ${y+2}L${x-10} ${y-20}H${x+10}L${x+17} ${y+2}Z`,"#f7d774")+R(x-12,y+45,24,4,"#6b5138",2);
+const plant=(x,y)=>P(`M${x} ${y}q-22-20-14-40q14 12 14 30q2-30 14-42q10 24-10 44q18-22 26-16q-6 18-26 22`,"#4f8f4a")+P(`M${x-13} ${y}h26l-4 22h-18z`,"#b9603a");
+const win=(x,y,w,h)=>R(x,y,w,h,"#bfe4f5",3,'stroke="#fff" stroke-width="5"')+P(`M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}`,null,"#fff",3);
+const frame=(x,y,col)=>R(x,y,46,34,"#fff",2,'stroke="#8a5a33" stroke-width="4"')+P(`M${x+5} ${y+28}l12-14l9 8l8-11l8 17z`,col)+C(x+34,y+9,4,"#f2b63c");
+const rug=(x,y,a,b)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="13" fill="${b}"/><ellipse cx="${x}" cy="${y}" rx="${a-14}" ry="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>`;
+const ROOMS=[
+ {wall:"#f6dfc0",floor:"#b8865a",it:[rug(150,196,100,"#c4562c"),R(70,132,130,30,"#3d6f8e",10)+R(62,152,146,32,"#4a86a8",9)+R(58,144,18,40,"#3d6f8e",8)+R(194,144,18,40,"#3d6f8e",8),win(24,30,72,64),lamp(262,140),frame(146,48,"#4f8f4a"),R(226,150,70,36,"#8a5a33",3)+R(232,112,58,38,"#222",4)+R(236,116,50,30,"#5aa7d0"),R(104,190,78,7,"#8a5a33",3)+R(112,196,6,14,"#8a5a33")+R(168,196,6,14,"#8a5a33")+C(132,185,5,"#fff"),plant(40,164)]},
+ {wall:"#e3efe2",floor:"#c9a06d",it:[R(14,130,190,58,"#f7f3ea",3)+R(12,124,194,9,"#7d5b40",2)+P("M76 134v52M140 134v52",null,"#c9bda8"),R(140,134,58,52,"#555",3)+R(147,148,44,30,"#8fb7c9",3)+C(152,140,3,"#f7d774")+C(166,140,3,"#f7d774"),R(236,62,60,128,"#dfe6ea",6,'stroke="#8e9aa3" stroke-width="2"')+P("M236 110h60M245 80v18M245 122v28",null,"#8e9aa3",3),P("M50 124v-18h20v8",null,"#7b8790",5)+R(36,124,44,5,"#9aa7b0"),R(18,32,178,48,"#5f8f7a",3)+P("M78 36v40M136 36v40M70 62v8M86 62v8M144 62v8",null,"#f3f0e8",3),R(96,102,26,22,"#c4562c",7)+P("M122 108l10-6M100 102q9-14 18 0",null,"#8a3718",3),R(96,190,120,7,"#8a5a33",2)+R(104,196,7,20,"#8a5a33")+R(200,196,7,20,"#8a5a33"),P("M118 0v26",null,"#444")+P("M102 40q16-26 32 0z","#e8a33c")+P("M142 180q18 18 36 0z","#3d6f8e")+C(152,178,6,"#f2b63c")+C(164,176,6,"#d9493a")]},
+ {wall:"#d9edf2",floor:"#9fb7bd",it:[P("M0 60h320M0 100h320M0 140h320M40 20v160M80 20v160M120 20v160M160 20v160M200 20v160M240 20v160M280 20v160",null,"#c2dde5",2),P("M150 140h150v22q-4 26-30 28h-90q-26-2-30-28z","#fff","#8fa9b3",3)+R(144,134,162,9,"#fff",4,'stroke="#8fa9b3" stroke-width="2"')+P("M164 190l-6 12M286 190l6 12",null,"#8fa9b3",5),R(34,132,66,14,"#fff",6,'stroke="#8fa9b3" stroke-width="2"')+R(44,146,46,44,"#8a5a33",3)+P("M67 132v-14h12v6",null,"#7b8790",4),R(38,46,58,62,"#bfe4f5",26,'stroke="#c99a6b" stroke-width="5"')+P("M52 66l14-10",null,"#fff",4),R(112,128,24,38,"#fff",4,'stroke="#8fa9b3" stroke-width="2"')+P("M108 164h34q-2 22-17 22t-17-22z","#fff","#8fa9b3",2)+R(116,184,18,14,"#fff"),P("M222 74h56",null,"#8e9aa3",4)+R(234,74,34,44,"#e87b5c",3)+P("M234 106h34",null,"#fff",3),P("M296 134V40q-2-14-28-12",null,"#7b8790",5)+P("M254 30h24l-4 10h-16z","#7b8790")+P("M258 48v10M266 48v16M274 48v10",null,"#5aa7d0",2),C(208,128,9,"#ffd23f")+C(216,118,7,"#ffd23f")+P("M222 118l8 2l-7 3z","#e8761c")]},
+ {wall:"#eadcf0",floor:"#a97f5e",it:[R(30,110,14,80,"#7a4a2b",4)+R(40,152,156,32,"#fff",6)+R(192,140,10,50,"#7a4a2b",3)+R(42,182,8,14,"#7a4a2b")+R(184,182,8,14,"#7a4a2b"),R(48,138,44,18,"#fff",8,'stroke="#b9a7c4" stroke-width="2"')+P("M92 150h102v24h-102z","#7a62a8")+P("M92 150h102v8h-102z","#9a84c4"),R(238,54,66,136,"#8a5a33",3)+P("M271 58v128M265 118v14M277 118v14",null,"#f0d7b5",3),R(206,158,28,32,"#8a5a33",3)+C(220,168,2.5,"#f0d7b5"),P("M220 158v-16",null,"#6b5138",3)+P("M208 144l5-18h14l5 18z","#f7d774"),frame(96,56,"#7a62a8"),rug(130,202,88,"#9a84c4"),C(114,128,10,"#c2874a")+C(114,142,11,"#c2874a")+C(106,120,4,"#c2874a")+C(122,120,4,"#c2874a")+C(111,127,1.5,"#222")+C(118,127,1.5,"#222")]},
+ {wall:"#dfe8d4",floor:"#96704e",it:[R(30,142,150,9,"#7a4a2b",2)+R(38,150,8,44,"#7a4a2b")+R(166,150,8,44,"#7a4a2b"),R(98,152,44,10,"#44515c",4)+R(134,116,9,44,"#44515c",4)+P("M118 162v24M104 194h30",null,"#44515c",4),R(68,104,56,34,"#222",4)+R(72,108,48,26,"#7fd0e8")+R(92,138,9,5,"#222"),R(214,48,84,144,"#8a5a33",3)+R(220,54,72,40,"#f1e3cb")+R(220,100,72,40,"#f1e3cb")+R(220,146,72,40,"#f1e3cb"),[0,1,2].map(r=>[0,1,2,3,4,5].map(i=>R(223+i*11,62+r*46+(i%3)*3,8,32-(i%3)*3,["#c4562c","#3d6f8e","#e8a33c","#4f8f4a","#7a62a8","#8a3718"][(i+r*2)%6])).join("")).join(""),C(120,50,22,"#fff")+P("M120 50v-14M120 50l10 6",null,"#33291f",3),P("M38 142l12-34l20-8",null,"#44515c",4)+P("M62 92l20 6l-10 14z","#e8a33c"),C(160,122,15,"#5aa7d0")+P("M153 114q10 2 6 10q10 2 8 9","none","#4f8f4a",4)+P("M160 137v6M150 143h20",null,"#7a4a2b",3)]},
+ {wall:"#d6e6f7",floor:"#c59a68",it:[R(20,70,8,124,"#8a5a33")+R(128,70,8,124,"#8a5a33")+R(24,112,108,16,"#d9493a",4)+R(24,162,108,18,"#3d8a5a",4)+R(30,104,30,10,"#fff",4)+R(30,154,30,10,"#fff",4),R(236,154,66,38,"#e8a33c",5)+R(232,148,74,10,"#c4562c",4)+C(269,174,6,"#fff"),C(204,186,15,"#d9493a")+P("M189 186h30M204 171q-10 15 0 30",null,"#fff",2),P("M170 0v30M140 30h60M140 30v18M170 30v30M200 30v18",null,"#6b5138")+C(140,54,8,"#f2b63c")+C(170,66,8,"#5aa7d0")+C(200,54,8,"#d9493a"),R(232,36,56,72,"#1f3a5f",3)+P("M260 48q12 16 8 34h-16q-4-18 8-34z","#fff")+P("M252 82l-7 12h11M268 82l7 12h-11","#d9493a")+P("M255 94l5 10l5-10z","#f2b63c"),R(150,174,18,18,"#3d6f8e")+R(170,174,18,18,"#e8a33c")+R(160,156,18,18,"#4f8f4a"),rug(186,204,80,"#5aa7d0"),P("M66 30l20 22l-20 26l-20-26z","#e8761c","#8a3718")+P("M66 78q10 12-2 22t4 18",null,"#8a3718")]}
+];
+/* k of 8 furniture pieces; 0 pieces = blueprint */
+function roomArt(i,k){const r=ROOMS[i];
+  if(!k)return R(0,0,320,220,"#2f5d8a")+P(Array.from({length:15},(_,j)=>`M${j*22} 0v220`).join("")+Array.from({length:10},(_,j)=>`M0 ${j*22}h320`).join(""),null,"#4a7aa8",1)+R(36,44,248,132,"none",0,'stroke="#dcecff" stroke-width="2" stroke-dasharray="9 7"')+`<text x="160" y="118" text-anchor="middle" font-size="22" font-weight="700" fill="#dcecff">BLUEPRINT</text>`;
+  let s=R(0,0,320,220,r.wall)+R(0,184,320,36,r.floor)+R(0,182,320,5,"#8b5e3c");
+  const order=i===2?[0,1,2,3,4,5,6,7]:[...Array(8).keys()];
+  order.filter(j=>j<k).sort((a,b)=>zi(i,a)-zi(i,b)).forEach(j=>s+=`<g class="item">${r.it[j]}</g>`);return s}
+/* drawing order: rugs first so furniture stands on them */
+const zi=(i,j)=>(i===0&&j===0)||(i===2&&j===0)||(i===3&&j===6)||(i===5&&j===6)?-1:j;
+
+/* ================= state, sound ================= */
+const NM=MISSIONS.length,BOSS=NM-1,KEY="dreamhome12ch4";
+const S={res:MISSIONS.map(()=>({})),sound:false};
+const pts=s=>s==="first"?100:s==="later"?50:0;
+const mscore=i=>Object.values(S.res[i]).reduce((a,s)=>a+pts(s),0);
+const mmax=i=>MISSIONS[i].qs.length*100;
+const total=()=>MISSIONS.reduce((a,_,i)=>a+mscore(i),0);
+const stars=i=>{const s=mscore(i),m=mmax(i);return s>=.9*m?3:s>=.6*m?2:s>0?1:0};
+const right=i=>Object.values(S.res[i]).filter(s=>s!=="missed").length;
+const pieces=i=>Math.ceil(8*right(i)/MISSIONS[i].qs.length);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S.res))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(o))S.res=MISSIONS.map((m,i)=>o[i]&&typeof o[i]==="object"?o[i]:{})}catch(e){}}
+let AC=null;
+function tone(f,d,type,when){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={click:()=>tone(520,.06),good:()=>[523,659,784].forEach((f,i)=>tone(f,.2,"triangle",i*.09)),bad:()=>{tone(220,.2,"square");tone(165,.3,"square",.15)},win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.25,"triangle",i*.11))};
+
+const nice=s=>s.replace(/(\d) (?=\d{3})/g,"$1\u00a0").replace(/\^(\d+)/g,"<sup>$1</sup>");
+/* ================= screens ================= */
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function updScore(){$("score").textContent="Home fund $"+total()}
+const star=(x,y,on,r)=>{let d="";for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.45:r;d+=(k?"L":"M")+(x+q*Math.cos(a)).toFixed(1)+" "+(y+q*Math.sin(a)).toFixed(1)}return P(d+"Z",on?"#f2b63c":"#fff","#8a5a33",1.5)};
+const starRow=(i,x,y,r)=>[0,1,2].map(k=>star(x+k*r*2.3,y,k<stars(i),r)).join("");
+/* whole house: roof + 2 floors of 3 rooms */
+const SLOT=[[0,1],[1,1],[2,1],[0,0],[1,0],[2,0]];  /* room i -> column, floor (0 top) */
+function houseSVG(mode){let s="";const x0=40,y0=188,w=296,h=232;
+  const roofDone=mode==="full"?1:right(BOSS)/MISSIONS[BOSS].qs.length;
+  s+=R(0,y0+2*h+18,980,60,"#7fab55")+R(x0+750,26,46,120,"#a8553a",3)+(roofDone>=1?C(x0+778,12,11,"#fff")+C(x0+800,2,14,"#fff"):"");
+  let roof=`M${x0-30} ${y0}L${x0+444} 22L${x0+918} ${y0}Z`;
+  s+=`<g class="room" data-i="${BOSS}">`+P(roof,"#f4ead6","#8a5a33",3);
+  if(roofDone>0){const top=y0-(y0-22)*roofDone;s+=`<clipPath id="rc${mode||""}"><rect x="0" y="${top}" width="980" height="${y0-top}"/></clipPath><g clip-path="url(#rc${mode||""})"><clipPath id="rt${mode||""}"><path d="${roof}"/></clipPath><g clip-path="url(#rt${mode||""})">`+P(roof,"#b5482f");
+    for(let y=y0-18;y>20;y-=18)s+=P(`M0 ${y}H980`,null,"#8f3420",2);s+=`</g></g>`}
+  s+=P(roof,"none","#5b341c",6).replace('fill="none"','fill="none" class="hl"');
+  s+=R(x0+304,96,280,70,"#fffaf0",10,'stroke="#8a5a33" stroke-width="3"')+`<text x="${x0+444}" y="123" text-anchor="middle" font-size="20" font-weight="700" fill="#7a4a2b">Housewarming (boss)</text><text x="${x0+444}" y="144" text-anchor="middle" font-size="14" fill="#7a4a2b">4.01–4.06 · ${mscore(BOSS)} / ${mmax(BOSS)}</text>`+starRow(BOSS,x0+426,156,7)+`</g>`;
+  ROOMS.forEach((r,i)=>{const[c,f]=SLOT[i],x=x0+c*w,y=y0+f*h,m=MISSIONS[i];
+    s+=`<g class="room" data-i="${i}"><svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 320 251" preserveAspectRatio="none">${roomArt(i,mode==="full"?8:pieces(i))}${R(0,220,320,31,"#fffaf0")}<text x="8" y="241" font-size="15" font-weight="700" fill="#4a3320">${m.sec} ${m.room}</text>${mode==="full"?"":starRow(i,268,235,7)}</svg>`+R(x,y,w,h,"none",0,'class="hl" stroke="#5b341c" stroke-width="5"')+`</g>`});
+  return s}
+function showMap(){show("map");$("house").innerHTML=houseSVG();
+  $("mapstat").innerHTML=`<b>Rooms finished:</b> ${MISSIONS.filter((m,i)=>i<BOSS&&Object.keys(S.res[i]).length===m.qs.length).length} of 6<br><b>Home fund:</b> $${total()}`;
+  $("house").querySelectorAll(".room").forEach(g=>g.onclick=()=>{SFX.click();startMission(+g.dataset.i)})}
+
+/* ================= play ================= */
+let CUR={m:0,i:0,run:{},done:false,tries:0};
+function startMission(m){show("play");CUR={m,i:0,run:{}};const M_=MISSIONS[m];
+  $("mname").textContent=(m===BOSS?"":M_.sec+" · ")+M_.nm;$("mds").textContent=(m===BOSS?M_.ds:M_.room+" · "+M_.ds);renderQ()}
+function drawSide(){const m=CUR.m,ms=MISSIONS[m];
+  if(m===BOSS){const f=Object.values(CUR.run).filter(s=>s!=="missed").length/ms.qs.length,top=170-130*f;
+    $("roomview").innerHTML=R(0,0,320,220,"#bfe4f5")+R(52,158,216,62,"#f6dfc0")+R(142,176,36,44,"#8a5a33")+win(74,172,40,30)+win(206,172,40,30)+P("M30 170L160 40L290 170Z","#f4ead6","#8a5a33",3)+`<clipPath id="bc"><rect x="0" y="${top}" width="320" height="${170-top}"/></clipPath><g clip-path="url(#bc)"><clipPath id="bt"><path d="M30 170L160 40L290 170Z"/></clipPath><g clip-path="url(#bt)">${P("M30 170L160 40L290 170Z","#b5482f")}${P("M0 154H320M0 138H320M0 122H320M0 106H320M0 90H320M0 74H320M0 58H320",null,"#8f3420",2)}</g></g>`+P("M30 170L160 40L290 170Z","none","#5b341c",4)}
+  else{const k=Math.ceil(8*Object.values(CUR.run).filter(s=>s!=="missed").length/ms.qs.length);$("roomview").innerHTML=roomArt(m,k)}
+  $("dots").innerHTML=ms.qs.map((q,i)=>`<div class="dot ${CUR.run[i]||""} ${i===CUR.i?"cur":""}" data-i="${i}">${i+1}</div>`).join("");
+  $("dots").querySelectorAll(".dot").forEach(d=>d.onclick=()=>{CUR.i=+d.dataset.i;renderQ()});
+  $("tip").innerHTML=m===BOSS?"Each right answer lays more roof tiles. <b>One try</b> per question: right = $100.":"Each right answer adds to your room. Right first time = <b>$100</b>, second try = <b>$50</b>. Type money like 1250.50 or $1 250.50."}
+function finishQ(status){const{m,i}=CUR;CUR.done=true;CUR.run[i]=status;
+  /* the home fund keeps the best result for each question */
+  if(S.res[m][i]===undefined||pts(status)>pts(S.res[m][i])){S.res[m][i]=status;save()}
+  updScore();drawSide();
+  $("panel").querySelectorAll("input,.opt").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+  const n=$("nxt");n.style.display="";n.focus({preventScroll:true})}
+function feedback(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{$("panel").scrollTop=$("panel").scrollHeight}catch(e){}}
+function next(){SFX.click();const n=MISSIONS[CUR.m].qs.length;
+  for(let k=1;k<=n;k++){const j=(CUR.i+k)%n;if(CUR.run[j]===undefined){CUR.i=j;renderQ();return}}
+  endMission()}
+function renderQ(){const{m,i}=CUR,ms=MISSIONS[m],q=ms.qs[i];CUR.done=false;CUR.tries=0;
+  const rounded=q.f&&q.f.some(f=>f.u==="$")&&!/nearest|round/i.test(q.q+q.f.map(f=>f.l).join(""));
+  let body=(q.g?graphSVG(q.g):"")+tableHTML(q.t)+tableHTML(q.t2);
+  if(q.o)body+=`<div id="opts"></div>`;
+  else body+=q.f.map((f,k)=>`<div class="fl"><label for="f${k}">${f.l}</label><span class="un">${f.u==="$"?"$":""}</span><input class="bx" id="f${k}" data-i="${k}" autocomplete="off" spellcheck="false" inputmode="decimal"><span class="suf">${f.u==="$"?"":f.u}</span></div>`).join("")
+    +(rounded?`<div class="tcap">Give money to the nearest cent where it is not exact.</div>`:"")+(q.g?`<div class="tcap">Graph readings: a close estimate is accepted.</div>`:"");
+  $("panel").innerHTML=`<div class="hd"><span>Question ${i+1} of ${ms.qs.length}</span><span class="tag">${q.src}</span></div><div class="q">${nice(q.q)}</div>${body}
+    <div class="fb" id="fbk"></div><div class="row">${q.f?`<button class="btn" id="chk">Check</button>`:""}<button class="btn" id="nxt" style="display:none">Next</button></div>`;
+  $("panel").scrollTop=0;drawSide();$("nxt").onclick=next;
+  if(q.o){q.o.forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;$("opts").appendChild(b);
+      b.onclick=()=>{if(CUR.done)return;const ok=j===q.a;b.classList.add(ok?"right":"wrong");$("opts").children[q.a].classList.add("right");
+        (ok?SFX.good:SFX.bad)();feedback(ok?"good":"bad",(ok?"<b>Built!</b> ":"<b>Not this one.</b> ")+nice(q.w));finishQ(ok?"first":"missed")}});return}
+  $("chk").onclick=check;$("f0").focus({preventScroll:true})}
+function check(){if(CUR.done)return;const q=MISSIONS[CUR.m].qs[CUR.i],boxes=[...$("panel").querySelectorAll(".bx")];
+  const r=checkFields(q,boxes.map(b=>b.value));
+  if(r.state==="blank"){feedback("info","Fill in every box first.");return}
+  if(r.state==="bad"){feedback("info","Type a number, such as 1250, $1 250.50 or 8.5.");return}
+  CUR.tries++;boxes.forEach((b,k)=>b.className="bx "+(r.marks[k]?"good":"bad"));
+  if(r.state==="ok"){SFX.good();feedback("good","<b>Built!</b> "+nice(q.w));finishQ(CUR.tries===1?"first":"later");return}
+  SFX.bad();
+  if(CUR.m!==BOSS&&CUR.tries<2){feedback("bad","<b>Not yet.</b> Fix the red box"+(r.marks.filter(x=>!x).length>1?"es":"")+" and check again. One more try.");return}
+  feedback("info",`<b>Answer:</b> ${q.f.map(f=>f.l+": "+nice(showF(f))).join("; ")}.<br>${nice(q.w)}`);finishQ("missed")}
+function endMission(){const{m}=CUR,ms=MISSIONS[m],v=Object.values(CUR.run),sc=v.reduce((a,s)=>a+pts(s),0);SFX.win();CUR.done=true;
+  drawSide();
+  $("panel").innerHTML=`<div class="hd"><span>${m===BOSS?"The roof is on":ms.room+" finished"}</span><span class="tag">${ms.sec}</span></div>
+    <div class="q">This build earned <b id="runscore" style="font-size:34px;color:#c4562c">$${sc}</b> of $${mmax(m)}.<br>Right first time: ${v.filter(s=>s==="first").length} · second try: ${v.filter(s=>s==="later").length} · missed: ${v.filter(s=>s==="missed").length}<br>Best for this ${m===BOSS?"round":"room"}: $${mscore(m)}</div>
+    <svg width="160" height="50">${starRow(m,30,25,20)}</svg>
+    <div class="row">${m<BOSS?`<button class="btn" id="nx">${m===BOSS-1?"On to the Housewarming":"Next room"}</button>`:`<button class="btn" id="nx">Home report</button>`}<button class="btn alt" id="rp">Build again</button><button class="btn alt" id="mp">House plan</button></div>`;
+  $("nx").onclick=()=>{SFX.click();m<BOSS?startMission(m+1):showReport()};$("rp").onclick=()=>{SFX.click();startMission(m)};$("mp").onclick=()=>{SFX.click();showMap()}}
+
+/* ================= report ================= */
+function showReport(){show("report");const t=total(),mx=MISSIONS.reduce((a,_,i)=>a+mmax(i),0);
+  const rank=t>=.9*mx?"Master Builder":t>=.7*mx?"Home Owner":t>=.45*mx?"Renovator":t>0?"Apprentice":"Block of land";
+  const rows=MISSIONS.map((m,i)=>`<tr><td style="text-align:left">${m.sec} ${m.room} (${m.nm})</td><td>$${mscore(i)} / $${mmax(i)}</td><td><svg width="70" height="18">${starRow(i,11,9,8)}</svg></td></tr>`).join("");
+  const rev=[];MISSIONS.forEach((m,i)=>m.qs.forEach((q,k)=>{const s=S.res[i][k];if(s&&s!=="first")rev.push(`${q.src} (${m.room}, question ${k+1}): ${s==="missed"?"missed":"needed a second try"}`)}));
+  $("rbox").innerHTML=`<h3>Home report</h3><table><tr><th>Room</th><th>Home fund</th><th>Stars</th></tr>${rows}<tr><th>Total</th><th id="rtotal">$${t} / $${mx}</th><th></th></tr></table>
+    <div class="rank">Rank: ${rank}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join("<br>"):"Nothing yet."}</div>
+    <div class="row"><button class="btn" id="rmap">House plan</button><button class="btn alt" id="rreset">Start a new house</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};
+  $("rreset").onclick=()=>{const b=$("rreset");if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Click again to erase all progress";return}
+    S.res=MISSIONS.map(()=>({}));save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();load();updScore();
+$("tart").innerHTML=`<g transform="translate(0,70) scale(.57)">${houseSVG("full")}</g>`;
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||!$("play").classList.contains("on"))return;
+  if(e.target.tagName==="BUTTON"&&e.target.id!=="nxt"&&e.target.id!=="chk")return;
+  e.preventDefault();if(e.repeat)return;const n=$("nxt"),c=$("chk");if(n&&n.style.display!=="none")n.click();else if(c&&!CUR.done)c.click()});
+$("start").onclick=()=>{SFX.click();showMap()};$("tomap").onclick=()=>{SFX.click();showMap()};$("torep").onclick=()=>{SFX.click();showReport()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+window.DH={MISSIONS,S,CUR:()=>CUR,startMission,showMap,showReport,parseAns,checkFields,fvf,pvf,owing,mscore,total,go:(m,i)=>{startMission(m);CUR.i=i;renderQ()}};
+</script>
+</body>
+</html>

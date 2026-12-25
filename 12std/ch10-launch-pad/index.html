@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Pad · Chapter 10 Non-linear relationships</title>
+<meta name="claude:search" content="A space-launch maths game for Chapter 10 Non-linear relationships, Year 12 Mathematics Standard 2: quadratic functions, maximum and minimum, exponential growth and decay, reciprocal functions and inverse variation.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#070d1f;overflow:hidden;font-family:"Trebuchet MS",Verdana,Arial,sans-serif;color:#203040;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;background:linear-gradient(#0b1330,#1b2556 62%,#3b2a63);border-radius:10px}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 18px;gap:12px;background:#101b3c;color:#fff}
+#top .logo{font-weight:900;font-size:24px;letter-spacing:3px;color:#ffd166}
+#top .sub{font-size:15px;color:#c8d6ff}
+#top .grow{flex:1}
+#score{font-size:18px;font-weight:700;color:#ffd166;margin-right:8px}
+.tbtn{background:#2c4384;border:1px solid #7f97e0;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#c8d6ff;background:#101b3c;display:flex;align-items:center;padding:0 18px}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+.big{display:inline-block;font:inherit;font-size:24px;font-weight:700;padding:14px 46px;border-radius:40px;border:3px solid #fff;cursor:pointer;color:#fff;background:#e4572e;box-shadow:0 5px 0 #9c3a1c}
+#title .box{position:absolute;left:190px;top:34px;width:900px;text-align:center}
+#title h1{font-size:92px;letter-spacing:8px;color:#fff;text-shadow:0 6px 0 #e4572e,0 0 30px #7f97e0}
+#title h2{font-size:21px;color:#ffd166;margin-top:12px}
+#title p{font-size:20px;line-height:1.55;margin:14px auto 22px;max-width:780px;background:#fffdf5e8;border-radius:14px;padding:14px 22px}
+#title svg{position:absolute;left:0;bottom:0}
+#map h3{position:absolute;left:0;top:12px;width:1280px;text-align:center;font-size:30px;color:#fff}
+#map .hint{position:absolute;left:0;top:52px;width:1280px;text-align:center;font-size:17px;color:#c8d6ff}
+#map>svg{position:absolute;left:0;top:0}
+.card{position:absolute;width:270px;height:234px;border-radius:16px;background:#fffdf5;border:4px solid var(--c);text-align:center;cursor:pointer;padding:8px;box-shadow:0 7px 0 #0002;transition:transform .15s;font:inherit;color:inherit}
+.card:hover{transform:translateY(-5px)}
+.card .sc{display:inline-block;background:#3a4fb0;color:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #3a4fb0;border-radius:6px;font-weight:700;font-size:15px;padding:2px 12px;margin-top:4px}
+.card .nm{font-size:20px;font-weight:700;margin-top:10px;line-height:1.2;height:50px;display:flex;align-items:center;justify-content:center}
+.card .ds{font-size:14px;color:#566;height:36px;line-height:1.25}
+.card svg{display:block;margin:0 auto}
+.card .st{font-size:24px;color:#e8a100;letter-spacing:4px}
+#torep{position:absolute;left:545px;top:664px;width:190px}
+#view{position:absolute;left:16px;top:12px;width:764px;height:506px;border-radius:14px;overflow:hidden;background:#0d1b36;border:3px solid #7f97e0}
+#road{position:absolute;left:16px;top:528px;width:764px;height:176px;border-radius:14px;overflow:hidden;border:3px solid #7f97e0;background:#0b1330}
+#panel{position:absolute;left:794px;top:12px;width:470px;height:692px;border-radius:14px;background:#fffdf5;border:3px solid #101b3c;padding:14px 18px;overflow-y:auto}
+#panel h4{font-size:15px;color:#3b55a8;text-transform:uppercase;letter-spacing:1px}
+#panel .tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;background:#3a4fb0;border-radius:6px;padding:2px 9px}
+#panel .q{font-size:19px;line-height:1.45;margin:9px 0 10px}
+.tpl{font-size:19px;line-height:2.3;margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:#fdf0d0;border:2px dashed #c98f2c}
+.bx{width:104px;font:inherit;font-size:19px;padding:4px 6px;border-radius:7px;border:2px solid #56708a;background:#fff;color:#123;text-align:center;vertical-align:middle}
+sup .bx{width:56px;font-size:16px}
+.sl{font:inherit;font-size:18px;padding:3px;border-radius:7px;border:2px solid #56708a;background:#fff;color:#123}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:17px;font-weight:700;padding:10px 18px;border-radius:9px;border:0;cursor:pointer;background:#e4572e;color:#fff}
+.btn.alt{background:#2c4384}
+.fb{margin-top:10px;font-size:16px;line-height:1.45;padding:9px 12px;border-radius:9px;display:none}
+.fb.on{display:block}
+.fb.good{background:#dff5e4;border:2px solid #2e9e57}
+.fb.bad{background:#fde2dc;border:2px solid #d0442a}
+.fb.info{background:#fdf0d0;border:2px solid #c98f2c}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:18px;padding:10px 14px;margin:6px 0;border-radius:9px;border:2px solid #56708a;background:#fff;color:#123;cursor:pointer}
+.opt:hover{background:#e6f2fa}
+.opt.right{background:#dff5e4;border-color:#2e9e57}
+.opt.wrong{background:#fde2dc;border-color:#d0442a}
+table.bk{border-collapse:collapse;margin:0 auto;font-size:20px;background:#fff}
+table.bk caption{font-weight:700;font-size:22px;padding:8px}
+table.bk th,table.bk td{border:2px solid #56708a;padding:9px 14px;text-align:center}
+table.bk th{background:#cfe8f5}
+.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:12px}
+#view svg{display:block}
+#report .box{position:absolute;left:220px;top:10px;width:840px;padding:14px 30px;border-radius:16px;background:#fffdf5;border:3px solid #101b3c;height:696px}
+#report h3{font-size:28px}
+#report table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+#report td,#report th{padding:3px 6px;border-bottom:1px solid #ccd;text-align:left}
+#report .rank{font-size:21px;color:#3a4fb0;margin-top:8px;font-weight:700}
+#report .rev{margin-top:6px;font-size:13.5px;line-height:1.4;height:130px;overflow-y:auto}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.bob{animation:bob .5s infinite}
+#rk{transition:transform 1.2s ease-in-out}
+@keyframes flick{50%{opacity:.55}}
+.flame{animation:flick .25s infinite}
+.center table.bk{color:#203040}
+.center table.bk caption{color:#fff}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div id="top"><div class="logo">LAUNCH PAD</div><div class="sub">Chapter 10 · Non-linear relationships</div><div class="grow"></div>
+  <div id="score">Points 0</div><button class="tbtn" id="snd" aria-pressed="false">Sound: off</button><button class="tbtn" id="tomap">Star chart</button></div>
+<div class="screen on" id="title"></div>
+<div class="screen" id="map"></div>
+<div class="screen" id="play"><div id="view"></div><div id="road"></div><div id="panel"></div></div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 12 Mathematics Standard 2</div>
+</div></div>
+<script>
+"use strict";
+/* ================= LAUNCH PAD DATA: Chapter 10 Non-linear relationships ================= */
+/* templates use [i] for boxes and {s0:a|b} for menus; graphs are drawn from functions */
+const tpl=(tag,q,t,ans,show,w,ex)=>Object.assign({k:"tpl",tag,q,t,ans,show,w},ex||{});
+const mc=(tag,q,o,a,w,ex)=>Object.assign({k:"mc",tag,q,o,a,w},ex||{});
+const tb=(head,rows,cap)=>`<table class="bk">${cap?`<caption>${cap}</caption>`:""}<tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const sup=s=>`<sup>${s}</sup>`;
+/* graph: x,y ranges, grid steps, curves [fn, from, to, colour, dashed, name], points [x,y,label,dx,dy] */
+const G=(x,y,xs,ys,f,ex)=>Object.assign({x,y,xs,ys,f},ex||{});
+const hyp=(k,L,c)=>[[x=>k/x,-L,-.04,c],[x=>k/x,.04,L,c]];
+/* small unscaled sketches for matching questions */
+const SK=(f,x,y,ex)=>G(x||[-3,3],y||[-3,3],1,1,f,Object.assign({noT:1},ex||{}));
+
+const PAR1=[["A",SK([[x=>1-x*x]],[-3,3],[-4,4])],["B",SK([[x=>x*x/2+1]],[-3,3],[-1,6])],["C",SK([[x=>2*x*x-2]],[-3,3],[-3,5])],
+ ["D",SK([[x=>2*x*x]],[-3,3],[-1,6])],["E",SK([[x=>x*x-1]],[-3,3],[-2,5])],["F",SK([[x=>-7*x*x]],[-3,3],[-6,1])]];
+const EXP6=[["A",SK([[x=>.5*2**x]],[-3,3],[-1,10])],["B",SK([[x=>10**x]],[-3,3],[-1,10])],["C",SK([[x=>2**x]],[-3,3],[-1,10])],
+ ["D",SK([[x=>10**-x]],[-3,3],[-1,10])],["E",SK([[x=>8*2**x]],[-3,3],[-1,10])],["F",SK([[x=>3**-x]],[-3,3],[-1,10])]];
+const HYP4=[["A",SK(hyp(-4,6),[-6,6],[-6,6])],["B",SK(hyp(-1,6),[-6,6],[-6,6])],["C",SK(hyp(3,6),[-6,6],[-6,6])],["D",SK(hyp(5,6),[-6,6],[-6,6])]];
+const VAR3=[["A",SK([[x=>.8*x,0,7]],[-.5,6],[-.5,6])],["B",SK([[x=>2.5/x,.3,6]],[-.5,6],[-.5,6])],["C",SK([[x=>x*x/4,0,6]],[-.5,6],[-.5,6])]];
+const DIA=[["A",SK([[x=>3-.75*x*x]],[-5,5],[-5,5],{int:[-2,2,3]})],["B",SK([[x=>.75*x*x-3]],[-5,5],[-5,5],{int:[-2,2,-3]})],
+ ["C",SK([[x=>3*x-x*x]],[-5,5],[-5,5],{int:[0,3]})],["D",SK([[x=>x*x+3*x]],[-5,5],[-5,5],{int:[-3,0]})]];
+const TY12a=[["A",SK([[x=>2*1.8**x]],[-4,4],[-2,9])],["B",SK([[x=>1-x/3]],[-4,5],[-2,3])],["C",SK([[x=>x*x-2]],[-4,4],[-3,4])]];
+const TY12b=[["D",SK([[x=>3*x-x*x]],[-2,5],[-4,4])],["E",SK(hyp(1,4),[-4,4],[-4,4])]];
+
+const Gex1=G([-1.5,5.5],[-4,7],1,1,[[x=>x*x-4*x+1]],{cap:"y = x² − 4x + 1"});
+const Gex3=G([0,9],[0,22],1,2,[[t=>8*t-t*t,0,8]],{xl:"t (s)",yl:"h (m)",cap:"Height of an object"});
+const Gfount=G([0,3.5],[0,8],.5,1,[[t=>3*t*(3-t),0,3]],{xl:"t (s)",yl:"h (m)",cap:"Water from a fountain"});
+const Gfest=G([0,130],[0,12000],20,2000,[[x=>3*x*(120-x),0,120]],{xl:"ticket price x ($)",yl:"profit y (hundreds of dollars)"});
+const Gball=G([0,7.5],[0,20],1,2,[[t=>10*t-1.5*t*t,0,6.67]],{xl:"t (s)",yl:"h (m)",cap:"h = 10t − 1.5t²"});
+const Gbalc=G([0,6],[0,50],1,5,[[t=>-5*t*t+20*t+25,0,5]],{xl:"t (s)",yl:"h (m)",cap:"h = −5t² + 20t + 25"});
+const Garch=G([-32,32],[-2,20],8,2,[[x=>16-.02*x*x,-30,30]],{xl:"x (m)",yl:"y (m)",cap:"The arch y = 16 − 0.02x²"});
+const Gdrone=G([0,9],[0,70],1,8,[[t=>-4*t*t+32*t,0,8]],{xl:"t (s)",yl:"h (m)",cap:"Drone flight h = −4t² + 32t"});
+const Gtemp=G([0,15],[0,24],3,2,[[n=>-n*n/6+2*n+14,0,15]],{xl:"n (hours after 6 am)",yl:"T (°C)"});
+const Gpop=G([0,16],[0,18000],2,2000,[[t=>5000*1.08**t]],{xl:"years after 2025",yl:"population P",cap:"Seaside: P = 5000(1.08)^{t}"});
+const Ggerm=G([0,9],[0,26000],1,2000,[[t=>100*2**t,0,8]],{xl:"number of 70-minute periods",yl:"bacteria",cap:"Bacteria doubling"});
+const Gfire=G([0,9],[0,30],1,2,[[t=>5*1.22**t,0,8.8]],{xl:"t (hours)",yl:"A (ha)",cap:"Area burnt A = 5(1.22)^{t}"});
+const Gloan=G([0,1000],[0,20],100,2,[[r=>1800/r,100,900]],{xl:"repayment r ($)",yl:"T (months)",cap:"T = 1800/r"});
+const Gnow=G([30,120],[30,130],10,10,[[s=>4800/s,40,110]],{xl:"s (km/h)",yl:"T (minutes)",cap:"T = 4800/s"});
+const Gbike=G([0,44],[0,32],4,4,[[v=>240/v,8,40]],{xl:"v (km/h)",yl:"t (minutes)",cap:"t = 240/v"});
+const Gshad=G([0,420],[0,1200],50,100,[[d=>56000/d,50,400]],{xl:"d (cm)",yl:"h (cm)",cap:"h = 56 000/d"});
+const Gtank=G([0,27],[0,70],3,10,[[r=>360/r,6,24]],{xl:"r (L/min)",yl:"t (minutes)",cap:"t = 360/r"});
+const Gbf=G([0,11],[0,1300],1,100,[[t=>300*1.25**t,0,7,"#ffd166",0,"butterflies"],[t=>800*.85**t,0,11,"#4de1ff",1,"frogs"]],{xl:"t (years)",yl:"number"});
+const Gthrow=G([0,5],[0,24],.5,2,[[t=>20*t-5*t*t,0,4]],{xl:"t (s)",yl:"h (m)",cap:"Height of a ball"});
+const Gship=G([20,52],[200,1100],4,100,[[s=>2*s*s-128*s+2400,22,50]],{xl:"s (knots)",yl:"C ($ per hour)",cap:"C = 2s² − 128s + 2400"});
+const Gmys=SK([[x=>2*5**(-x/3),0,4.5]],[-.4,4.5],[-.3,3.5],{cap:"A mystery curve"});
+
+const MX=[
+/* ---- 10.01 The quadratic function ---- */
+[tpl("Book 10.01 Example 1",`The graph of y = x² − 4x + 1 is shown. Write its vertex.`,"vertex ( [0] , [1] )",[2,-3],"(2, −3)","The turning point is halfway along the curve: x = 2, y = 4 − 8 + 1 = −3.",{g:Gex1}),
+ tpl("Book 10.01 Example 2",`For y = −x² + 5x − 6, find:<br>(b) the x-intercepts (smaller first)<br>(c) the y-intercept<br>(d) the vertex`,"(b) x = [0] and [1]<br>(c) y = [2]<br>(d) ( [3] , [4] )",[2,3,-6,2.5,.25],"2 and 3; −6; (2.5, 0.25)","y = −(x − 2)(x − 3). Halfway between 2 and 3 is x = 2.5, where y = 0.25.",{g:G([-1,6],[-7,2],1,1,[[x=>-x*x+5*x-6]],{cap:"y = −x² + 5x − 6"})}),
+ tpl("Book 10.01 Example 3",`The height of an object is h = 8t − t².<br>(b) When is it back on the ground?<br>(c) When is it first 12 m high?<br>(d) What is its highest point?`,"(b) t = [0] s<br>(c) t = [1] s<br>(d) [2] m",[8,2,16],"(b) 8 s (c) 2 s (d) 16 m","h = 0 at t = 8, h = 12 at t = 2, and the vertex is at t = 4 where h = 16.",{g:Gex3}),
+ tpl("Book 10.01 Q1",`Match each concave down function with its graph.<br><b>b</b> y = −x² + 1<br><b>c</b> y = −7x²`,"b is graph {s0:A|B|C|D|E|F}<br>c is graph {s1:A|B|C|D|E|F}",[],"b is A, c is F","Both open downwards. y = −x² + 1 has its vertex above the origin; −7x² is narrow, through the origin.",{sels:["A","F"],grid:PAR1}),
+ tpl("Book 10.01 Q1",`Match each concave up function with its graph.<br><b>a</b> y = 2x² − 2 &nbsp; <b>d</b> y = x² − 1<br><b>e</b> y = ½x² + 1 &nbsp; <b>f</b> y = 2x²`,"a is {s0:A|B|C|D|E|F} &nbsp; d is {s1:A|B|C|D|E|F}<br>e is {s2:A|B|C|D|E|F} &nbsp; f is {s3:A|B|C|D|E|F}",[],"a C, d E, e B, f D","Use the y-intercept (−2, −1, 1, 0) to tell them apart.",{sels:["C","E","B","D"],grid:PAR1}),
+ tpl("Book 10.01 Q2(a)",`Sketch y = 2x² + 1 in your book, then give its vertex and y-intercept.`,"vertex ( [0] , [1] )<br>y-intercept [2]",[0,1,1],"vertex (0, 1), y-intercept 1","It is y = 2x² moved up 1, so it never crosses the x-axis.",{big:"y = 2x² + 1"}),
+ tpl("Book 10.01 Q2(d)",`For y = x² − 2x − 3, find the x-intercepts (smaller first), the y-intercept and the vertex.`,"x = [0] and [1]<br>y = [2]<br>vertex ( [3] , [4] )",[-1,3,-3,1,-4],"−1 and 3; −3; (1, −4)","y = (x + 1)(x − 3). Halfway between −1 and 3 is x = 1, where y = −4.",{big:"y = x² − 2x − 3"}),
+ tpl("Book 10.01 Q2(e)",`For P = n² − 9n + 8, find the vertex.`,"n = [0]<br>P = [1]",[4.5,-12.25],"(4.5, −12.25)","P = 0 at n = 1 and 8, so n = 4.5 and P = 20.25 − 40.5 + 8.",{big:"P = n² − 9n + 8"}),
+ mc("Book 10.01 Q3","Which diagram shows y = −x² + 3x?",["A","B","C","D"],2,"It is concave down and y = x(3 − x) is zero at x = 0 and 3.",{grid:DIA}),
+ tpl("Book 10.01 Q4",`A fountain's water height is h = 3t(3 − t) metres.<br>(b) After how long is the height 0 again?<br>(c) Greatest height, and when?`,"(b) t = [0] s<br>(c) [1] m at t = [2] s",[3,6.75,1.5],"(b) 3 s (c) 6.75 m at 1.5 s","The vertex is halfway between 0 and 3: h = 3 × 1.5 × 1.5 = 6.75.",{g:Gfount,tol:[0,.005,0]}),
+ tpl("Book 10.01 Q5",`A festival's profit is y = 3x(120 − x) <b>hundreds</b> of dollars for a ticket price of x dollars. Find the price that gives the greatest profit, and that profit in dollars.`,"price $[0]<br>profit $[1]",[60,1080000],"$60 and $1 080 000","At x = 60, y = 10 800 hundreds of dollars = $1 080 000.",{g:Gfest,u:["$","$"]}),
+ tpl("Book 10.01 Q6",`A kicked ball has height h = 10t − 1.5t².<br>(b) When does it land? (1 d.p.)<br>(c) When is it first 12 m high? (1 d.p.)<br>(d) Greatest height? (1 d.p.)`,"(b) [0] s<br>(c) [1] s<br>(d) [2] m",[6.7,1.6,16.7],"6.7 s, 1.6 s, 16.7 m","t(10 − 1.5t) = 0 gives 6.67 s (the book key's 6.6 s is cut off). The vertex is at t = 3.33.",{g:Gball,tol:[.02,.04,.04]}),
+ tpl("Book 10.01 Q7",`A ball is thrown from a balcony: h = −5t² + 20t + 25.<br>(c) Balcony height?<br>(d) Greatest height, and when?<br>(e) When does it hit the ground?`,"(c) [0] m<br>(d) [1] m at [2] s<br>(e) [3] s",[25,45,2,5],"25 m; 45 m at 2 s; 5 s","h(0) = 25, the vertex is (2, 45), and h = 0 at t = 5.",{g:Gbalc}),
+ tpl("Book 10.01 Q8",`Braking distance is d = 0.01v² + 0.7v metres (v in km/h).<br>(a) Find d when v = 86.<br>(b) Find the speed if d = 20.24 m.`,"(a) [0] m<br>(b) [1] km/h",[134.16,22],"134.16 m and 22 km/h","0.01 × 86² + 0.7 × 86 = 134.16. Guess and check: v = 22 gives 20.24.",{big:"d = 0.01v² + 0.7v",tol:[.005,0]}),
+ tpl("Book 10.01 Q9",`A railway arch has height y = 16 − 0.02x² metres.<br>(e) How high is its highest point?<br>(f) About how wide is it at the ground, to the nearest metre?`,"(e) [0] m<br>(f) [1] m",[16,56.5],"16 m and about 56 m","y = 0 when x is about ±28, so the width is about 56 to 57 m.",{g:Garch,tol:[0,.6]})],
+/* ---- 10.02 Maximum and minimum ---- */
+[tpl("Book 10.02 Example 4",`Find the maximum value of y = −x² + 4x + 5, and the x where it happens.`,"maximum y = [0] when x = [1]",[9,2],"9, when x = 2","The curve is concave down with vertex (2, 9).",{g:G([-2,6],[-4,11],1,1,[[x=>-x*x+4*x+5]],{cap:"y = −x² + 4x + 5"})}),
+ tpl("Book 10.02 Example 5",`18 m of fencing makes a rectangular pig pen of sides x and y. Find the largest area, and the x that gives it.`,"area [0] m²<br>x = [1] m",[20.25,4.5],"20.25 m² with x = 4.5 m","y = 9 − x, so A = x(9 − x). The largest is at x = 4.5: a square.",{dg:tb(["x (m)","1","2","3","4","5","6"],[["A (m²)","8","14","18","20","20","18"]],"Pig pen area A = x(9 − x)")}),
+ mc("Book 10.02 Q1","The maximum value of y = −5x² + 20x + 11 is:",["11","26","31","51"],2,"The vertex is at x = 2, where y = −20 + 40 + 11 = 31.",{big:"y = −5x² + 20x + 11"}),
+ tpl("Book 10.02 Q2",`A golf ball has height h = −5t² + 24t.<br>(b) Height at t = 2?<br>(d) When is it highest?<br>(e) Its greatest height?`,"(b) [0] m<br>(d) t = [1] s<br>(e) [2] m",[28,2.4,28.8],"28 m, 2.4 s, 28.8 m","h(1.8) = h(3) = 27, so the peak is halfway at t = 2.4.",{g:G([0,6],[0,32],.5,4,[[t=>-5*t*t+24*t,0,4.8]],{xl:"t (s)",yl:"h (m)",cap:"h = −5t² + 24t"})}),
+ mc("Book 10.02 Q3","The minimum value of y = 2x² − 10x + 7 is:",["−5.5","−5","2.5","7"],0,"The vertex is at x = 2.5: y = 12.5 − 25 + 7 = −5.5.",{big:"y = 2x² − 10x + 7"}),
+ tpl("Book 10.02 Q4",`18 m of fencing encloses a lamb pen with a brick wall as one side. The area is A = −½x² + 9x, where x is the side along the wall. Find the largest area and the pen's dimensions.`,"area [0] m²<br>x = [1] m by y = [2] m",[40.5,9,4.5],"40.5 m², 9 m by 4.5 m","The vertex is at x = 9, and y = 9 − ½(9) = 4.5.",{g:G([0,20],[0,45],2,5,[[x=>-x*x/2+9*x,0,18]],{xl:"x (m)",yl:"A (m²)",cap:"Lamb pen area"})}),
+ tpl("Book 10.02 Q5",`A plane in a power dive has height h = t² − 10t + 80 m.<br>(c) Lowest height?<br>(d) After how many seconds?<br>(e) Height at the start?`,"(c) [0] m<br>(d) [1] s<br>(e) [2] m",[55,5,80],"55 m, 5 s, 80 m","The vertex is (5, 55), and t = 0 gives 80.",{big:"h = t² − 10t + 80"}),
+ tpl("Book 10.02 Q6",`Fuel use is C = 0.01s² − s + 33 (L/100 km) at s km/h.<br>(b) C when s = 20?<br>(c) Most economical speed?<br>(d) Fuel use at that speed?`,"(b) [0]<br>(c) [1] km/h<br>(d) [2] L/100 km",[17,50,8],"17, 50 km/h, 8 L/100 km","The parabola is lowest at s = 50, where C = 25 − 50 + 33 = 8.",{g:G([0,100],[0,28],10,4,[[s=>.01*s*s-s+33,10,90]],{xl:"s (km/h)",yl:"C"})}),
+ tpl("Book 10.02 Q7",`Temperature n hours after 6 am: T = −(1/6)n² + 2n + 14.<br>(b) T at 6 am, and at 2 pm (2 d.p.)<br>(c) The maximum temperature`,"(b) [0] °C and [1] °C<br>(c) [2] °C",[14,19.33,20],"14°C, 19.33°C, 20°C","n = 0 and n = 8 give 14 and 19⅓. The vertex is n = 6, T = 20.",{g:Gtemp,tol:[0,.01,0]}),
+ tpl("Book 10.02 Q7(d)",`T = −(1/6)n² + 2n + 14. Read the two values of n (to 1 d.p.) when the temperature is 19°C, smaller first.`,"n = [0] and [1]",[3.6,8.4],"about 3.6 and 8.4 (9:30 am and 2:30 pm)","One time is while the temperature rises and one while it falls.",{g:Gtemp,tol:[.1,.1]}),
+ mc("Book 10.02 Q8","A snowboarder's height is h = −6t² + 36t. For how many seconds is she at least 30 m high?",["1","3","4","5"],2,"h = 30 at t = 1 and t = 5.",{g:G([0,7],[0,60],1,6,[[t=>-6*t*t+36*t,0,6]],{xl:"t (s)",yl:"h (m)",cap:"h = −6t² + 36t"})}),
+ tpl("Book 10.02 Q9",`A drone on a distant moon has h = −4t² + 32t.<br>(a) Greatest height?<br>(b) The two times it is at 50% of that height (1 d.p.), smaller first.`,"(a) [0] m<br>(b) [1] s and [2] s",[64,1.2,6.8],"64 m; 1.2 s and 6.8 s","The vertex is (4, 64). h = 32 near t = 1.2 and t = 6.8.",{g:Gdrone,tol:[0,.05,.05]}),
+ tpl("Book 10.02 Q10",`Revenue from x price rises of $2 is R = −200x² + 1000x + 60 000, with price $(30 + 2x).<br>(a) R when x = 10?<br>(c)(d) The x for the greatest R, that revenue and the ticket price.`,"(a) $[0]<br>x = [1], R = $[2]<br>price $[3]",[50000,2.5,61250,35],"$50 000; 2.5, $61 250, $35","R = 60 000 at x = 0 and 5, so the peak is x = 2.5.",{big:"R = −200x² + 1000x + 60 000",u:["$","","$","$"]})],
+/* ---- 10.03 The exponential function ---- */
+[tpl("Book 10.03 theory",`Complete the table for y = 2${sup("x")}.`,"x = −2: y = [0]<br>x = 0: y = [1]<br>x = 3: y = [2]",[.25,1,8],"0.25, 1, 8","2⁻² = ¼, 2⁰ = 1 and 2³ = 8.",{g:G([-4,4],[-1,10],1,1,[[x=>2**x]],{cap:"An exponential curve"})}),
+ tpl("Book 10.03 Example 6",`Graph y = 2(3${sup("x")}). State the y-intercept and the asymptote.`,"y-intercept [0]<br>asymptote: y = [1]",[2,0],"2; y = 0 (the x-axis)","At x = 0, y = 2 × 1 = 2. The curve gets close to y = 0.",{g:G([-4,3],[-4,24],1,4,[[x=>2*3**x]],{cap:"y = 2(3^{x})"})}),
+ mc("Book 10.03 Q1","Which is an exponential function?",["y = x/2",`y = 2${sup("x")}`,"y = 2/x","y = 2x"],1,"The variable is in the power.",{big:"Which one has x\nin the power?"}),
+ mc("Book 10.03 Q2","Which function is decreasing? (Here k is positive.)",[`y = 2${sup("−x")}`,`y = 0.5(2${sup("x")})`,`y = (0.5)${sup("−x")}`,`y = 3(2${sup("x")})`],0,"A negative power on a base above 1 falls.",{big:"Which curve falls?"}),
+ mc("Book 10.03 Q3","Which function has a y-intercept of 3?",[`y = 3${sup("x")}`,`y = 3(2${sup("x")})`,`y = 2${sup("x")} + 3`,`y = 2(3${sup("x")})`],1,"At x = 0, 3 × 1 = 3.",{big:"Cuts the y-axis at 3"}),
+ tpl("Book 10.03 Q4",`Match each function with its graph.<br><b>a</b> 2${sup("x")} &nbsp; <b>b</b> 10${sup("x")} &nbsp; <b>c</b> 10${sup("−x")}`,"a is {s0:A|B|C|D|E|F}<br>b is {s1:A|B|C|D|E|F}<br>c is {s2:A|B|C|D|E|F}",[],"a C, b B, c D","10<sup>x</sup> is much steeper than 2<sup>x</sup>, and a negative power falls.",{sels:["C","B","D"],grid:EXP6}),
+ tpl("Book 10.03 Q4",`Match each function with its graph.<br><b>d</b> 0.5(2${sup("x")}) &nbsp; <b>e</b> 8(2${sup("x")}) &nbsp; <b>f</b> 3${sup("−x")}`,"d is {s0:A|B|C|D|E|F}<br>e is {s1:A|B|C|D|E|F}<br>f is {s2:A|B|C|D|E|F}",[],"d A, e E, f F","The number in front is the y-intercept: 0.5 is low, 8 is high.",{sels:["A","E","F"],grid:EXP6}),
+ tpl("Book 10.03 Q6",`For y = (1.6)${sup("−x")}:<br>(b) Where does it cut the y-axis?<br>(c) Is it increasing or decreasing?`,"(b) y = [0]<br>(c) {s0:increasing|decreasing}",[1],"1; decreasing","(1.6)⁰ = 1 and the negative power makes it fall.",{sels:["decreasing"],g:G([-4,4],[-1,7],1,1,[[x=>1.6**-x]],{cap:"y = (1.6)^{−x}"})}),
+ tpl("Book 10.03 Q7",`For y = 3(4${sup("x")}), find the y-intercept and the value of y when x = 2.`,"y-intercept [0]<br>x = 2: y = [1]",[3,48],"3 and 48","3 × 4⁰ = 3 and 3 × 4² = 48. It is never zero.",{big:"y = 3(4^{x})"}),
+ tpl("Book 10.03 Q8",`For y = 80(1.3)${sup("x")}:<br>(b) y-intercept?<br>(c) Is it increasing or decreasing?<br>Also find y when x = 2 (1 d.p.).`,"(b) [0]<br>(c) {s0:increasing|decreasing}<br>x = 2: y = [1]",[80,135.2],"80; increasing; 135.2","80 × 1.3² = 135.2, and the base is above 1.",{sels:["increasing"],big:"y = 80(1.3)^{x}",tol:[0,.05]}),
+ mc("Book 10.03 Q9","Which function is decreasing?",[`y = 1.4${sup("x")}`,`y = (0.25)${sup("x")}`,`y = 0.4(1.1)${sup("x")}`,`y = 0.2(2.5)${sup("x")}`],1,"Only 0.25 is between 0 and 1.",{big:"0 < a < 1 falls"}),
+ tpl("Book 10.03 Q10",`Folding paper gives a thickness T = 0.1(2${sup("n")}) mm after n folds.<br>(a) T after 5 and after 12 folds<br>(b) Least folds to pass 400 mm, and 1 m`,"(a) [0] mm and [1] mm<br>(b) [2] folds, [3] folds",[3.2,409.6,12,14],"3.2 mm, 409.6 mm; 12, 14","n = 11 gives 204.8 mm and n = 13 gives 819.2 mm, so 12 and 14 folds.",{big:"T = 0.1(2^{n}) mm"}),
+ mc("Book 10.03 Q11",`The curve y = 2(a${sup("x")}) passes through (3, 54). The value of a is:`,["1","2","3","9"],2,"54 = 2a³, so a³ = 27.",{big:"y = 2(a^{x})\nthrough (3, 54)"}),
+ tpl("Book 10.03 Q12",`The curve y = k(a${sup("x")}) passes through (2, 12) and has y-intercept 3. Find k and a.`,"k = [0]<br>a = [1]",[3,2],"k = 3, a = 2","k is the y-intercept. 12 = 3a², so a = 2.",{big:"y = k(a^{x})\n(0, 3) and (2, 12)"})],
+/* ---- 10.04 Exponential growth and decay ---- */
+[tpl("Book 10.04 Example 7",`Seaside's population is P = 5000(1.08)${sup("t")}, t years after 2025.<br>(a) Population in 2025?<br>(b) In 2031? (nearest person)`,"(a) [0]<br>(b) [1]",[5000,7934],"5000 and 7934","t = 0 gives 5000; 5000 × 1.08⁶ = 7934.",{g:Gpop}),
+ tpl("Book 10.04 Example 7(d)",`P = 5000(1.08)${sup("t")}. After how many years does the population triple? (1 d.p.)`,"t = [0] years",[14.3],"about 14.3 years (early 2039)","Guess and check: t = 14.3 gives 15 029, just over 15 000.",{g:Gpop,tol:.05}),
+ tpl("Book 10.04 Example 8",`A ball's bounce height is h = 12(0.6)${sup("b")} metres.<br>(a) Height after 5 bounces, to the nearest cm?<br>(c) From what height was it dropped?<br>(d) After which bounce is it about 12 cm high?`,"(a) [0] cm<br>(c) [1] m<br>(d) bounce [2]",[93,12,9],"93 cm, 12 m, the 9th bounce","12 × 0.6<sup>5</sup> = 0.933 m; b = 0 gives 12; b = 9 gives 0.12 m.",{g:G([0,9],[0,13],1,1,[[b=>12*.6**b,0,8.7]],{xl:"number of bounces b",yl:"h (m)",cap:"Bouncing ball"})}),
+ mc("Book 10.04 Q1","Which function shows exponential growth?",[`y = 1000(0.15)${sup("x")}`,`y = 6(¾)${sup("x")}`,`y = (0.7)${sup("x")}`,`y = 0.5(1.07)${sup("x")}`],3,"Growth needs a base greater than 1.",{big:"Growth or decay?"}),
+ tpl("Book 10.04 Q2",`A bushfire burns A = 5(1.22)${sup("t")} hectares after t hours.<br>(a) Area at the start?<br>(b) After 3.5 h? (nearest ha)<br>(c) When is the area 20 ha? (nearest hour)`,"(a) [0] ha<br>(b) [1] ha<br>(c) [2] h",[5,10,7],"5 ha, 10 ha, 7 h","5 × 1.22³·<sup>5</sup> = 10.02, and t = 7 gives 20.1 ha.",{g:Gfire}),
+ tpl("Book 10.04 Q3",`A trunk is T = 16(1.11)${sup("n")} cm thick after n years.<br>(b) T when n = 6 (nearest cm) and at first<br>(c) After how many years is it 24.29 cm?`,"(b) [0] cm and [1] cm<br>(c) [2] years",[30,16,4],"30 cm, 16 cm, 4 years","16 × 1.11⁶ = 29.9, and n = 4 gives 24.29.",{big:"T = 16(1.11)^{n}"}),
+ tpl("Book 10.04 Q4",`Bacteria counted every 70 minutes: 100, 200, 400, 800, ...<br>(a) Initial population?<br>(b) Minutes to grow from 100 to 12 800?<br>(c)(ii) Estimate the count at 16 h, to the nearest 100 000.`,"(a) [0]<br>(b) [1] min<br>(c) [2]",[100,490,1350000],"100; 490 min; about 1 300 000 to 1 400 000","12 800 = 100 × 2⁷ and 7 × 70 = 490. At 960 min the formula gives about 1.34 million.",{g:Ggerm,tol:[0,0,50000]}),
+ tpl("Book 10.04 Q5",`Soup cools as T = 100(1.075)${sup("−t")} °C after t minutes.<br>(c) T at t = 2.5 (nearest degree)<br>(e) Minutes to cool to 27°C (nearest minute)`,"(c) [0] °C<br>(e) [1] min",[83,18],"83°C and about 18 min","100 × 1.075⁻²·<sup>5</sup> = 83.4, and t = 18 gives 27.2.",{g:G([0,30],[0,110],5,10,[[t=>100*1.075**-t,0,30]],{xl:"t (minutes)",yl:"T (°C)",cap:"Cooling soup"})}),
+ tpl("Book 10.04 Q6",`Germ cells: N = 1000(6.9)${sup("t")} after t minutes.<br>(a)(i) N at t = 10 (1 d.p. in the first box)<br>(c) Minutes to pass 2 000 000? (1 d.p.)`,"(a) [0] × 10<sup>[1]</sup><br>(c) [2] min",[2.4,11,3.9],"2.4 × 10¹¹ and about 3.9 min","1000 × 6.9¹⁰ = 2.4 × 10¹¹; t = 3.9 gives about 1.87 million, t = 4 gives 2.27 million.",{big:"N = 1000(6.9)^{t}",sci:[0,1],tol:[.05,0,.051]}),
+ tpl("Book 10.04 Q7",`Milk stays fresh for D = 18(1.39)${sup("−T")} days at T °C.<br>(a) Days at 5°C (nearest day) and at 0°C<br>(b) Temperature giving 6.7 days`,"(a) [0] days and [1] days<br>(b) [2] °C",[3,18,3],"3 days, 18 days, 3°C","18 × 1.39⁻<sup>5</sup> = 3.47, and T = 3 gives 6.70.",{big:"D = 18(1.39)^{−T}"}),
+ tpl("Book 10.04 Q8",`A virus affects C = 5(3.03)${sup("n")} computers after n hours.<br>(a) Growth or decay?<br>(b) Computers affected at the start?<br>(c) After 8 hours? (whole number)`,"(a) {s0:growth|decay}<br>(b) [0]<br>(c) [1]",[5,35523],"growth; 5; 35 523","The base 3.03 is above 1, and 5 × 3.03⁸ = 35 523.",{sels:["growth"],big:"C = 5(3.03)^{n}"}),
+ tpl("Book 10.04 Q9",`Australia: P = 27.6(1.016)${sup("n")} million, n years after 2025.<br>(c) Population in 2038 (1 d.p.)<br>(d) During which year does it pass 40 million?`,"(c) [0] million<br>(d) [1]",[33.9,2048],"33.9 million; 2048","n = 13 gives 33.9 (the book key's values are wrong). P = 40 when n = 23.4.",{big:"P = 27.6(1.016)^{n}",tol:[.05,0]}),
+ tpl("Book 10.04 Q11",`Carbon-14 left after n years: P = 100(0.99988)${sup("n")} %.<br>(b) Half-life, to the nearest 100 years<br>(c) Age when 96% remains, to the nearest 10 years`,"(b) [0] years<br>(c) [1] years",[5780,340],"about 5780 (5800) years; 340 years","P = 50 near n = 5780 and P = 96 near n = 340.",{big:"P = 100(0.99988)^{n}",tol:[25,5]}),
+ tpl("Book 10.04 Q12",`$8000 is invested at 6.5% p.a.: FV = 8000(1.065)${sup("n")}.<br>(c) FV after 10 years (nearest cent)<br>(d) Years to double (1 d.p.)`,"(c) $[0]<br>(d) [1] years",[15017.1,11],"$15 017.10; just after 11 years","8000 × 1.065¹⁰ = 15 017.10, and 1.065<sup>n</sup> = 2 at n = 11.007.",{big:"$8000 at 6.5% p.a.",u:["$",""],tol:[.005,.05]}),
+ tpl("Book 10.04 Q13",`Electric vehicles: E = 6.8(2${sup("0.3t")}) million, t years after 2020.<br>(a) Number at t = 0?<br>(b) At the end of 2030, to the nearest million`,"(a) [0] million<br>(b) [1] million",[6.8,54],"6.8 and about 54 million","t = 10 gives 6.8 × 2³ = 54.4 million.",{big:"E = 6.8(2^{0.3t})",tol:[.001,.45]})],
+/* ---- 10.05 The reciprocal function ---- */
+[tpl("Book 10.05 theory",`For y = 2/x, complete the values.`,"x = 0.5: y = [0]<br>x = 4: y = [1]<br>x = −2: y = [2]",[4,.5,-1],"4, 0.5, −1","Divide 2 by x. There is no value at x = 0.",{g:G([-6,6],[-6,6],1,1,hyp(2,6),{cap:"y = 2/x"})}),
+ tpl("Book 10.05 theory",`For y = −3/x, which quadrants hold its branches, and what are its asymptotes?`,"branches: {s0:1st and 3rd|2nd and 4th}<br>asymptotes: {s1:the x-axis only|both axes|no axes}",[],"2nd and 4th; both axes","A negative k puts x and y on opposite signs.",{sels:["2nd and 4th","both axes"],g:G([-6,6],[-7,7],1,1,hyp(-3,6),{cap:"y = −3/x"})}),
+ tpl("Book 10.05 Example 9",`A loan takes T = 1800/r months at $r per month.<br>(b) How many monthly payments at $250?<br>(c) Repayment to finish in 5 months?`,"(b) [0] months<br>(c) $[1]",[8,360],"8 months; $360","1800 ÷ 250 = 7.2, so 8 payments. 1800 ÷ 5 = 360.",{g:Gloan,u:["","$"]}),
+ mc("Book 10.05 Q1","Which is a reciprocal function?",["y = 2/x",`y = 2${sup("x")}`,"y = −x²/5","y = 3x/2"],0,"x is in the denominator.",{big:"Which has 1/x?"}),
+ mc("Book 10.05 Q2","Which function could be this graph?",["y = x/2","y = 2/x","y = −x/2","y = −2/x"],1,"A hyperbola in the 1st and 3rd quadrants has k > 0.",{g:SK(hyp(2,5),[-5,5],[-5,5],{cap:"Mystery hyperbola"})}),
+ mc("Book 10.05 Q3","Which function could be this graph?",["y = 4/x","y = 1/(4x)","y = −5/x","y = 3/x"],2,"Branches in the 2nd and 4th quadrants need k < 0.",{g:SK(hyp(-5,6),[-6,6],[-6,6],{cap:"Mystery hyperbola"})}),
+ tpl("Book 10.05 Q4",`Match each function with its graph.<br><b>a</b> 3/x &nbsp; <b>b</b> −1/x &nbsp; <b>c</b> −4/x &nbsp; <b>d</b> 5/x`,"a {s0:A|B|C|D} &nbsp; b {s1:A|B|C|D}<br>c {s2:A|B|C|D} &nbsp; d {s3:A|B|C|D}",[],"a C, b B, c A, d D","The sign gives the quadrants; a bigger |k| is further from the axes.",{sels:["C","B","A","D"],grid:HYP4}),
+ tpl("Book 10.05 Q5",`A drive to Nowra takes T = 4800/s minutes at s km/h.<br>(c) T at 92 km/h (nearest min)<br>(d) Speed for 70 min (nearest km/h)<br>(e) The distance`,"(c) [0] min<br>(d) [1] km/h<br>(e) [2] km",[52,69,80],"52 min, 69 km/h, 80 km","4800 ÷ 92 = 52.2 and 4800 ÷ 70 = 68.6. Distance = 4800 ÷ 60 = 80 (not the book's 80.5).",{g:Gnow}),
+ tpl("Book 10.05 Q6",`A shadow is h = 56 000/d cm tall when the object is d cm from the light.<br>(b) h at d = 220 (nearest cm)<br>(c) d when h = 860 (nearest cm)`,"(b) [0] cm<br>(c) [1] cm",[255,65],"255 cm and 65 cm","56 000 ÷ 220 = 254.5 and 56 000 ÷ 860 = 65.1.",{g:Gshad}),
+ tpl("Book 10.05 Q7",`An e-bike trip takes t = 240/v minutes at v km/h.<br>(c) t at 18 km/h (1 d.p.)<br>(d) Least speed to take 12 min<br>(e) The distance`,"(c) [0] min<br>(d) [1] km/h<br>(e) [2] km",[13.3,20,4],"13.3 min, 20 km/h, 4 km","240 ÷ 18 = 13.3, 240 ÷ 12 = 20 and 240 ÷ 60 = 4.",{g:Gbike,tol:[.05,0,0]}),
+ tpl("Book 10.05 Q8",`A tank fills in t = 360/r minutes at r L/min.<br>(b) t when r = 20<br>(c) r to fill it in 10 minutes`,"(b) [0] min<br>(c) [1] L/min",[18,36],"18 min and 36 L/min","360 ÷ 20 = 18 and 360 ÷ 10 = 36.",{g:Gtank})],
+/* ---- 10.06 Inverse variation ---- */
+[tpl("Book 10.06 Example 10",`Blood alcohol content varies inversely as weight. A 72 kg man has B = 0.059. Find B for a 90 kg man (3 d.p.).`,"B = [0]",[.047],"0.047","k = 0.059 × 72 = 4.248, and 4.248 ÷ 90 = 0.047.",{big:"B = k/W",tol:.0004}),
+ tpl("Book 10.06 Q1",`Complete the sentences.`,"Direct variation: as one variable increases, the other {s0:increases|decreases}<br>Inverse variation: as one increases, the other {s1:increases|decreases}",[],"increases; decreases","Direct: y = kx. Inverse: y = k/x.",{sels:["increases","decreases"],big:"Direct or inverse?"}),
+ mc("Book 10.06 Q2","Which equation shows inverse variation?",["y = x/2","y = 2x²","y = x/2 + 1","y = 2/x"],3,"Inverse variation has the form y = k/x.",{big:"y = k/x"}),
+ tpl("Book 10.06 Q3",`(a) y = k/x and y = 12 when x = 5. Find k.<br>(b) V = k/t, V = 7 and k = 56. Find t.`,"(a) k = [0]<br>(b) t = [1]",[60,8],"60 and 8","k = 12 × 5 = 60 and t = 56 ÷ 7 = 8.",{big:"k = x × y"}),
+ tpl("Book 10.06 Q4",`k > 0. Match each equation with its graph.<br><b>a</b> y = kx² &nbsp; <b>b</b> y = kx &nbsp; <b>c</b> y = k/x`,"a is {s0:A|B|C}<br>b is {s1:A|B|C}<br>c is {s2:A|B|C}",[],"a C, b A, c B","A straight line is direct, a parabola bends up, and a hyperbola falls.",{sels:["C","A","B"],grid:VAR3}),
+ tpl("Book 10.06 Q5",`Wing beats F per second vary inversely as wing length L cm. L = 14 gives F = 8.<br>(a) k<br>(b) F for L = 18 (whole number)<br>(c) L for F = 4.5 (nearest cm)`,"(a) k = [0]<br>(b) [1] beats/s<br>(c) [2] cm",[112,6,25],"112, 6 beats/s, 25 cm","112 ÷ 18 = 6.2 and 112 ÷ 4.5 = 24.9.",{big:"F = k/L"}),
+ tpl("Book 10.06 Q6",`Air temperature is inversely proportional to height. At 400 m it is 12°C.<br>(a) Temperature at 1000 m (1 d.p.)<br>(b) Height where it is 19°C (nearest m)`,"(a) [0] °C<br>(b) [1] m",[4.8,253],"4.8°C and 253 m","k = 4800: 4800 ÷ 1000 = 4.8 and 4800 ÷ 19 = 252.6.",{big:"T = k/h",tol:[.001,0]}),
+ tpl("Book 10.06 Q7",`Travel time varies inversely as speed. At 60 km/h the drive to Windsor takes 90 min. What speed takes 50 min?`,"[0] km/h",[108],"108 km/h","k = 90 × 60 = 5400 and 5400 ÷ 50 = 108.",{big:"60 km/h: 90 min\n? km/h: 50 min"}),
+ tpl("Book 10.06 Q8",`Reaction time Q min varies inversely with temperature S °C. S = 20 gives Q = 10.<br>(a) k<br>(b) Q when S = 40`,"(a) k = [0]<br>(b) [1] min",[200,5],"200 and 5 min","k = 20 × 10 = 200 and 200 ÷ 40 = 5.",{g:G([0,45],[0,50],5,5,[[S=>200/S,4,45]],{xl:"S (°C)",yl:"Q (min)",cap:"Q = k/S"})}),
+ tpl("Book 10.06 Q9",`Moving time is inversely proportional to the number of friends. 4 friends take 3¾ hours.<br>(a) Time with 6 friends<br>(b) Friends needed for 3 hours`,"(a) [0] h<br>(b) [1] friends",[2.5,5],"2.5 h and 5 friends","t = 15/n.",{big:"4 friends: 3¾ hours"}),
+ tpl("Book 10.06 Q10",`The volume of a helium balloon is inversely proportional to the pressure. V = 20 m³ at 9 kPa.<br>(a) V at 45 kPa<br>(b) Pressure when V = 8 m³`,"(a) [0] m³<br>(b) [1] kPa",[4,22.5],"4 m³ and 22.5 kPa","V = 180/P.",{big:"V = k/P"}),
+ tpl("Book 10.06 Q11",`People waiting is inversely proportional to the time until the next train. 16 people at 2.5 min.<br>(a) Time when 5 people wait<br>(b) People at 10 min`,"(a) [0] min<br>(b) [1] people",[8,4],"8 min and 4 people","N = 40/t.",{big:"N = k/t"}),
+ mc("Book 10.06 Q12","Frequency varies inversely as string length. An 8 cm string vibrates at 9375 Hz. The length for 6250 Hz is:",["5.3 cm","10 cm","12 cm","15 cm"],2,"k = 9375 × 8 = 75 000 and 75 000 ÷ 6250 = 12.",{big:"8 cm: 9375 Hz\n? cm: 6250 Hz"}),
+ tpl("Book 10.06 Q13",`Time per student is inversely proportional to class size. 24 students get 1.9 min each.<br>(a) Time with 29 students (1 d.p.)<br>(b) About how many students for 2.3 min?`,"(a) [0] min<br>(b) [1] students",[1.6,20],"1.6 min, about 20 students","k = 45.6: 45.6 ÷ 29 = 1.57 and 45.6 ÷ 2.3 = 19.8.",{big:"t = 45.6/n",tol:[.001,.3]}),
+ tpl("Book 10.06 Q14",`Concert capacity N is inversely proportional to space per person V cm³. V = 3000 gives N = 14 000. Find N for V = 2200, as a whole number of people who fit.`,"[0] people",[19090],"19 090","42 000 000 ÷ 2200 = 19 090.9. It is a capacity, so round down.",{big:"N = k/V"})],
+/* ---- Boss: SkillCheck, Sample HSC, Test yourself ---- */
+[tpl("Book SkillCheck Q1",`Evaluate 6000 × 1.017<sup>5</sup> correct to 4 decimal places.`,"[0]",[6527.6373],"6527.6373","Use the power key: 1.017<sup>5</sup> × 6000.",{big:"6000 × 1.017^{5}",tol:.00006}),
+ tpl("Book SkillCheck Q5",`Stopping distance d = v²/9.8 m.<br>(a) d when v = 25 m/s (1 d.p.)<br>(b) v when d = 20 m`,"(a) [0] m<br>(b) [1] m/s",[63.8,14],"63.8 m and 14 m/s","625 ÷ 9.8 = 63.8. v² = 196, so v = 14.",{big:"d = v²/9.8",tol:[.05,0]}),
+ tpl("Book Sample HSC (a)-(c)",`Butterflies y = 300(1.25)${sup("t")}, frogs y = 800(0.85)${sup("t")}.<br>(a) Butterflies at the start<br>(b) Frogs after 3 years (nearest 100)<br>(c) When are they equal? (nearest half year)`,"(a) [0]<br>(b) [1]<br>(c) [2] years",[300,500,2.5],"300; 500; 2 years 6 months","800 × 0.85³ = 491. The curves cross at t = 2.54.",{g:Gbf,tol:[0,9,.05]}),
+ tpl("Book Sample HSC (d)-(e)",`Butterflies y = 300(1.25)${sup("t")}, frogs y = 800(0.85)${sup("t")}.<br>(d) Years for the butterflies to double (1 d.p.)<br>(e) Years for the frogs to halve (1 d.p.)`,"(d) [0] years<br>(e) [1] years",[3.1,4.3],"3.1 and 4.3 years","1.25<sup>t</sup> = 2 near 3.1, and 0.85<sup>t</sup> = 0.5 near 4.3.",{g:Gbf,tol:[.05,.05]}),
+ tpl("Book Test yourself Q2",`(a) For how many seconds is the ball at least 15 m high?<br>(b) When does it return to the ground?<br>(c) Greatest height?`,"(a) [0] s<br>(b) [1] s<br>(c) [2] m",[2,4,20],"2 s, 4 s, 20 m","h = 15 at t = 1 and 3; the vertex is (2, 20).",{g:Gthrow}),
+ tpl("Book Test yourself Q3",`A ship's cost per hour is C = 2s² − 128s + 2400.<br>(c) The two speeds costing $480 (smaller first)<br>(d) Cheapest speed and its cost`,"(c) [0] and [1] knots<br>(d) [2] knots, $[3]",[24,40,32,352],"24, 40; 32 knots, $352","Halfway between 24 and 40 is 32, where C = 352.",{g:Gship,u:["","","","$"]}),
+ tpl("Book Test yourself Q4",`For y = 5(1.2)${sup("x")}:<br>(b) y-intercept<br>(c) Increasing or decreasing?<br>Also find y at x = 5 (1 d.p.).`,"(b) [0]<br>(c) {s0:increasing|decreasing}<br>x = 5: [1]",[5,12.4],"5; increasing; 12.4","5 × 1.2<sup>5</sup> = 12.4.",{sels:["increasing"],big:"y = 5(1.2)^{x}",tol:[0,.05]}),
+ mc("Book Test yourself Q6","A whale population of 250 000 halves each year. Below 5000 it is critically endangered. Is it below 5000 within 5 years?",["Yes: 3906 remain","Yes: 5000 remain","No: 7812.5 remain","No: 50 000 remain"],2,"250 000 × 0.5<sup>5</sup> = 7812.5.",{big:"250 000 whales\nhalving each year"}),
+ tpl("Book Test yourself Q7",`Yeast cells N = 350(1.04)${sup("t")} after t minutes.<br>(c) N at t = 80 (nearest cell)<br>(d) Minutes to reach 1000 (nearest min)`,"(c) [0]<br>(d) [1] min",[8067,27],"8067 and 27 min","350 × 1.04⁸⁰ = 8067, and t = 27 gives about 1009.",{g:G([0,35],[0,1300],5,100,[[t=>350*1.04**t,0,32]],{xl:"t (minutes)",yl:"N",cap:"Yeast growth"}),tol:[0,.5]}),
+ tpl("Book Test yourself Q8",`Water left is V = 1400(0.97)${sup("t")} litres.<br>(b) V after 42 min (nearest litre)<br>(c) Minutes until half full (nearest min)`,"(b) [0] L<br>(c) [1] min",[390,23],"390 L and 23 min","1400 × 0.97⁴² = 390, and t = 23 gives 695 L.",{big:"V = 1400(0.97)^{t}"}),
+ tpl("Book Test yourself Q9",`A town has P = 65 000(1.04)${sup("n")} people after n years.<br>(a) P at n = 10 (nearest person)<br>(c) Whole years to double`,"(a) [0]<br>(c) [1] years",[96216,18],"96 216 and 18 years","1.04¹⁷ = 1.95 and 1.04¹⁸ = 2.03.",{big:"P = 65 000(1.04)^{n}"}),
+ tpl("Book Test yourself Q10",`A house takes D = 240/b days with b builders.<br>(b) Days with 9 builders (nearest day)<br>(c) Builders to finish in 5 days`,"(b) [0] days<br>(c) [1] builders",[27,48],"about 27 days; 48","240 ÷ 9 = 26.7 and 240 ÷ 5 = 48.",{g:G([0,11],[0,130],1,10,[[b=>240/b,2,10]],{xl:"builders b",yl:"days D",cap:"D = 240/b"})}),
+ mc("Book Test yourself Q11","What could be the equation of this graph?",[`y = 2(5${sup("−x")})`,"y = 2/x","y = ½x³",`y = 5(2${sup("x")})`],0,"It has a y-intercept of 2 and it falls.",{g:Gmys}),
+ tpl("Book Test yourself Q12",`Match each graph with a function.<br><b>a</b> x² − 2 &nbsp; <b>b</b> −⅓x + 1 &nbsp; <b>c</b> 2(1.8${sup("x")})`,"a is {s0:A|B|C}<br>b is {s1:A|B|C}<br>c is {s2:A|B|C}",[],"a C, b B, c A","Parabola, straight line, exponential.",{sels:["C","B","A"],grid:TY12a}),
+ tpl("Book Test yourself Q12",`Match each graph with a function.<br><b>d</b> −x² + 3x &nbsp; <b>e</b> 1/x`,"d is {s0:D|E}<br>e is {s1:D|E}",[],"d D, e E","A concave down parabola and a hyperbola.",{sels:["D","E"],grid:TY12b}),
+ tpl("Book Test yourself Q13",`Trip time varies inversely as speed: 10 h at 80 km/h.<br>(a) Time at 64 km/h (1 d.p.)<br>(b) Speed to take 12 h (nearest km/h)`,"(a) [0] h<br>(b) [1] km/h",[12.5,67],"12.5 h and 67 km/h","k = 800: 800 ÷ 64 = 12.5 and 800 ÷ 12 = 66.7.",{big:"T = 800/S"})]
+];
+
+const LEVELS=[
+ {sec:"10.01",nm:"Ignition Arc",ds:"The quadratic function",c:"#e4572e"},
+ {sec:"10.02",nm:"Apogee",ds:"Maximum and minimum",c:"#c9821c"},
+ {sec:"10.03",nm:"Booster Burn",ds:"The exponential function",c:"#d6336c"},
+ {sec:"10.04",nm:"Orbit Lab",ds:"Exponential growth and decay",c:"#2e9e57"},
+ {sec:"10.05",nm:"Twin Comets",ds:"The reciprocal function",c:"#1763c6"},
+ {sec:"10.06",nm:"Gravity Assist",ds:"Inverse variation",c:"#8a4fbf"},
+ {sec:"10.01–10.06",nm:"Moon Landing",ds:"Boss round: the whole chapter",c:"#0f8b8d"}];
+const BOSS=6,SPARES=4;
+const MAXES=MX.map(l=>l.length*100);
+const $=id=>document.getElementById(id);
+const S={lv:LEVELS.map(()=>({score:0,res:{}})),sound:false};
+const KEYNAME="launchpad_std12_ch10";
+function fixLv(a){return LEVELS.map((_,i)=>a&&a[i]&&typeof a[i].score==="number"?a[i]:{score:0,res:{}})}
+function save(){try{localStorage.setItem(KEYNAME,JSON.stringify(S.lv))}catch(e){}}
+function load(){try{S.lv=fixLv(JSON.parse(localStorage.getItem(KEYNAME)||"null"))}catch(e){}}
+const total=()=>S.lv.reduce((s,l)=>s+l.score,0);
+function updScore(){$("score").textContent="Points "+total()}
+
+/* ================= checking ================= */
+function parseAns(raw,unit){
+  let s=String(raw).trim().toLowerCase().replace(/[−–]/g,"-").replace(/\u00a0/g," ");
+  const dollar=/\$/.test(s);
+  s=s.replace(/^(au|us|a)?\s*\$\s*/,"").replace(/^-\$/,"-");
+  let m=s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)\s*[a-z\/ ]*$/);
+  if(m&&+m[3])return +m[1]+m[2]/m[3];
+  s=s.replace(/[\s,]+/g,"");
+  const cents=/\d(c|cents?)(\/[a-z0-9]+)?$/.test(s);
+  s=s.replace(/(?:[a-z°%²³\/]+(?:100(?:km|g|ml))?[²]?)$/,"");
+  let v=NaN;
+  if(/^-?(\d+(\.\d*)?|\.\d+)$/.test(s))v=parseFloat(s);
+  else if((m=s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/))&&+m[2])v=m[1]/m[2];
+  else if(/^-?\d*\.?\d+e-?\d+$/.test(s))v=parseFloat(s);
+  if(unit==="$"&&cents&&!dollar)v/=100;
+  if(unit==="c"&&dollar)v*=100;
+  return v}
+function checkTpl(it,vals,sels){
+  if(vals.some(v=>v==="")||sels.some(v=>v===""))return{state:"blank"};
+  const v=vals.map((x,i)=>parseAns(x,it.u&&it.u[i]));
+  if(v.some(Number.isNaN))return{state:"bad"};
+  const tol=i=>Array.isArray(it.tol)?it.tol[i]||0:it.tol||0;
+  const near=(a,b,t)=>Math.abs(a-b)<=t+1e-9*(1+Math.abs(b));
+  const selOk=!it.sels||it.sels.every((x,i)=>sels[i]===x);
+  const sc=it.sci;
+  let ok=it.ans.every((a,i)=>near(v[i],a,tol(i)));
+  if(!ok&&sc){const[i,j]=sc,A=v[i]*10**v[j],B=it.ans[i]*10**it.ans[j];
+    if(Math.abs(A-B)<=1e-9*B&&it.ans.every((a,k)=>k===i||k===j||near(v[k],a,tol(k))))return{state:"form",msg:"Right size, but in scientific notation the first number must be at least 1 and less than 10."}}
+  return{state:ok&&selOk?"ok":"wrong"}}
+
+/* ================= sound ================= */
+let AC=null;
+function tone(f,d,type,when){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={click:()=>tone(620,.06,"triangle"),good:()=>{tone(392,.15,"square");tone(392,.25,"square",.18)},bad:()=>tone(150,.35,"sawtooth"),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",i*.12))};
+
+/* ================= art ================= */
+function rocketSVG(){return `<g><path class="flame" d="M-30 -8 L-52 0 L-30 8 L-38 0Z" fill="#ff9f1c" stroke="#ffd166" stroke-width="2"/>
+<path d="M-30 -11 H10 Q30 -9 36 0 Q30 9 10 11 H-30Z" fill="#fff" stroke="#101b3c" stroke-width="2.5"/>
+<path d="M-18 -11 L-34 -22 L-30 -8Z M-18 11 L-34 22 L-30 8Z" fill="#e4572e" stroke="#101b3c" stroke-width="2"/>
+<circle cx="8" cy="0" r="6" fill="#4de1ff" stroke="#101b3c" stroke-width="2"/></g>`}
+function stars_(w,h,n){let t="";for(let i=0;i<n;i++){const x=(i*173.3+37)%w,y=(i*97.7+i*i*7.1+11)%h;t+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${i%9?1.2:2.2}" fill="#fff" opacity="${.35+(i%5)*.13}"/>`}return t}
+const moon=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e8e6dc"/><circle cx="${x-r*.3}" cy="${y-r*.25}" r="${r*.22}" fill="#c9c6b8"/><circle cx="${x+r*.35}" cy="${y+r*.2}" r="${r*.16}" fill="#c9c6b8"/><circle cx="${x-r*.05}" cy="${y+r*.45}" r="${r*.11}" fill="#c9c6b8"/>`;
+const pad=(x,y)=>`<g transform="translate(${x},${y})"><rect x="-34" y="0" width="68" height="9" fill="#8894b8"/><path d="M26 0 V-70 M38 0 V-70 M26 -70 L38 -56 M38 -70 L26 -56 M26 -42 L38 -28 M38 -42 L26 -28 M26 -14 L38 0 M26 -52 H6" stroke="#c8d6ff" stroke-width="3" fill="none"/></g>`;
+/* flight path: parabola from the pad (left) to the moon (right) */
+const FX=f=>52+f*646,FY=f=>142-4*92*f*(1-f)-60*f;
+const rkT=f=>`translate(${FX(f).toFixed(1)}px,${FY(f).toFixed(1)}px) rotate(${(Math.atan2(FY(f+.01)-FY(f-.01),FX(f+.01)-FX(f-.01))*180/Math.PI).toFixed(1)}deg)`;
+function roadStrip(L,done,N){let p="";for(let i=0;i<=40;i++)p+=FX(i/40).toFixed(1)+","+FY(i/40).toFixed(1)+" ";
+  $("road").innerHTML=`<svg id="rsvg" width="758" height="170" viewBox="0 0 758 170">${stars_(758,150,60)}
+  <path d="M0 158 Q200 138 430 160 T758 158 V170 H0Z" fill="#2f7a63"/>${pad(52,150)}${moon(710,82,30)}
+  <polyline points="${p}" fill="none" stroke="#7f97e0" stroke-width="2.5" stroke-dasharray="7 8"/>
+  <g id="rk" style="transform:${rkT(done/N*.93)}">${rocketSVG()}</g>
+  <rect x="130" y="134" width="${L===BOSS?430:340}" height="30" rx="8" fill="#000c"/><text x="142" y="155" font-size="16" fill="#fff" font-weight="700" id="odo"></text></svg>`}
+function moveVan(done,N){const v=$("rk");if(v)v.style.transform=rkT(done/N*.93)}
+
+/* ---------- diagrams ---------- */
+const CUR_C=["#ffd166","#4de1ff","#ff7aa2"];
+let CLIP=0;
+/* a^{b} in SVG text becomes a raised tspan */
+const sv=s=>s.replace(/\^\{([^}]*)\}/g,'<tspan dy="-0.45em" font-size="70%">$1</tspan><tspan dy="0.315em">&#8203;</tspan>');
+const fmt=v=>{const r=+v.toFixed(2);return Math.abs(r)>=10000?String(r).replace(/\B(?=(\d{3})+$)/g," "):String(r).replace("-","−")};
+function plot(G,W,H,small){const l=small?8:80,r=small?8:30,t=small?30:(G.cap?46:20),b=small?8:64,[x0,x1]=G.x,[y0,y1]=G.y,
+  X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>H-b-(v-y0)/(y1-y0)*(H-t-b),id="cp"+(++CLIP);
+  let o=`<clipPath id="${id}"><rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}"/></clipPath>`;
+  if(!G.noT){const gx=[],gy=[];for(let v=x0;v<=x1+1e-9;v+=G.xs)gx.push(v);for(let v=y0;v<=y1+1e-9;v+=G.ys)gy.push(v);
+    gx.forEach(v=>o+=`<line x1="${X(v)}" y1="${t}" x2="${X(v)}" y2="${H-b}" stroke="#2b4272"/><text x="${X(v)}" y="${H-b+22}" text-anchor="middle" font-size="15" fill="#c8d6ff">${fmt(v)}</text>`);
+    gy.forEach(v=>o+=`<line x1="${l}" y1="${Y(v)}" x2="${W-r}" y2="${Y(v)}" stroke="#2b4272"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end" font-size="15" fill="#c8d6ff">${fmt(v)}</text>`);
+    o+=`<text x="${(l+W-r)/2}" y="${H-14}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${G.xl||"x"}</text><text transform="translate(16,${(t+H-b)/2}) rotate(-90)" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${G.yl||"y"}</text>`}
+  const ax=Math.min(Math.max(0,x0),x1),ay=Math.min(Math.max(0,y0),y1);
+  o+=`<path d="M${l} ${Y(ay)}H${W-r}M${X(ax)} ${t}V${H-b}" stroke="#e6edff" stroke-width="${small?1.8:2.2}" fill="none"/>`;
+  if(G.cap&&!small)o+=`<text x="${(l+W-r)/2}" y="28" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">${sv(G.cap)}</text>`;
+  G.f.forEach(([f,a,z,c,d],k)=>{const A=a===undefined?x0:Math.max(a,x0),Z=z===undefined?x1:Math.min(z,x1);let p="";
+    for(let i=0;i<=400;i++){const x=A+(Z-A)*i/400,y=Math.max(y0-(y1-y0),Math.min(y1+(y1-y0),f(x)));p+=X(x).toFixed(1)+","+Y(y).toFixed(1)+" "}
+    o+=`<polyline clip-path="url(#${id})" points="${p}" fill="none" stroke="${c||CUR_C[0]}" stroke-width="${small?3:4}" stroke-linejoin="round"${d?' stroke-dasharray="11 7"':""}/>`});
+  if(G.int){const[a,c,d]=G.int,down=G.f[0][0]((a+c)/2)>0;[a,c].forEach(v=>o+=`<text x="${X(v)+(v===a?-15:15)}" y="${Y(0)+(down?-9:20)}" text-anchor="middle" font-size="16" fill="#fff">${fmt(v)}</text>`);
+    if(d!==undefined)o+=`<text x="${X(0)+14}" y="${Y(d)+(d>0?-7:19)}" font-size="16" fill="#fff">${fmt(d)}</text>`}
+  let k=0;G.f.forEach(([f,a,z,c,d,n])=>{if(!n)return;const x=W-r-190,y=t+18+k*24;k++;o+=`<line x1="${x}" y1="${y}" x2="${x+40}" y2="${y}" stroke="${c}" stroke-width="4"${d?' stroke-dasharray="11 7"':""}/><text x="${x+50}" y="${y+5}" font-size="16" font-weight="700" fill="#fff">${n}</text>`});
+  return o}
+const graphSVG=G=>`<svg width="758" height="500" viewBox="0 0 758 500">${plot(G,758,500)}</svg>`;
+function gridSVG(list){const n=list.length,cols=n===4||n===2?2:3,rows=Math.ceil(n/cols),w=758/cols,h=n<=3?340:500/rows,top=(500-rows*h)/2;
+  let o=`<svg width="758" height="500" viewBox="0 0 758 500">`;
+  list.forEach(([nm,G],i)=>{const x=(i%cols)*w,y=top+Math.floor(i/cols)*h;
+    o+=`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="4" y="4" width="${w-8}" height="${h-8}" rx="10" fill="#132549" stroke="#7f97e0"/>${plot(G,w,h,true)}<text x="14" y="26" font-size="20" font-weight="700" fill="#ffd166">${nm}</text></svg>`});
+  return o+"</svg>"}
+function viewScene(it){const v=$("view");
+  if(it.g)v.innerHTML=graphSVG(it.g);else if(it.grid)v.innerHTML=gridSVG(it.grid);
+  else if(it.dg)v.innerHTML=`<div class="center">${it.dg}</div>`;else billboard(it.big||"")}
+function billboard(text){const lines=text?text.split("\n"):["Ready for launch"];const fs=Math.min(52,Math.floor(900/Math.max(...lines.map(s=>s.replace(/\^\{|\}/g,"").length))));
+  $("view").innerHTML=`<svg width="758" height="500" viewBox="0 0 758 500">${stars_(758,500,110)}${moon(670,66,38)}
+  <rect x="84" y="112" width="590" height="216" rx="18" fill="#17295a" stroke="#4de1ff" stroke-width="5"/>
+  ${lines.map((s,i)=>`<text x="379" y="${220+(i-(lines.length-1)/2)*fs*1.35+fs*.34}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${sv(s)}</text>`).join("")}
+  <path d="M0 470 Q200 430 430 476 T758 462 V500 H0Z" fill="#2f7a63"/>${pad(330,448)}<g transform="translate(330,400) rotate(-90) scale(1.2)">${rocketSVG()}</g></svg>`}
+
+/* ================= screens ================= */
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id)}
+function showTitle(){show("title");$("title").innerHTML=`<svg width="1280" height="716" viewBox="0 0 1280 716">${stars_(1280,716,190)}${moon(1140,110,62)}
+  <path d="M170 610 Q1100 560 1140 190" fill="none" stroke="#7f97e0" stroke-width="3" stroke-dasharray="10 12"/>
+  <path d="M0 660 Q300 600 700 668 T1280 640 V716 H0Z" fill="#2f7a63"/>${pad(170,648)}<g transform="translate(170,588) rotate(-90) scale(1.6)">${rocketSVG()}</g></svg>
+  <div class="box"><h1>LAUNCH PAD</h1><h2>Year 12 Mathematics Standard 2 · Chapter 10 Non-linear relationships</h2>
+  <p>Mission control needs you. Read the curves, find the highest points and work out what grows and what decays. Every correct answer pushes your rocket further along its flight path to the Moon.</p>
+  <button class="big" id="start">Start the countdown</button></div>`;
+  $("start").onclick=()=>{SFX.click();showMap()}}
+const stars=i=>{const s=S.lv[i].score;return s>=.9*MAXES[i]?3:s>=.6*MAXES[i]?2:s>0?1:0};
+const starT=n=>"★".repeat(n)+"☆".repeat(3-n);
+const ICON=[
+ '<path d="M6 42Q25 -26 44 42"/>',
+ '<path d="M6 40Q25 -10 44 40M25 6v8"/><circle cx="25" cy="15" r="3"/>',
+ '<path d="M6 40Q34 38 42 4M6 44h40"/>',
+ '<ellipse cx="25" cy="24" rx="21" ry="9"/><circle cx="25" cy="24" r="8"/><circle cx="44" cy="20" r="3"/>',
+ '<path d="M28 4Q30 18 46 20M4 28Q20 30 22 44M25 2v44M2 24h46"/>',
+ '<circle cx="18" cy="28" r="11"/><path d="M4 8Q40 2 40 30M34 24l6 7 5-8"/>',
+ '<circle cx="25" cy="24" r="19"/><circle cx="18" cy="18" r="4"/><circle cx="32" cy="30" r="3"/>'];
+function showMap(){show("map");const M=$("map");
+  M.innerHTML=`<svg width="1280" height="716" viewBox="0 0 1280 716">${stars_(1280,716,150)}<path d="M40 390 Q640 330 1240 390" fill="none" stroke="#7f97e0" stroke-width="3" stroke-dasharray="10 12"/></svg>
+  <h3>Your star chart</h3><div class="hint">Seven missions: one for each section, then the Moon Landing. Stars show how well you flew.</div>`;
+  LEVELS.forEach((l,i)=>{const row=i<4?0:1,col=row?i-4:i,b=document.createElement("button");b.className="card";b.style.cssText=`left:${(row?183:36)+col*312}px;top:${row?410:105}px;--c:${l.c}`;
+    b.innerHTML=`<div class="sc">${l.sec}</div><div class="nm">Mission ${i+1}: ${l.nm}</div><svg width="52" height="48" viewBox="0 0 52 48" fill="none" stroke="${l.c}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${ICON[i]}</svg><div class="ds">${l.ds}</div><div class="st">${starT(stars(i))}</div>`;
+    b.onclick=()=>{SFX.click();startLevel(i)};M.appendChild(b)});
+  const r=document.createElement("button");r.className="btn alt";r.id="torep";r.textContent="Flight log";r.onclick=()=>{SFX.click();showReport()};M.appendChild(r)}
+
+/* ================= play ================= */
+let CUR=null,RUN=null;
+function startLevel(L){show("play");RUN={L,score:0,right:0,spares:SPARES};ask(0)}
+function odo(){const o=$("odo");if(!o)return;const{L}=RUN,N=MX[L].length;
+  o.textContent=`${LEVELS[L].nm}: ${RUN.right} of ${N} stages`+(L===BOSS?`  ·  fuel cells ${RUN.spares}`:"")}
+const renderT=t=>t.replace(/\{s(\d+):([^}]+)\}/g,(_,i,o)=>`<select class="sl" data-i="${i}" aria-label="choice ${+i+1}"><option value="">?</option>${o.split("|").map(x=>`<option>${x}</option>`).join("")}</select>`)
+  .replace(/\[(\d+)\]/g,(_,i)=>`<input class="bx" data-i="${i}" aria-label="answer ${+i+1}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
+function ask(i){const L=RUN.L,list=MX[L],it=list[i],N=list.length,boss=L===BOSS,P=$("panel");
+  CUR={it,i,L,done:false,tries:0};viewScene(it);roadStrip(L,RUN.right,N);odo();
+  P.innerHTML=`<h4>Mission ${L+1} · question ${i+1} of ${N}</h4><span class="tag">${it.tag}</span><div class="q">${it.q}</div>
+   ${it.k==="tpl"?`<div class="tpl">${renderT(it.t)}</div>`:`<div id="opts"></div>`}
+   <div class="row">${it.k==="tpl"?'<button class="btn" id="chk">Check</button>':""}<button class="btn alt" id="nxt" style="display:none">Next</button></div><div class="fb" id="fbk" aria-live="polite"></div>`;
+  P.scrollTop=0;askedAt=Date.now();
+  if(it.k==="mc")it.o.forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=o;$("opts").appendChild(b);
+    b.onclick=()=>{if(CUR.done)return;const ok=j===it.a;b.classList.add(ok?"right":"wrong");$("opts").children[it.a].classList.add("right");finish(ok?100:0,ok?"first":"missed")}});
+  else{$("chk").onclick=check;const f=P.querySelector("input,select");if(f)f.focus()}}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{f.scrollIntoView({block:"nearest"})}catch(e){}}
+const byI=(a,b)=>a.dataset.i-b.dataset.i;
+function check(){if(CUR.done)return;const it=CUR.it,P=$("panel");
+  const vals=[...P.querySelectorAll(".bx")].sort(byI).map(e=>e.value.trim()),sels=[...P.querySelectorAll(".sl")].sort(byI).map(e=>e.value);
+  const r=checkTpl(it,vals,sels);
+  if(r.state==="blank")return fb("info","Fill in every box first.");
+  if(r.state==="bad")return fb("info","Type numbers such as 12, 4.5, 3/4 or $1 250.");
+  if(r.state==="form")return fb("info",r.msg);
+  CUR.tries++;
+  if(r.state==="ok")return finish(CUR.tries===1?100:50,CUR.tries===1?"first":"later");
+  if(CUR.tries<(CUR.L===BOSS?1:2)){SFX.bad();return fb("bad","<b>Off course.</b> Check your working and try once more.")}
+  finish(0,"missed")}
+function finish(pts,st){CUR.done=true;const{it,i,L}=CUR,N=MX[L].length,P=$("panel");
+  P.querySelectorAll("input,select,.opt").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+  RUN.score+=pts;const lv=S.lv[L];const old=lv.res[i];
+  if(L!==BOSS){if(!old||old.score<pts)lv.res[i]={score:pts,status:st,tag:it.tag};lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0)}
+  else{lv.res[i]={score:pts,status:st,tag:it.tag};lv.score=Math.max(lv.score,RUN.score)}
+  save();updScore();
+  if(pts){RUN.right++;SFX.good();moveVan(RUN.right,N);fb("good",`<b>Correct, boosters on!</b> ${it.w}`)}
+  else{SFX.bad();if(L===BOSS)RUN.spares--;fb("bad",`<b>Not this time.</b> The answer is ${it.k==="mc"?it.o[it.a]:it.show}. ${it.w}`)}
+  odo();
+  const n=$("nxt");n.style.display="";const over=L===BOSS&&RUN.spares<=0;n.textContent=over||i+1>=N?"See score":"Next";
+  n.onclick=()=>{SFX.click();over||i+1>=N?levelEnd():ask(i+1)};n.focus();try{n.scrollIntoView({block:"nearest"})}catch(e){}}
+function levelEnd(){const L=RUN.L,N=MX[L].length;SFX.win();const sc=RUN.score,n=sc>=.9*MAXES[L]?3:sc>=.6*MAXES[L]?2:sc>0?1:0,over=L===BOSS&&RUN.spares<=0;
+  billboard(over?"Out of fuel cells\nTry the landing again":L===BOSS?"Touchdown!\nYou reached the Moon":"Stage complete!\n"+LEVELS[L].nm);roadStrip(L,RUN.right,N);odo();
+  $("panel").innerHTML=`<h4>Mission ${L+1} · ${LEVELS[L].nm}</h4><div class="q" id="final">Score: <b style="font-size:34px;color:#e4572e">${sc}</b> / ${MAXES[L]}<br>${RUN.right} of ${N} correct<br><span style="font-size:44px;color:#e8a100;letter-spacing:6px">${starT(n)}</span></div>
+  <div class="row">${L<BOSS?'<button class="btn" id="nx">Next mission</button>':'<button class="btn" id="nx">Flight log</button>'}<button class="btn alt" id="rp">Fly it again</button><button class="btn alt" id="mp">Star chart</button></div>`;
+  CUR=null;$("nx").onclick=()=>{SFX.click();L<BOSS?startLevel(L+1):showReport()};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()};$("nx").focus()}
+
+/* ================= logbook ================= */
+function rank(t){const M=MAXES.reduce((a,b)=>a+b,0);return t>=.85*M?"Mission Commander":t>=.65*M?"Flight Engineer":t>=.4*M?"Rocket Trainee":"Ground Crew"}
+function showReport(){show("report");const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>Mission ${i+1}. ${l.sec} ${l.nm}</td><td>${S.lv[i].score} / ${MAXES[i]}</td><td style="color:#e8a100">${starT(stars(i))}</td></tr>`).join("");
+  const rev=[];S.lv.forEach((lv,L)=>Object.values(lv.res).forEach(r=>{if(r.status!=="first")rev.push(`Mission ${L+1}: ${r.tag} (${r.status==="missed"?"missed":"second try"})`)}));
+  $("repbox").innerHTML=`<h3>Flight log</h3><table><tr><th>Mission</th><th>Points</th><th>Stars</th></tr>${rows}<tr><th>Total</th><th>${t} / ${MAXES.reduce((a,b)=>a+b,0)}</th><th></th></tr></table>
+  <div class="rank">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join(" · "):"Nothing yet."}</div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="rmap">Star chart</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";return}S.lv=fixLv(null);save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);
+let lastEnter=0,askedAt=0;
+addEventListener("keydown",e=>{if(e.key!=="Enter"||!$("play").classList.contains("on")||!CUR)return;
+  if(!CUR.done&&CUR.it.k==="mc")return;e.preventDefault();const now=Date.now();if(now-askedAt<350||e.repeat||now-lastEnter<250)return;lastEnter=now;
+  if(CUR.done)$("nxt").click();else check()});
+$("tomap").onclick=()=>{SFX.click();CUR=null;showMap()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+load();updScore();showTitle();fit();
+window.LP={MX,MAXES,LEVELS,S,checkTpl,parseAns,startLevel,showMap,showReport,ask,cur:()=>CUR,run:()=>RUN};
+</script>
+</body>
+</html>

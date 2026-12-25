@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spellbook · Chapter 4 Trigonometric functions and identities</title>
+<meta name="claude:search" content="A wizard-themed maths game for Chapter 4 Trigonometric functions and identities, Year 11 Mathematics Advanced. Four spell missions cover reciprocal trigonometric functions, complementary angle identities, trigonometric identities and trigonometric equations, then a timed Shadow Duel boss round. An open spellbook with a unit circle, glowing runes and a score report.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0d0b1a;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#eee8ff;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;border-radius:10px;background:#141028}
+#bg{position:absolute;inset:0}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;background:linear-gradient(#221a40ee,#221a4000);z-index:5}
+#top .logo{font-family:Georgia,serif;font-weight:700;letter-spacing:3px;font-size:22px;color:#ffd77a;text-shadow:0 0 12px #ffd77a66}
+#top .sub{font-size:14px;color:#b9b0d8}
+#top .grow{flex:1}
+#top .score{font-size:18px;font-weight:700;color:#ffd77a;min-width:150px;text-align:right}
+.tbtn{background:#2c2350;border:1px solid #5a4c8c;color:#eee8ff;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+.tbtn:hover{background:#3a2f66}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#aaa2c8;display:flex;align-items:center;padding:0 20px;z-index:5;background:#0d0b1acc}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+#title .box{position:absolute;left:190px;top:70px;width:900px;text-align:center}
+#title h1{font-family:Georgia,serif;font-size:80px;letter-spacing:6px;color:#ffd77a;text-shadow:0 0 28px #ffd77a88}
+#title h2{font-size:24px;color:#9fe7ff;margin-top:8px;font-weight:600}
+#title p{font-size:20px;line-height:1.55;color:#ddd5f5;margin:30px auto 0;max-width:780px}
+.big{display:inline-block;margin-top:36px;font-size:24px;font-weight:700;padding:16px 46px;border-radius:40px;border:0;cursor:pointer;color:#1d1236;background:linear-gradient(90deg,#ffd77a,#9fe7ff);box-shadow:0 0 26px #ffd77a66}
+.big:hover{filter:brightness(1.08)}
+#map h3{position:absolute;left:0;top:18px;width:1280px;text-align:center;font-family:Georgia,serif;font-size:32px;color:#eee8ff}
+#map .hint{position:absolute;left:0;top:62px;width:1280px;text-align:center;font-size:17px;color:#b9b0d8}
+.tome{position:absolute;width:224px;height:400px;text-align:center;cursor:pointer;border-radius:14px;padding:14px 10px;background:#1d1838cc;border:1px solid #3d3470}
+.tome:hover{background:#28214acc;border-color:var(--c)}
+.tome svg{display:block;margin:0 auto;transition:transform .2s}
+.tome:hover svg{transform:translateY(-6px) scale(1.04)}
+.tome .sc{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:#1d1236;background:var(--c);border-radius:6px;padding:2px 8px}
+.tome .nm{margin-top:8px;font-size:20px;font-weight:700;font-family:Georgia,serif}
+.tome .ds{margin-top:4px;font-size:14px;color:#cfc6ea;line-height:1.35}
+.tome .st{margin-top:8px;font-size:24px;letter-spacing:4px;color:#ffd77a}
+.tome .pt{margin-top:2px;font-size:14px;color:#b9b0d8}
+#map .rep{position:absolute;left:540px;top:600px;width:200px}
+#gfx{position:absolute;left:20px;top:14px;width:760px;height:570px;border-radius:10px;border:1px solid #4a3f7a;background:#191430}
+#readout{position:absolute;left:20px;top:594px;width:760px;height:110px;border-radius:10px;border:1px solid #4a3f7a;background:#1f1a3a;padding:12px 16px;font-size:18px;line-height:1.5;color:#e6e0fa;overflow:hidden}
+#readout b{color:#ffd77a}
+#panel{position:absolute;left:800px;top:14px;width:460px;height:690px;border-radius:10px;border:1px solid #4a3f7a;background:#1f1a3a;padding:16px 18px;overflow-y:auto}
+#panel h4{font-size:15px;color:#b9b0d8;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+#panel .tag{float:right;font-size:13px;color:#ffd77a;border:1px solid #7a6a3a;border-radius:6px;padding:2px 7px;text-transform:none;letter-spacing:0}
+#panel .q{font-size:20px;line-height:1.6;margin:10px 0 14px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.25}
+.fr .nu{border-bottom:2px solid currentColor;padding:0 4px 3px}
+.fr .de{padding:3px 4px 0}
+.tpl{font-size:22px;line-height:2.1;margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:#15112a;border:1px solid #463c74;color:#fff1c4}
+.bx{width:64px;font-size:20px;padding:5px 6px;border-radius:7px;border:1px solid #7a6eaa;background:#0e0b1e;color:#fff;text-align:center;vertical-align:middle}
+.bx.wide{width:170px}
+.bx.mid{width:118px}
+.sl{font-size:20px;padding:4px 4px;border-radius:7px;border:1px solid #7a6eaa;background:#0e0b1e;color:#fff;vertical-align:middle}
+.kp{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.kp button{min-width:46px;font-size:19px;font-weight:700;padding:7px 10px;border-radius:8px;border:1px solid #7a6eaa;background:#2c2350;color:#fff1c4;cursor:pointer}
+.kp button:hover{background:#3a2f66}
+.kp button.u{font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-size:17px;font-weight:700;padding:10px 18px;border-radius:9px;border:0;cursor:pointer;background:#ffd77a;color:#1d1236}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:#3a2f66;color:#eee8ff}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.fb{margin-top:12px;font-size:17px;line-height:1.5;padding:10px 12px;border-radius:8px;display:none}
+.fb.on{display:block}
+.fb.good{background:#123a2e;border:1px solid #3fbf8f;color:#d4ffec}
+.fb.bad{background:#43142a;border:1px solid #d9537a;color:#ffdfe9}
+.fb.info{background:#2e2848;border:1px solid #8a7ac0;color:#f1ecff}
+.opt{display:block;width:100%;text-align:left;font-size:19px;padding:11px 14px;margin:7px 0;border-radius:9px;border:1px solid #4a3f7a;background:#2a2248;color:#eee8ff;cursor:pointer}
+.opt:hover{background:#3a2f66}
+.opt.right{background:#123a2e;border-color:#3fbf8f}
+.opt.wrong{background:#43142a;border-color:#d9537a}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{min-width:58px;font-size:17px;font-weight:700;padding:7px 8px;border-radius:20px;border:2px solid #7a6eaa;background:#2a2248;color:#eee8ff;cursor:pointer}
+.chip.on{background:#ffd77a;color:#1d1236;border-color:#ffd77a}
+.chip.none{min-width:120px}
+.chip:disabled{cursor:default}
+.note{font-size:15px;color:#b9b0d8;margin:4px 0 8px}
+#report .box{position:absolute;left:240px;top:10px;width:800px;padding:18px 34px;border-radius:14px;background:#1f1a3aee;border:1px solid #4a3f7a}
+#report h3{font-family:Georgia,serif;font-size:30px;color:#ffd77a}
+#report table{width:100%;border-collapse:collapse;margin-top:8px;font-size:18px}
+#report td,#report th{padding:6px 6px;border-bottom:1px solid #3a2f66;text-align:left}
+#report .rank{font-size:22px;color:#9fe7ff;margin-top:12px}
+#report .rev{margin-top:8px;font-size:14px;color:#ddd5f5;line-height:1.45;max-height:200px;overflow-y:auto}
+.banner{position:absolute;left:20px;top:14px;width:760px;height:570px;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<canvas id="bg" width="1280" height="800"></canvas>
+<div id="top">
+  <div class="logo">SPELLBOOK</div><div class="sub">Chapter 4 Trigonometric functions and identities</div>
+  <div class="grow"></div>
+  <div class="score" id="score">Score 0</div>
+  <button class="tbtn" id="snd" aria-pressed="false">Sound: off</button>
+  <button class="tbtn" id="tomap">☰ Spell pages</button>
+</div>
+<div class="screen on" id="title"><div class="box">
+  <h1>SPELLBOOK</h1>
+  <h2>Year 11 Mathematics Advanced · Chapter 4 Trigonometric functions and identities</h2>
+  <p>You are a young wizard with an old, locked spellbook. Every page is sealed by a trigonometry puzzle.
+  Give the exact answer and the runes light up. Give the wrong one and the spell fizzles.
+  Unlock all four chapters of spells, then win the <b>Shadow Duel</b>.</p>
+  <button class="big" id="start">Open the book ▶</button>
+</div></div>
+<div class="screen" id="map">
+  <h3>The spell pages</h3>
+  <div class="hint">One mission for each section, 4A to 4D, then the boss duel. Stars show how well you cast.</div>
+  <div id="tomes"></div>
+  <div class="rep"><button class="btn alt" style="width:200px" id="torep">Wizard report</button></div>
+</div>
+<div class="screen" id="play">
+  <canvas id="gfx" width="760" height="570"></canvas>
+  <div class="banner" id="banner"></div>
+  <div id="readout"></div>
+  <div id="panel"></div>
+</div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from 11 Concept Mathematics Advanced</div>
+</div></div>
+<script>
+"use strict";
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+/* ================= numbers ================= */
+// exact-value parser: digits, + − × ÷ / ^ ( ), √ or sqrt, π or pi, implicit multiplication, "undefined" -> "U"
+function parseExact(s){
+  s=String(s).trim().toLowerCase().replace(/[−–—]/g,"-").replace(/sqrt/g,"√").replace(/pi/g,"π").replace(/[×·]/g,"*").replace(/÷/g,"/").replace(/[°\s]/g,"");
+  if(s==="")return NaN;
+  if(/^(undefined|undef|und)$/.test(s))return "U";
+  let i=0;
+  const num=()=>{const m=s.slice(i).match(/^(\d+(\.\d+)?|\.\d+)/);if(!m)throw 0;i+=m[0].length;return parseFloat(m[0])};
+  const atom=()=>{const c=s[i];
+    if(c==="("){i++;const v=expr();if(s[i]!==")")throw 0;i++;return v}
+    if(c==="π"){i++;return Math.PI}
+    if(c==="√"){i++;const v=atom();if(v<0)throw 0;return Math.sqrt(v)}
+    return num()};
+  const power=()=>{let b=atom();if(s[i]==="^"){i++;b=Math.pow(b,unary())}return b};
+  const unary=()=>{if(s[i]==="-"){i++;return -unary()}if(s[i]==="+"){i++;return unary()}return power()};
+  const term=()=>{let v=unary();for(;;){const c=s[i];if(c==="*"){i++;v*=unary()}else if(c==="/"){i++;const d=unary();if(d===0)throw 0;v/=d}
+    else if(c&&/[\d(π√.]/.test(c))v*=power();else break}return v};
+  const expr=()=>{let v=term();for(;;){if(s[i]==="+"){i++;v+=term()}else if(s[i]==="-"){i++;v-=term()}else break}return v};
+  try{const v=expr();if(i!==s.length||!isFinite(v))return NaN;return v}catch(e){return NaN}}
+const parseAns=parseExact;
+const isBad=x=>typeof x==="number"&&Number.isNaN(x);
+const close=(a,b)=>(a===b)||(typeof a==="number"&&typeof b==="number"&&isFinite(a)&&isFinite(b)&&Math.abs(a-b)<1e-9*(1+Math.abs(b)));
+const TF={sin:Math.sin,cos:Math.cos,tan:Math.tan,cosec:t=>1/Math.sin(t),sec:t=>1/Math.cos(t),cot:t=>Math.cos(t)/Math.sin(t)};
+function F(l,t){const m=String(l).match(/^(sin|cos|tan|cosec|sec|cot)(²?)\s*[θx]$/);if(!m)return NaN;const v=TF[m[1]](t);return m[2]?v*v:v}
+const SG=s=>s==="−"||s==="-"?-1:1;
+const TP=[{t:0.37},{t:1.13},{t:2.29},{t:3.71},{t:4.9},{t:5.83}];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const M="−";const ns=n=>String(n).replace("-",M);
+const ANG=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360];
+const RADL={0:"0",30:"π/6",45:"π/4",60:"π/3",90:"π/2",120:"2π/3",135:"3π/4",150:"5π/6",180:"π",210:"7π/6",225:"5π/4",240:"4π/3",270:"3π/2",300:"5π/3",315:"7π/4",330:"11π/6",360:"2π"};
+function chipList(it){const L=ANG.map(d=>({v:String(d),l:it.chips==="rad"?RADL[d]:d+"°"}));if(it.none)L.push({v:"none",l:"no solution"});return L}
+
+/* ================= checking ================= */
+// returns {state:"ok"|"wrong"|"blank"|"bad"|"form", msg}
+function checkTpl(it,vals,sels){
+  if(vals.some(v=>v==="")||sels.some(s=>s===""))return{state:"blank"};
+  if(it.exact&&vals.some(v=>/\d*\.\d/.test(v)))return{state:"form",msg:"Give an exact value: use √, π and fractions such as 2/√3, not decimals."};
+  const v=vals.map(parseExact);if(v.some(isBad))return{state:"bad"};
+  let ok;
+  if(it.vf){ok=!v.some(x=>x==="U")&&TP.every(p=>{const a=it.vf(v,p,sels),b=it.tf(p);return isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-7*(1+Math.abs(b))})}
+  else if(it.dm){if(v.some(x=>x==="U"))return{state:"wrong"};
+    if([1,3].some(j=>!Number.isInteger(v[j])||v[j]<0||v[j]>59)||[0,2].some(j=>!Number.isInteger(v[j])))return{state:"form",msg:"Use whole degrees, and whole minutes from 0 to 59."};
+    const got=[v[0]+v[1]/60,v[2]+v[3]/60].sort((a,b)=>a-b),want=[it.ans[0]+it.ans[1]/60,it.ans[2]+it.ans[3]/60].sort((a,b)=>a-b);ok=got.every((g,j)=>close(g,want[j]))}
+  else if(it.roots){if(v.some(x=>x==="U"))return{state:"wrong"};const want=it.ans.map(parseExact).sort((a,b)=>a-b),got=v.slice().sort((a,b)=>a-b);ok=got.every((g,j)=>close(g,want[j]))}
+  else ok=it.ans.every((a,j)=>close(v[j],parseExact(a)));
+  if(!it.vf&&it.sels)ok=ok&&it.sels.every((s,j)=>sels[j]===s);
+  return{state:ok?"ok":"wrong"}}
+const setEq=(A,B)=>A.length===B.length&&A.every(x=>B.map(String).includes(String(x)));
+
+/* ================= state, sound ================= */
+const NL=5,BOSSL=4;
+const LEVELS=[
+ {sec:"4A",nm:"Reciprocal Runes",ds:"Reciprocal trigonometric functions",c:"#b48cff",ink:"#5b2fb0"},
+ {sec:"4B",nm:"Twin Angle Charms",ds:"Complementary angle identities",c:"#4fd8c8",ink:"#0d7468"},
+ {sec:"4C",nm:"Identity Wards",ds:"Trigonometric identities",c:"#ff9a62",ink:"#a84413"},
+ {sec:"4D",nm:"Equation Seals",ds:"Trigonometric equations",c:"#7fb2ff",ink:"#1f4fa8"},
+ {sec:"4A–4D",nm:"Shadow Duel",ds:"Boss: 3 minutes, 3 shields",c:"#ff6b8a",ink:"#a8173a"}];
+/* ================= MISSION DATA: Chapter 4 ================= */
+const FR=(n,d)=>`<span class="fr"><span class="nu">${n}</span><span class="de">${d}</span></span>`;
+const D=x=>x*Math.PI/180;
+const RF="{s0:+|−} {s1:sin θ|cos θ|tan θ|cosec θ|sec θ|cot θ}";
+const RFX="{s0:+|−} {s1:sin x|cos x|tan x|cosec x|sec x|cot x}";
+const RQ="{s0:+|−} {s1:sin²θ|cos²θ|tan²θ|cosec²θ|sec²θ|cot²θ}";
+const SF=(v,p,s)=>SG(s[0])*F(s[1],p.t);
+const EXA={k:"tpl",exact:true,kp:true,und:true,wide:true};
+const MX=[
+/* ---- 4A Reciprocal trigonometric functions ---- */
+[{k:"tf",tag:"Book Q2",q:`True or false? cot 90° = ${FR(1,"tan 90°")}`,big:"cot 90° = 1 ÷ tan 90° ?",a:false,ang:90,
+   w:"cot 90° = cos 90° ÷ sin 90° = 0 ÷ 1 = 0. But tan 90° is undefined, so 1 ÷ tan 90° is undefined. The two sides are not equal."},
+ {k:"tf",tag:"Book Q3",q:"True or false? cot 60° = tan 30°",big:"cot 60° = tan 30° ?",a:true,ang:60,
+   w:"cot 60° = 1/√3 and tan 30° = 1/√3. They are equal."},
+ {k:"pick",tag:"Book Q14",q:`For 0° ≤ θ ≤ 360°, where is ${FR(1,"tan θ")} undefined? Pick every angle.`,big:"1 ÷ tan θ\nundefined where?",chips:"deg",ans:[0,90,180,270,360],
+   show:"θ = 0°, 90°, 180°, 270°, 360°",w:"1/tan θ is undefined where tan θ = 0 (0°, 180°, 360°) and also where tan θ itself is undefined (90°, 270°)."},
+ {...EXA,tag:"Book Q19",q:"Find the exact value of sec 90°. If it does not exist, press <b>undefined</b>.",big:"sec 90°",t:"sec 90° = [0]",ans:["undefined"],ang:90,
+   ex:()=>1/Math.cos(D(90)),show:"undefined",w:"sec 90° = 1 ÷ cos 90° = 1 ÷ 0, which is undefined."},
+ {...EXA,tag:"Book Q21",q:"Find the exact value of cosec 60°.",big:"cosec 60°",t:"cosec 60° = [0]",ans:["2/√3"],ang:60,
+   ex:()=>1/Math.sin(D(60)),show:"2/√3",w:"sin 60° = √3/2, so cosec 60° = 1 ÷ (√3/2) = 2/√3."},
+ {...EXA,tag:"Book Q32",q:"Find the exact value of cot 300°.",big:"cot 300°",t:"cot 300° = [0]",ans:["-1/√3"],ang:300,
+   ex:()=>1/Math.tan(D(300)),show:"−1/√3",w:"300° is in quadrant 4, where tan and cot are negative. The related angle is 60°, so cot 300° = −cot 60° = −1/√3."},
+ {...EXA,tag:"Book Q44",q:`Find the exact value of cot ${FR("5π","6")}.`,big:"cot(5π/6)",t:`cot ${FR("5π","6")} = [0]`,ans:["-√3"],ang:150,
+   ex:()=>1/Math.tan(5*Math.PI/6),show:"−√3",w:"5π/6 is in quadrant 2, where cot is negative. The related angle is π/6, so cot(5π/6) = −cot(π/6) = −√3."},
+ {...EXA,tag:"Book Q59",q:"Find the exact value of sec 60° + cot 60°.",big:"sec 60° + cot 60°",t:"[0]",ans:["2+1/√3"],ang:60,
+   ex:()=>1/Math.cos(D(60))+1/Math.tan(D(60)),show:"2 + 1/√3",w:"sec 60° = 1 ÷ (1/2) = 2 and cot 60° = 1/√3, so the sum is 2 + 1/√3."},
+ {...EXA,tag:"Book Q61",q:`Find the exact value of ${FR("cosec 45°","1 + cot 45°")}.`,big:"cosec 45° ÷ (1 + cot 45°)",t:"[0]",ans:["√2/2"],ang:45,
+   ex:()=>(1/Math.sin(D(45)))/(1+1/Math.tan(D(45))),show:"√2/2",w:"cosec 45° = √2 and cot 45° = 1, so √2 ÷ (1 + 1) = √2/2."},
+ {...EXA,tag:"Book Q64",q:`Find the exact value of ${FR(1,"sec(2π/3) + tan(2π/3)")}.`,big:"1 ÷ (sec(2π/3) + tan(2π/3))",t:"[0]",ans:["√3-2"],ang:120,
+   ex:()=>1/(1/Math.cos(2*Math.PI/3)+Math.tan(2*Math.PI/3)),show:"√3 − 2",w:"sec(2π/3) = −2 and tan(2π/3) = −√3. So 1 ÷ (−2 − √3) = −(2 − √3) ÷ ((2 + √3)(2 − √3)) = −(2 − √3) = √3 − 2."},
+ {k:"tpl",tag:"Book Q69",q:"Simplify cot x sin x. Choose the sign and the function.",big:"cot x × sin x",t:RFX,ans:[],sels:["+","cos x"],
+   vf:(v,p,s)=>SG(s[0])*F(s[1],p.t),tf:p=>Math.sin(p.t)/Math.tan(p.t),show:"cos x",w:"cot x sin x = (cos x ÷ sin x) × sin x = cos x."},
+ {...EXA,und:false,tag:"Book Q91",q:`tan θ = ${FR(5,12)} and 180° < θ < 270°. Find the exact value of cosec θ.`,big:"tan θ = 5/12\nquadrant 3: cosec θ ?",t:"cosec θ = [0]",ans:["-13/5"],
+   ang:180+Math.atan(5/12)*180/Math.PI,ex:()=>1/Math.sin(Math.PI+Math.atan(5/12)),show:"−13/5",
+   w:"Right triangle: opposite 5, adjacent 12, hypotenuse 13. In quadrant 3 sine is negative, so sin θ = −5/13 and cosec θ = −13/5."}],
+/* ---- 4B Complementary angle identities ---- */
+[{k:"tf",tag:"Book Q3",q:`True or false? tan(${FR("3π","2")} − x) = cot x`,big:"tan(3π/2 − x) = cot x ?",a:true,
+   w:"For acute x, 3π/2 − x is in quadrant 3, where tan is positive. The 3π/2 swaps tan for its co-function cot. So tan(3π/2 − x) = cot x."},
+ {k:"tf",tag:"Book Q4",q:`True or false? cos(${FR("π","2")} + x) = sin x`,big:"cos(π/2 + x) = sin x ?",a:false,
+   w:"For acute x, π/2 + x is in quadrant 2, where cos is negative. So cos(π/2 + x) = −sin x, not sin x."},
+ {k:"mc",tag:"Book Q8",q:`Bob simplifies tan(${FR("π","2")} − θ) to ${FR(1,"tan θ")}. Mary simplifies it to ${FR("cos θ","sin θ")}. Who is correct?`,big:"tan(π/2 − θ) = ?",
+   o:["Mary","Bob","Both of them","Neither of them"],a:0,w:"tan(π/2 − θ) = cot θ = cos θ/sin θ, so Mary is correct. Bob's form fails at θ = π/2: tan 0 = 0, but 1/tan(π/2) is undefined."},
+ {k:"tpl",tag:"Book Q11",q:"Simplify tan(90° − θ).",big:"tan(90° − θ)",t:RF,ans:[],sels:["+","cot θ"],vf:SF,tf:p=>Math.tan(Math.PI/2-p.t),
+   show:"cot θ",w:"Complementary angles: tan(90° − θ) = cot θ."},
+ {k:"tpl",tag:"Book Q17",q:"Find the acute angle θ if tan θ = cot 65°.",big:"tan θ = cot 65°",t:"θ = [0]°",ans:[25],eq:t=>Math.tan(t)-1/Math.tan(D(65)),dom:[0,90],
+   show:"θ = 25°",w:"cot 65° = tan(90° − 65°) = tan 25°, so θ = 25°."},
+ {k:"tpl",tag:"Book Q22",q:`Simplify ${FR("cos(360° + θ)","tan(90° − θ)")}.`,big:"cos(360° + θ) ÷ tan(90° − θ)",t:RF,ans:[],sels:["+","sin θ"],vf:SF,
+   tf:p=>Math.cos(2*Math.PI+p.t)/Math.tan(Math.PI/2-p.t),show:"sin θ",w:"cos(360° + θ) = cos θ and tan(90° − θ) = cot θ. So cos θ ÷ (cos θ/sin θ) = sin θ."},
+ {k:"tpl",tag:"Book Q26",q:"Simplify sin(180° + θ) cos(90° − θ).",big:"sin(180° + θ) cos(90° − θ)",t:RQ,ans:[],sels:["−","sin²θ"],vf:SF,
+   tf:p=>Math.sin(Math.PI+p.t)*Math.cos(Math.PI/2-p.t),show:"−sin²θ",w:"sin(180° + θ) = −sin θ (quadrant 3) and cos(90° − θ) = sin θ. The product is −sin²θ."},
+ {k:"tpl",tag:"Book Q27",q:"Simplify tan 20° + cot 70°.",big:"tan 20° + cot 70°",t:"[0] tan 20°",ans:[2],vf:v=>v[0]*Math.tan(D(20)),tf:()=>Math.tan(D(20))+1/Math.tan(D(70)),
+   show:"2 tan 20°",w:"cot 70° = tan(90° − 70°) = tan 20°. So tan 20° + tan 20° = 2 tan 20°."},
+ {k:"tpl",tag:"Book Q32",q:"Simplify cos(90° + θ).",big:"cos(90° + θ)",t:RF,ans:[],sels:["−","sin θ"],vf:SF,tf:p=>Math.cos(Math.PI/2+p.t),
+   show:"−sin θ",w:"90° + θ is in quadrant 2 for acute θ, where cos is negative. The 90° swaps cos for sin: cos(90° + θ) = −sin θ."},
+ {k:"tpl",tag:"Book Q45",q:"Simplify tan(270° + θ).",big:"tan(270° + θ)",t:RF,ans:[],sels:["−","cot θ"],vf:SF,tf:p=>Math.tan(1.5*Math.PI+p.t),
+   show:"−cot θ",w:"270° + θ is in quadrant 4 for acute θ, where tan is negative. The 270° swaps tan for cot: tan(270° + θ) = −cot θ."},
+ {k:"tpl",tag:"Book Q58",q:`Find the value of ${FR("2 tan 56° + 3 cot 34°","7 tan 56°")}.`,big:"(2 tan 56° + 3 cot 34°) ÷ 7 tan 56°",t:"[0]",ans:["5/7"],
+   ex:()=>(2*Math.tan(D(56))+3/Math.tan(D(34)))/(7*Math.tan(D(56))),show:"5/7",w:"cot 34° = tan 56°. The top is 2 tan 56° + 3 tan 56° = 5 tan 56°, and 5 tan 56° ÷ 7 tan 56° = 5/7."},
+ {k:"tpl",tag:"Book Q68",q:"Solve cosec θ = sec 20° for 0° ≤ θ ≤ 180°.",big:"cosec θ = sec 20°\n0° ≤ θ ≤ 180°",t:"θ = [0]° &nbsp;or&nbsp; θ = [1]°",roots:true,ans:[70,110],
+   eq:t=>1/Math.sin(t)-1/Math.cos(D(20)),dom:[0,180],show:"θ = 70°, 110°",w:"sec 20° = cosec 70°, so sin θ = sin 70°. Sine is also positive in quadrant 2: θ = 70° or 180° − 70° = 110°."}],
+/* ---- 4C Trigonometric identities ---- */
+[{k:"tf",tag:"Book Q1",q:"True or false? sin²θ − cos²θ = −1",big:"sin²θ − cos²θ = −1 ?",a:false,
+   w:"sin²θ + cos²θ = 1 is the identity. sin²θ − cos²θ is not constant: at θ = 90° it equals 1."},
+ {k:"mc",tag:"Book Q8",q:"Bob says √(1 − cos²θ) = √(sin²θ) = sin θ. Mary disagrees. What does √(1 − cos²θ) equal?",big:"√(1 − cos²θ) = ?",
+   o:["|sin θ|, so Mary is right","sin θ, so Bob is right","cos θ","1 − cos θ"],a:0,w:"A square root is never negative, so √(sin²θ) = |sin θ|. Bob's answer is wrong whenever sin θ < 0."},
+ {k:"mc",tag:"Book Q10",q:"To prove sec θ cosec θ = cot θ + tan θ, where should you start?",big:"sec θ cosec θ = cot θ + tan θ",
+   o:["Start from the right","Start from the left","Meet in the middle"],a:0,w:"The right side has two fractions to combine: cos θ/sin θ + sin θ/cos θ = 1/(sin θ cos θ) = sec θ cosec θ."},
+ {k:"tpl",tag:"Book Q12",q:"Simplify 1 − sin²θ.",big:"1 − sin²θ",t:RQ,ans:[],sels:["+","cos²θ"],vf:SF,tf:p=>1-Math.sin(p.t)**2,
+   show:"cos²θ",w:"From sin²θ + cos²θ = 1: 1 − sin²θ = cos²θ."},
+ {k:"tpl",tag:"Book Q15",q:"Simplify 3 sin²θ + 4 cos²θ.",big:"3 sin²θ + 4 cos²θ",t:"[0] {s0:+|−} {s1:sin²θ|cos²θ|tan²θ|sec²θ}",ans:[3],sels:["+","cos²θ"],
+   vf:(v,p,s)=>v[0]+SG(s[0])*F(s[1],p.t),tf:p=>3*Math.sin(p.t)**2+4*Math.cos(p.t)**2,show:"3 + cos²θ",
+   w:"3 sin²θ + 4 cos²θ = 3(sin²θ + cos²θ) + cos²θ = 3 + cos²θ. The equal form 4 − sin²θ is also accepted."},
+ {k:"mc",tag:"Book Q16",q:"Simplify sin²θ (1 − sin²θ).",big:"sin²θ (1 − sin²θ)",o:["sin²θ cos²θ","sin⁴θ","cos²θ","sin²θ − 1"],a:0,
+   w:"1 − sin²θ = cos²θ, so the product is sin²θ cos²θ."},
+ {k:"tpl",tag:"Book Q19",q:"Simplify cot²θ − cosec²θ.",big:"cot²θ − cosec²θ",t:"[0]",ans:[-1],vf:v=>v[0],tf:p=>(Math.cos(p.t)/Math.sin(p.t))**2-1/Math.sin(p.t)**2,
+   show:"−1",w:"1 + cot²θ = cosec²θ, so cot²θ − cosec²θ = −1."},
+ {k:"tpl",tag:"Book Q33",q:"Simplify (sin θ + cos θ)² + (sin θ − cos θ)².",big:"(sin θ + cos θ)² + (sin θ − cos θ)²",t:"[0]",ans:[2],vf:v=>v[0],
+   tf:p=>(Math.sin(p.t)+Math.cos(p.t))**2+(Math.sin(p.t)-Math.cos(p.t))**2,show:"2",w:"Expanding: (1 + 2 sin θ cos θ) + (1 − 2 sin θ cos θ) = 2."},
+ {k:"tpl",tag:"Book Q35",q:`Simplify ${FR(1,"1 + cos θ")} + ${FR(1,"1 − cos θ")}.`,big:"1/(1 + cos θ) + 1/(1 − cos θ)",t:"[0] {s0:sin²θ|cos²θ|tan²θ|cosec²θ|sec²θ|cot²θ}",ans:[2],sels:["cosec²θ"],
+   vf:(v,p,s)=>v[0]*F(s[0],p.t),tf:p=>1/(1+Math.cos(p.t))+1/(1-Math.cos(p.t)),show:"2cosec²θ",w:"Common denominator 1 − cos²θ = sin²θ. The top is (1 − cos θ) + (1 + cos θ) = 2. So 2/sin²θ = 2 cosec²θ."},
+ {k:"tpl",tag:"Book Q59",q:"Given 16 cos²θ + 4 sin²θ = 5, find tan²θ.",big:"16 cos²θ + 4 sin²θ = 5",t:"tan²θ = [0]",ans:[11],
+   ex:()=>{const c=(5-4)/(16-4);return (1-c)/c},show:"tan²θ = 11",w:"Divide every term by cos²θ: 16 + 4 tan²θ = 5 sec²θ = 5 + 5 tan²θ. So tan²θ = 11."},
+ {k:"tpl",tag:"Book Q60",q:"Show that (3 cos θ + 4 sin θ)² + (4 cos θ − 3 sin θ)² does not depend on θ. What is its value?",big:"(3cos θ + 4sin θ)² + (4cos θ − 3sin θ)²",t:"[0]",ans:[25],vf:v=>v[0],
+   tf:p=>(3*Math.cos(p.t)+4*Math.sin(p.t))**2+(4*Math.cos(p.t)-3*Math.sin(p.t))**2,show:"25",w:"The cross terms cancel: 24 sin θ cos θ − 24 sin θ cos θ = 0. What is left is 25 cos²θ + 25 sin²θ = 25."},
+ {k:"tpl",tag:"Book Q64",q:"Eliminate θ: x = cosec θ and y = 2 cot θ.",big:"x = cosec θ,  y = 2 cot θ",t:"[0]x² − y² = [1]",ans:[4,4],
+   vf:(v,p)=>v[0]/Math.sin(p.t)**2-4*(Math.cos(p.t)/Math.sin(p.t))**2-v[1],tf:()=>0,show:"4x² − y² = 4",
+   w:"cot θ = y/2. From cosec²θ − cot²θ = 1: x² − y²/4 = 1, so 4x² − y² = 4."}],
+/* ---- 4D Trigonometric equations ---- */
+[{k:"pick",tag:"Book Q12",q:"Solve sec θ = 0 for 0° ≤ θ ≤ 360°. Pick every solution, or pick <b>no solution</b>.",big:"sec θ = 0",chips:"deg",none:true,ans:["none"],
+   eq:t=>1/Math.cos(t),dom:[0,360],show:"no solution",w:"sec θ = 1/cos θ. A fraction with top 1 is never 0, so there is no solution."},
+ {k:"pick",tag:"Book Q19",q:`Solve cos θ = ${FR(1,2)} for 0° ≤ θ ≤ 360°.`,big:"cos θ = 1/2",chips:"deg",none:true,ans:[60,300],
+   eq:t=>Math.cos(t)-0.5,dom:[0,360],show:"θ = 60°, 300°",w:"Related angle 60°. Cos is positive in quadrants 1 and 4: θ = 60° and 360° − 60° = 300°."},
+ {k:"pick",tag:"Book Q21",q:`Solve sin θ = −${FR("√3",2)} for 0° ≤ θ ≤ 360°.`,big:"sin θ = −√3/2",chips:"deg",none:true,ans:[240,300],
+   eq:t=>Math.sin(t)+Math.sqrt(3)/2,dom:[0,360],show:"θ = 240°, 300°",w:"Related angle 60°. Sin is negative in quadrants 3 and 4: θ = 180° + 60° = 240° and 360° − 60° = 300°."},
+ {k:"pick",tag:"Book Q26",q:`Solve cot θ = −${FR(1,"√3")} for 0° ≤ θ ≤ 360°.`,big:"cot θ = −1/√3",chips:"deg",none:true,ans:[120,300],
+   eq:t=>Math.cos(t)/Math.sin(t)+1/Math.sqrt(3),dom:[0,360],show:"θ = 120°, 300°",w:"cot θ = −1/√3 means tan θ = −√3. Related angle 60°, tan negative in quadrants 2 and 4: θ = 120° and 300°."},
+ {k:"pick",tag:"Book Q28",q:`Solve cos x = −${FR("√2",2)} for 0 ≤ x ≤ 2π.`,big:"cos x = −√2/2",chips:"rad",none:true,ans:[135,225],
+   eq:t=>Math.cos(t)+Math.SQRT2/2,dom:[0,360],show:"x = 3π/4, 5π/4",w:"Related angle π/4. Cos is negative in quadrants 2 and 3: x = π − π/4 = 3π/4 and π + π/4 = 5π/4."},
+ {k:"pick",tag:"Book Q32",q:"Solve tan x = −√3 for 0 ≤ x ≤ 2π.",big:"tan x = −√3",chips:"rad",none:true,ans:[120,300],
+   eq:t=>Math.tan(t)+Math.sqrt(3),dom:[0,360],show:"x = 2π/3, 5π/3",w:"Related angle π/3. Tan is negative in quadrants 2 and 4: x = π − π/3 = 2π/3 and 2π − π/3 = 5π/3."},
+ {k:"tpl",tag:"Book Q33",q:`Solve sin θ = ${FR(1,3)} for 0° ≤ θ ≤ 360°, to the nearest minute.`,big:"sin θ = 1/3",t:"θ = [0]° [1]′ &nbsp;or<br>θ = [2]° [3]′",dm:true,ans:[19,28,160,32],
+   eq:t=>Math.sin(t)-1/3,dom:[0,360],show:"θ = 19°28′, 160°32′",w:"sin⁻¹(1/3) = 19.47° = 19°28′. Sine is also positive in quadrant 2: 180° − 19°28′ = 160°32′."},
+ {k:"tpl",tag:"Book Q38",q:"Solve 2 sin θ = 5 cos θ for 0° ≤ θ ≤ 360°, to the nearest minute.",big:"2 sin θ = 5 cos θ",t:"θ = [0]° [1]′ &nbsp;or<br>θ = [2]° [3]′",dm:true,ans:[68,12,248,12],
+   eq:t=>2*Math.sin(t)-5*Math.cos(t),dom:[0,360],show:"θ = 68°12′, 248°12′",w:"Divide by cos θ: tan θ = 5/2. tan⁻¹(2.5) = 68.20° = 68°12′. Tan is also positive in quadrant 3: 180° + 68°12′ = 248°12′."},
+ {k:"tpl",tag:"Book Q39",q:`Solve sin 2θ = ${FR(1,2)} for 0° ≤ θ ≤ 360°.`,big:"sin 2θ = 1/2",t:"θ = [0]°, [1]°, [2]°, [3]°",roots:true,ans:[15,75,195,255],
+   eq:t=>Math.sin(2*t)-0.5,dom:[0,360],show:"θ = 15°, 75°, 195°, 255°",w:"0° ≤ 2θ ≤ 720°. 2θ = 30°, 150°, 390°, 510°. Halve each: θ = 15°, 75°, 195°, 255°."},
+ {k:"tpl",exact:true,kp:true,tag:"Book Q46",q:`Solve sin 2x = ${FR(1,2)} for 0 ≤ x ≤ 2π. Type π with the π key or as pi.`,big:"sin 2x = 1/2",t:"x = [0], [1],<br>&nbsp; &nbsp; &nbsp;[2], [3]",roots:true,rad:true,mid:true,
+   ans:["π/12","5π/12","13π/12","17π/12"],eq:t=>Math.sin(2*t)-0.5,dom:[0,360],show:"x = π/12, 5π/12, 13π/12, 17π/12",
+   w:"0 ≤ 2x ≤ 4π. 2x = π/6, 5π/6, 13π/6, 17π/6. Halve each: x = π/12, 5π/12, 13π/12, 17π/12."},
+ {k:"pick",tag:"Book Q54",q:"Solve 2 sin²θ + sin θ − 1 = 0 for 0° ≤ θ ≤ 360°.",big:"2sin²θ + sin θ − 1 = 0",chips:"deg",none:true,ans:[30,150,270],
+   eq:t=>2*Math.sin(t)**2+Math.sin(t)-1,dom:[0,360],show:"θ = 30°, 150°, 270°",w:"(2 sin θ − 1)(sin θ + 1) = 0. sin θ = 1/2 gives 30°, 150°. sin θ = −1 gives 270°."},
+ {k:"pick",tag:"Book Q80",q:"Solve sec²θ + sec θ − 2 = 0 for 0° ≤ θ ≤ 360°.",big:"sec²θ + sec θ − 2 = 0",chips:"deg",none:true,ans:[0,120,240,360],
+   eq:t=>1/Math.cos(t)**2+1/Math.cos(t)-2,dom:[0,360],show:"θ = 0°, 120°, 240°, 360°",w:"(sec θ + 2)(sec θ − 1) = 0. sec θ = 1 means cos θ = 1: 0°, 360°. sec θ = −2 means cos θ = −1/2: 120°, 240°."}]];
+
+const MAXES=MX.map(l=>l.length*100).concat([0]);
+const S={lv:Array.from({length:NL},()=>({score:0,res:{}})),boss:0,sound:false};
+function fixLv(lv){const out=Array.from({length:NL},()=>({score:0,res:{}}));(lv||[]).forEach((l,i)=>{if(i<NL&&l&&typeof l.score==="number"&&l.res&&typeof l.res==="object")out[i]=l});return out}
+function save(){try{localStorage.setItem("spellbook4",JSON.stringify({lv:S.lv,boss:S.boss}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem("spellbook4")||"null");if(o){S.lv=fixLv(o.lv);S.boss=typeof o.boss==="number"?o.boss:0}}catch(e){}}
+function total(){return S.lv.slice(0,BOSSL).reduce((s,l)=>s+l.score,0)+S.boss}
+function updScore(){document.getElementById("score").textContent="Score "+total()}
+let AC=null;
+function tone(f,dur,type,vol,when,slide){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+const SFX={click:()=>tone(660,.05,"triangle",.05),pop:()=>tone(990,.06,"sine",.07,0,1320),
+  good:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,"sine",.1,i*.07)),bad:()=>tone(220,.35,"sawtooth",.05,0,80),
+  cast:()=>[392,523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.3,"triangle",.09,i*.07)),hit:()=>tone(120,.45,"square",.08,0,45)};
+
+/* ================= background + spellbook scene ================= */
+const bg=document.getElementById("bg"),bx=bg.getContext("2d");
+const STARS=Array.from({length:120},()=>({x:Math.random()*1280,y:Math.random()*800,r:Math.random()*1.5+.3,p:Math.random()*6,s:.05+Math.random()*.15}));
+function drawBg(t){const g=bx.createLinearGradient(0,0,0,800);g.addColorStop(0,"#1a1436");g.addColorStop(1,"#0b0918");bx.fillStyle=g;bx.fillRect(0,0,1280,800);
+  const n=bx.createRadialGradient(1040,170,10,1040,170,480);n.addColorStop(0,"#5a3aa044");n.addColorStop(1,"#5a3aa000");bx.fillStyle=n;bx.fillRect(0,0,1280,800);
+  const n2=bx.createRadialGradient(220,640,10,220,640,420);n2.addColorStop(0,"#2a6a8a33");n2.addColorStop(1,"#2a6a8a00");bx.fillStyle=n2;bx.fillRect(0,0,1280,800);
+  for(const m of STARS){m.y-=m.s;if(m.y<-4){m.y=804;m.x=Math.random()*1280}bx.globalAlpha=.25+.3*Math.sin(t*.002+m.p);bx.fillStyle=m.r>1.4?"#ffd77a":"#cfe8ff";bx.beginPath();bx.arc(m.x,m.y,m.r,0,6.3);bx.fill()}bx.globalAlpha=1}
+const gc=document.getElementById("gfx"),g=gc.getContext("2d");const W=760,H=570;
+let SC={type:"none"};const PARTS=[];
+function burst(x,y,col,n){for(let i=0;i<(n||60);i++){const a=Math.random()*6.3,s=1+Math.random()*4;PARTS.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.2,l:60+Math.random()*40,c:col||(i%2?"#ffd77a":"#9fe7ff"),sz:3})}}
+function smoke(x,y){for(let i=0;i<30;i++)PARTS.push({x:x+(Math.random()-.5)*40,y,vx:(Math.random()-.5)*1.2,vy:-1-Math.random()*1.5,l:70+Math.random()*30,c:"#6a6080",sz:7})}
+function drawParts(){for(let i=PARTS.length-1;i>=0;i--){const p=PARTS[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.sz>5?-.01:.05;p.l--;g.globalAlpha=Math.max(0,p.l/100);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.sz,p.sz);if(p.l<=0)PARTS.splice(i,1)}g.globalAlpha=1}
+function rune(x,y,s,k,lit,col){g.save();g.translate(x,y);g.strokeStyle=lit?col:"#8a7350";g.lineWidth=3;g.shadowColor=col;g.shadowBlur=lit?14:0;g.beginPath();
+  const sh=k%4;if(sh===0){g.moveTo(0,-s);g.lineTo(0,s);g.moveTo(0,-s*.3);g.lineTo(s*.7,-s*.9);g.moveTo(0,s*.2);g.lineTo(s*.7,-s*.3)}
+  else if(sh===1){g.moveTo(-s*.6,s);g.lineTo(0,-s);g.lineTo(s*.6,s);g.moveTo(-s*.35,s*.2);g.lineTo(s*.35,s*.2)}
+  else if(sh===2){g.moveTo(0,-s);g.lineTo(s*.7,0);g.lineTo(0,s);g.lineTo(-s*.7,0);g.closePath();g.moveTo(-s*.7,0);g.lineTo(s*.7,0)}
+  else{g.arc(0,0,s*.7,0,6.3);g.moveTo(0,-s);g.lineTo(0,s)}g.stroke();g.restore()}
+function book(t){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#231c40");gr.addColorStop(1,"#130f26");g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle="#3b2416";g.fillRect(0,H-40,W,40);// desk
+  g.save();g.shadowColor="#000a";g.shadowBlur=24;g.fillStyle="#5a1f2e";g.beginPath();g.roundRect(14,22,W-28,H-70,14);g.fill();g.restore();// cover
+  for(const [x0,x1] of [[28,378],[382,732]]){const pg=g.createLinearGradient(x0,0,x1,0);const left=x0<100;
+    pg.addColorStop(0,left?"#e9d6a8":"#d9c290");pg.addColorStop(left?.85:.15,"#f4e6c0");pg.addColorStop(1,left?"#d9c290":"#e9d6a8");g.fillStyle=pg;g.beginPath();g.roundRect(x0,32,x1-x0,H-92,6);g.fill()}
+  g.strokeStyle="#00000033";g.lineWidth=2;g.beginPath();g.moveTo(380,34);g.lineTo(380,H-62);g.stroke();
+}
+function pageText(head,txt,x,y,w,h){g.save();g.fillStyle="#6a4a2a";g.font="italic 17px Georgia";g.textAlign="left";g.fillText(head,x+12,y+26);
+  g.strokeStyle="#a8865044";g.lineWidth=1;for(let yy=y+44;yy<y+h;yy+=30){g.beginPath();g.moveTo(x+12,yy);g.lineTo(x+w-12,yy);g.stroke()}
+  const lines=String(txt||"").split("\n");let fs=40;g.font=`bold ${fs}px Georgia`;
+  while(fs>15&&lines.some(l=>g.measureText(l).width>w-36)){fs-=2;g.font=`bold ${fs}px Georgia`}
+  g.fillStyle="#2e1a0c";g.textAlign="center";const lh=fs*1.3,y0=y+h/2-(lines.length-1)*lh/2+fs*.35;
+  lines.forEach((l,i)=>g.fillText(l,x+w/2,y0+i*lh));g.restore()}
+function ucircle(cx,cy,r,mode,sel,ang,ink){g.save();g.strokeStyle="#5a3e22";g.fillStyle="#5a3e22";g.lineWidth=1.5;
+  g.beginPath();g.moveTo(cx-r-24,cy);g.lineTo(cx+r+24,cy);g.moveTo(cx,cy-r-24);g.lineTo(cx,cy+r+24);g.stroke();
+  g.lineWidth=2.5;g.beginPath();g.arc(cx,cy,r,0,6.3);g.stroke();
+  g.font="bold 20px Georgia";g.textAlign="center";g.fillStyle="#8a6a40";
+  [["S",-1,-1],["A",1,-1],["T",-1,1],["C",1,1]].forEach(([l,a,b])=>g.fillText(l,cx+a*r*.5,cy+b*r*.5+7));
+  g.font="13px Arial";g.fillStyle="#5a3e22";
+  for(const d of ANG){if(d===360)continue;const a=d*Math.PI/180,x=cx+r*Math.cos(a),y=cy-r*Math.sin(a);g.beginPath();g.arc(x,y,3,0,6.3);g.fill()}
+  if(ang!=null&&isFinite(ang)){const a=ang*Math.PI/180;g.strokeStyle=ink;g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+r*Math.cos(a),cy-r*Math.sin(a));g.stroke();
+    g.lineWidth=2;g.beginPath();g.arc(cx,cy,26,0,-a,true);g.stroke();g.fillStyle=ink;g.beginPath();g.arc(cx+r*Math.cos(a),cy-r*Math.sin(a),7,0,6.3);g.fill()}
+  if(sel)for(const v of sel){if(v==="none")continue;const d=+v,a=d*Math.PI/180,x=cx+r*Math.cos(a),y=cy-r*Math.sin(a);
+    g.shadowColor=ink;g.shadowBlur=16;g.fillStyle=ink;g.beginPath();g.arc(x,y,9,0,6.3);g.fill();g.shadowBlur=0;
+    const lb=mode==="rad"?RADL[d]:d+"°",lx=cx+(r+34)*Math.cos(a),ly=cy-(r+34)*Math.sin(a);g.font="bold 15px Arial";g.fillStyle=ink;g.fillText(lb,lx,ly+5)}
+  if(sel&&sel.has("none")){g.font="bold 22px Georgia";g.fillStyle=ink;g.fillText("no solution",cx,cy+r+56)}
+  g.restore()}
+function sigil(cx,cy,r,level,ink,t){g.save();g.translate(cx,cy);g.rotate(t*.0003);g.strokeStyle=ink;g.globalAlpha=.35+.65*level;g.lineWidth=2.5;g.shadowColor=ink;g.shadowBlur=8+20*level;
+  g.beginPath();g.arc(0,0,r,0,6.3);g.stroke();g.beginPath();g.arc(0,0,r*.78,0,6.3);g.stroke();
+  g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;g.lineTo(r*.78*Math.cos(a),r*.78*Math.sin(a))}g.closePath();g.stroke();
+  g.beginPath();for(let i=0;i<3;i++){const a=i*2*Math.PI/3-Math.PI/2;g.lineTo(r*.78*Math.cos(a),r*.78*Math.sin(a))}g.closePath();g.stroke();
+  g.beginPath();for(let i=0;i<3;i++){const a=i*2*Math.PI/3+Math.PI/2;g.lineTo(r*.78*Math.cos(a),r*.78*Math.sin(a))}g.closePath();g.stroke();
+  g.font="bold 26px Georgia";g.textAlign="center";g.fillStyle=ink;["sin","cos","tan","sec","csc","cot"].forEach((l,i)=>{const a=i*Math.PI/3+Math.PI/6;g.save();g.translate(r*.89*Math.cos(a),r*.89*Math.sin(a));g.rotate(a+Math.PI/2);g.font="bold 13px Arial";g.fillText(l,0,4);g.restore()});
+  g.restore()}
+function frame(t){drawBg(t);
+  if(document.getElementById("play").classList.contains("on")&&SC.type!=="none"){book(t);
+    SC.level=(SC.level||0)+((SC.levelT||0)-(SC.level||0))*.06;
+    pageText(SC.head||"Spell",SC.big,40,40,330,SC.uc?300:400);
+    if(SC.uc){sigil(205,392,46,SC.level,SC.ink,t);ucircle(557,262,138,SC.uc,SC.sel,SC.ang,SC.ink)}
+    else sigil(557,262,150,SC.level,SC.ink,t);
+    const N=SC.n||10;for(let i=0;i<N;i++)rune(60+i*(640/Math.max(1,N-1)),H-82,12,i,i<Math.round(SC.level*N-0.3),SC.ink);
+    if(BOSS&&!BOSS.over){const left=Math.max(0,BOSS.dur-(performance.now()-BOSS.t0));if(left<=0)endBoss();
+      g.fillStyle="#130f26ee";g.fillRect(0,0,W,52);g.font="bold 24px Arial";g.textAlign="left";g.fillStyle="#ffd77a";g.fillText("Time "+Math.floor(left/60000)+":"+String(Math.floor(left/1000)%60).padStart(2,"0"),20,36);
+      g.fillStyle="#9fe7ff";g.fillText("Shields "+"◆".repeat(Math.max(0,BOSS.lives))+"◇".repeat(3-Math.max(0,BOSS.lives)),190,36);g.textAlign="right";g.fillStyle="#fff";g.fillText("Score "+BOSS.score,W-20,36)}
+    drawParts()}
+  requestAnimationFrame(frame)}
+
+/* ================= DOM helpers ================= */
+const $=id=>document.getElementById(id);
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id);$("banner").innerHTML=""}
+function el(html){const d=document.createElement("div");d.innerHTML=html;return d.firstElementChild}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{f.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}
+const panel=()=>$("panel");
+function readout(h){$("readout").innerHTML=h}
+function record(L,i,score,status,tag,txt){const lv=S.lv[L];const old=lv.res[i];if(old&&old.score>=score)return;lv.res[i]={score,status,tag,txt};
+  lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0);save();updScore()}
+function renderTpl(it){const cls="bx"+(it.wide?" wide":it.mid?" mid":"");
+  return it.t.replace(/\{s(\d+):([^}]+)\}/g,(_,i,o)=>`<select class="sl" data-i="${i}"><option value="">?</option>${o.split("|").map(x=>`<option>${x}</option>`).join("")}</select>`)
+  .replace(/\[(\d+)\]/g,(_,i)=>`<input class="${cls}" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`)}
+const HINT={tpl:"Not quite. Check your working and try once more.",pick:"Not quite. Some angles are missing or extra. Try once more."};
+
+/* ================= one question ================= */
+// o: {head, tries, col, ink, level, step, n, onDone(status,txt), next, auto}
+function renderItem(it,o){panel().onkeydown=null;
+  const plainQ=it.q.replace(/<span class="fr"><span class="nu">(.*?)<\/span><span class="de">(.*?)<\/span><\/span>/g,(_,n,d)=>{const w=x=>{x=x.replace(/<[^>]+>/g,"").trim();return /[\s+−-]/.test(x)?`(${x})`:x};return w(n)+"/"+w(d)}).replace(/<[^>]+>/g,"");
+  const uc=it.k==="pick"?it.chips:(it.ang!=null||it.dom)?(it.rad?"rad":"deg"):null;
+  SC={type:"play",big:it.big,head:o.page||"Spell",uc,sel:new Set(),ang:it.ang,col:o.col,ink:o.ink,level:o.level,levelT:o.level,n:o.n};
+  let body="";
+  if(it.k==="tpl"){body=`<div class="tpl">${renderTpl(it)}</div>`;
+    if(it.kp)body+=`<div class="kp">${["√","π","/","−","(",")"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}${it.und?`<button class="u" data-k="undefined">undefined</button>`:""}<button class="u" data-k="del">⌫</button></div>`}
+  if(it.k==="pick")body=`<div class="note">Click to choose. Click again to remove.</div><div class="chips">${chipList(it).map(c=>`<button class="chip${c.v==="none"?" none":""}" data-v="${c.v}">${c.l}</button>`).join("")}</div>`;
+  if(it.k==="mc"||it.k==="tf")body=`<div id="opts"></div>`;
+  const hasChk=it.k==="tpl"||it.k==="pick";
+  panel().innerHTML=`<h4>${o.head} <span class="tag">${it.tag}</span></h4><div class="q">${it.q}</div>${body}
+    <div class="row">${hasChk?`<button class="btn" id="chk">Cast ▶</button>`:""}<button class="btn alt" id="nxt" style="display:none">Next ▶</button></div>
+    <div class="fb" id="fbk"></div>`;
+  let tries=0,done=false;
+  const finish=status=>{done=true;panel().querySelectorAll("input,select,.chip,.opt,.kp button").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+    if(status!=="missed"){SC.levelT=Math.min(1,o.level+o.step)}
+    o.onDone(status,plainQ);if(o.auto)return;const n=$("nxt");n.style.display="";n.focus();n.onclick=()=>{SFX.click();o.next()}};
+  const good=()=>{SFX.good();burst(557,262);fb("good",`<b>The spell works!</b> ${it.w}`)};
+  const reveal=()=>{SFX.bad();smoke(557,300);
+    if(it.k==="pick"){SC.sel=new Set(it.ans.map(String));panel().querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",it.ans.map(String).includes(c.dataset.v)))}
+    fb("info",`<b>The answer:</b> ${it.show}. ${it.w}`)};
+  if(it.k==="mc"||it.k==="tf"){const opts=it.k==="tf"?["True","False"]:it.o,right=it.k==="tf"?(it.a?0:1):it.a;
+    const ord=it.k==="tf"?[0,1]:shuffle(opts.map((_,j)=>j));const btns=[];
+    ord.forEach(j=>{const b=el(`<button class="opt">${opts[j]}</button>`);btns[j]=b;$("opts").appendChild(b);
+      b.onclick=()=>{if(done)return;const ok=j===right;b.classList.add(ok?"right":"wrong");btns[right].classList.add("right");
+        if(ok)good();else{SFX.bad();smoke(557,300);fb("bad",`<b>Not this one.</b> ${it.w}`)}finish(ok?"first":"missed")}});return}
+  if(it.k==="pick")panel().querySelectorAll(".chip").forEach(c=>c.onclick=()=>{if(done)return;SFX.pop();
+    if(c.dataset.v==="none"){const on=!c.classList.contains("on");panel().querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));if(on)c.classList.add("on")}
+    else{c.classList.toggle("on");const nn=panel().querySelector('.chip[data-v="none"]');if(nn)nn.classList.remove("on")}
+    SC.sel=new Set([...panel().querySelectorAll(".chip.on")].map(x=>x.dataset.v))});
+  let lastBox=panel().querySelector(".bx");
+  panel().querySelectorAll(".bx").forEach(b=>b.addEventListener("focus",()=>{lastBox=b}));
+  panel().querySelectorAll(".kp button").forEach(b=>{b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>{if(done||!lastBox)return;SFX.click();const k=b.dataset.k;
+    if(k==="undefined")lastBox.value="undefined";
+    else if(k==="del"){const p=lastBox.selectionStart??lastBox.value.length,q=lastBox.selectionEnd??p;if(lastBox.value==="undefined")lastBox.value="";else if(q>p)lastBox.value=lastBox.value.slice(0,p)+lastBox.value.slice(q);else if(p>0){lastBox.value=lastBox.value.slice(0,p-1)+lastBox.value.slice(p);try{lastBox.setSelectionRange(p-1,p-1)}catch(e){}}}
+    else{if(lastBox.value==="undefined")lastBox.value="";const p=lastBox.selectionStart??lastBox.value.length,q=lastBox.selectionEnd??p;lastBox.value=lastBox.value.slice(0,p)+k+lastBox.value.slice(q);try{lastBox.setSelectionRange(p+k.length,p+k.length)}catch(e){}}
+    lastBox.focus()}});
+  const first=panel().querySelector("input,select");if(first)first.focus();
+  $("chk").onclick=()=>{if(done)return;let r;
+    if(it.k==="tpl"){const vals=[...panel().querySelectorAll(".bx")].sort((a,b)=>a.dataset.i-b.dataset.i).map(e=>e.value.trim());
+      const sels=[...panel().querySelectorAll(".sl")].sort((a,b)=>a.dataset.i-b.dataset.i).map(e=>e.value);r=checkTpl(it,vals,sels)}
+    else{const got=[...panel().querySelectorAll(".chip.on")].map(c=>c.dataset.v);r={state:got.length?(setEq(got,it.ans.map(String))?"ok":"wrong"):"blank"}}
+    if(r.state==="blank"){fb("info",it.k==="tpl"?"Fill in every box first.":"Choose something first.");return}
+    if(r.state==="bad"){fb("info",it.kp?"Type exact values like 2/√3, −√3, 2 + 1/√3 or 5π/12. Use the keys for √ and π.":"Type numbers like 25, −1, 5/7 or 22.5.");return}
+    if(r.state==="form"){fb("info",r.msg);return}
+    tries++;
+    if(r.state==="ok"){good();finish(tries===1?"first":"later");return}
+    if(tries<o.tries){SFX.bad();smoke(557,300);fb("bad",`<b>Fizzle!</b> ${it.hint||HINT[it.k]}`);return}
+    reveal();finish("missed")};
+  let lastEnter=0;panel().onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const now=performance.now();if(now-lastEnter<400)return;lastEnter=now;
+    const n=$("nxt");if(n&&n.style.display!=="none")n.click();else if($("chk")&&!done)$("chk").click()}}
+
+/* ================= missions ================= */
+function lvM(L,i){const list=MX[L],it=list[i],N=list.length,lv=LEVELS[L];
+  readout(`<b>Mission ${L+1} · ${lv.nm}</b> · ${lv.sec} ${lv.ds} · page ${i+1} of ${N}<br>${it.k==="mc"||it.k==="tf"?"Choose the right answer. One try only.":it.k==="pick"?"Pick the angles, then press Cast. Two tries.":it.kp?"Fill the boxes with exact values, then press Cast. Two tries.":!it.t.includes("{s")?"Fill the boxes, then press Cast. Two tries. Fractions like 5/7 are fine.":it.t.includes("[")?"Fill the boxes and choose from the lists, then press Cast. Two tries.":"Choose the sign and the function, then press Cast. Two tries."}`);
+  renderItem(it,{head:`${lv.sec} · ${i+1} of ${N}`,page:`${lv.sec} · page ${i+1}`,tries:2,col:lv.c,ink:lv.ink,level:i/N,step:1/N,n:N,
+    onDone:(st,txt)=>record(L,i,st==="first"?100:st==="later"?50:0,st,it.tag,txt.length>70?txt.slice(0,68)+"…":txt),
+    next:()=>i+1<N?lvM(L,i+1):levelEnd(L)})}
+function stars(L){if(L===BOSSL){const b=S.boss;return b>=3000?3:b>=1800?2:b>0?1:0}const s=S.lv[L].score;return s>=.9*MAXES[L]?3:s>=.6*MAXES[L]?2:s>0?1:0}
+function tomeSVG(c,n,glow){return`<svg width="150" height="190" viewBox="0 0 150 190"><defs><radialGradient id="tg${n}"><stop offset="0" stop-color="${c}" stop-opacity="${.25+.6*glow}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="75" cy="95" r="80" fill="url(#tg${n})"/><rect x="28" y="18" width="94" height="150" rx="8" fill="#3a1f2e" stroke="${c}" stroke-width="3"/>
+  <rect x="28" y="18" width="14" height="150" rx="4" fill="#2a1420"/><rect x="118" y="24" width="8" height="138" fill="#e9d6a8"/>
+  <circle cx="82" cy="78" r="28" fill="none" stroke="${c}" stroke-width="3" opacity="${.4+.6*glow}"/><path d="M82 50 L106 92 L58 92 Z" fill="none" stroke="${c}" stroke-width="2.5" opacity="${.4+.6*glow}"/>
+  <text x="82" y="146" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="26" fill="#ffe9b0">${n}</text></svg>`}
+function showMap(){show("map");SC={type:"none"};const P=$("tomes");P.innerHTML="";
+  LEVELS.forEach((l,i)=>{const s=stars(i),x=24+i*248,y=130;
+    const pts=i<BOSSL?`${S.lv[i].score} / ${MAXES[i]}`:`best ${S.boss}`;
+    const d=el(`<div class="tome" style="left:${x}px;top:${y}px;--c:${l.c}">${tomeSVG(l.c,i+1,s/3)}<div class="sc">${l.sec}</div><div class="nm">${l.nm}</div><div class="ds">${l.ds}</div><div class="st">${"★".repeat(s)}${"☆".repeat(3-s)}</div><div class="pt">${pts}</div></div>`);
+    d.onclick=()=>{SFX.click();startLevel(i)};P.appendChild(d)})}
+function startLevel(i){show("play");BOSS=null;if(i===BOSSL)lvBoss();else lvM(i,0)}
+function levelEnd(L){panel().onkeydown=null;SFX.cast();const s=stars(L);SC={type:"play",big:LEVELS[L].nm+"\nunlocked!",head:LEVELS[L].sec,col:LEVELS[L].c,ink:LEVELS[L].ink,level:1,levelT:1,n:MX[L].length};
+  burst(557,262,null,120);readout(`<b>Mission ${L+1} complete!</b> The ${LEVELS[L].nm} page glows in your spellbook.`);
+  panel().innerHTML=`<h4>Mission ${L+1} · ${LEVELS[L].nm}</h4><div class="q">Score: <b style="color:#ffd77a;font-size:30px">${S.lv[L].score}</b> / ${MAXES[L]}<br>
+   <span style="font-size:40px;color:#ffd77a;letter-spacing:6px">${"★".repeat(s)}${"☆".repeat(3-s)}</span></div>
+   <div class="row"><button class="btn" id="nx">Next mission ▶</button><button class="btn alt" id="rp">Replay</button><button class="btn alt" id="mp">Spell pages</button></div>`;
+  $("nx").onclick=()=>{SFX.click();startLevel(L+1)};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()}}
+
+/* ================= boss ================= */
+const EXV=[["0",0],["1",1],["−1",-1],["2",2],["−2",-2],["√2",Math.SQRT2],["−√2",-Math.SQRT2],["√3",Math.sqrt(3)],["−√3",-Math.sqrt(3)],["1/√3",1/Math.sqrt(3)],["−1/√3",-1/Math.sqrt(3)],
+  ["2/√3",2/Math.sqrt(3)],["−2/√3",-2/Math.sqrt(3)],["1/2",.5],["−1/2",-.5],["√3/2",Math.sqrt(3)/2],["−√3/2",-Math.sqrt(3)/2],["1/√2",Math.SQRT1_2],["−1/√2",-Math.SQRT1_2]];
+const exName=v=>{if(!isFinite(v)||Math.abs(v)>1e9)return"undefined";const e=EXV.find(([,x])=>Math.abs(x-v)<1e-9);return e?e[0]:null};
+const FNS=["sin","cos","tan","cosec","sec","cot"];
+const IDS=[["sin²θ + cos²θ = 1",1],["1 + tan²θ = sec²θ",1],["1 + cot²θ = cosec²θ",1],["sec²θ − tan²θ = 1",1],["cosec²θ − cot²θ = 1",1],["tan θ = sin θ / cos θ",1],
+  ["sin²θ − cos²θ = 1",0],["1 + tan²θ = cosec²θ",0],["cot²θ − cosec²θ = 1",0],["(sin θ + cos θ)² = 1",0],["sec²θ + tan²θ = 1",0],["cot θ = sin θ / cos θ",0]];
+const IDF=[[p=>Math.sin(p)**2+Math.cos(p)**2,()=>1],[p=>1+Math.tan(p)**2,p=>1/Math.cos(p)**2],[p=>1+1/Math.tan(p)**2,p=>1/Math.sin(p)**2],[p=>1/Math.cos(p)**2-Math.tan(p)**2,()=>1],
+  [p=>1/Math.sin(p)**2-1/Math.tan(p)**2,()=>1],[p=>Math.tan(p),p=>Math.sin(p)/Math.cos(p)],[p=>Math.sin(p)**2-Math.cos(p)**2,()=>1],[p=>1+Math.tan(p)**2,p=>1/Math.sin(p)**2],
+  [p=>1/Math.tan(p)**2-1/Math.sin(p)**2,()=>1],[p=>(Math.sin(p)+Math.cos(p))**2,()=>1],[p=>1/Math.cos(p)**2+Math.tan(p)**2,()=>1],[p=>1/Math.tan(p),p=>Math.sin(p)/Math.cos(p)]];
+function genBoss(){const k=pick(["recip","recip","recip","comp","simp","simp","solve","solve","id"]);
+  if(k==="recip"){let f,d,v,nm;do{f=pick(["sec","cosec","cot","sec","cosec","cot","sin","cos","tan"]);d=pick(ANG.slice(0,16));v=TF[f](d*Math.PI/180);
+      if(f==="cot"&&d%180===90)v=0;nm=exName(v)}while(nm===null);const rad=Math.random()<.4,a=rad?RADL[d]:d+"°";
+    return{k:"tpl",exact:true,kp:true,und:true,wide:true,tag:"Exact value",q:`Find the exact value of ${f} ${a}. If it does not exist, press <b>undefined</b>.`,big:`${f} ${a}`,ang:d,rad,
+      t:`${f} ${a} = [0]`,ans:[nm],fn:f,deg:d,show:nm,w:f==="sec"||f==="cosec"||f==="cot"?`${f} is the reciprocal of ${f==="sec"?"cos":f==="cosec"?"sin":"tan"}. Find that value at ${a} first, then flip it.`:"Use the related angle and the ASTC rule for the sign."}}
+  if(k==="comp"){const f=pick(FNS),co={sin:"cos",cos:"sin",tan:"cot",cot:"tan",sec:"cosec",cosec:"sec"}[f],a=5*ri(1,17);
+    return{k:"tpl",tag:"Complementary angles",q:`Find the acute angle θ if ${f} θ = ${co} ${a}°.`,big:`${f} θ = ${co} ${a}°`,t:"θ = [0]°",ans:[90-a],fn:f,co,a,show:`θ = ${90-a}°`,w:`${co} ${a}° = ${f}(90° − ${a}°) = ${f} ${90-a}°.`}}
+  if(k==="simp"){const base=pick([[90,-1],[90,1],[180,-1],[180,1],[270,-1],[270,1],[360,-1]]),f=pick(FNS),B=base[0]*Math.PI/180,sg=base[1];
+    const tf=p=>TF[f](B+sg*p.t);let ans=null;for(const s of["+","−"])for(const h of FNS){const vf=p=>SG(s)*TF[h](p.t);if(TP.every(p=>Math.abs(vf(p)-tf(p))<1e-7*(1+Math.abs(tf(p)))))ans=[s,h+" θ"]}
+    const e=`${f}(${base[0]}° ${sg<0?M:"+"} θ)`;
+    return{k:"tpl",tag:"Simplify",q:`Simplify ${e}.`,big:e,t:RF,ans:[],sels:ans,vf:SF,tf,show:(ans[0]==="−"?M:"")+ans[1],w:base[0]===180||base[0]===360?"180° and 360° keep the same function. Use ASTC for the sign.":"90° and 270° swap to the co-function. Use ASTC for the sign."}}
+  if(k==="solve"){const f=pick(["sin","cos","tan"]);const vals=f==="tan"?[0,1,-1,Math.sqrt(3),-Math.sqrt(3),1/Math.sqrt(3),-1/Math.sqrt(3)]:[0,.5,-.5,Math.SQRT1_2,-Math.SQRT1_2,Math.sqrt(3)/2,-Math.sqrt(3)/2,1,-1];
+    const v=pick(vals),nm=exName(v),rad=Math.random()<.4,ans=ANG.filter(d=>Math.abs(TF[f](d*Math.PI/180)-v)<1e-9);if(!ans.length)ans.push("none");
+    return{k:"pick",tag:"Solve",q:`Solve ${f} ${rad?"x":"θ"} = ${nm} for ${rad?"0 ≤ x ≤ 2π":"0° ≤ θ ≤ 360°"}.`,big:`${f} ${rad?"x":"θ"} = ${nm}`,chips:rad?"rad":"deg",none:true,ans,fn:f,v,
+      show:ans.map(d=>rad?RADL[d]:d+"°").join(", "),w:"Find the related angle, then use ASTC to find the quadrants."}}
+  const j=ri(0,IDS.length-1);return{k:"tf",tag:"Identity",q:`True or false? ${IDS[j][0]}`,big:IDS[j][0]+" ?",a:!!IDS[j][1],idx:j,
+    w:IDS[j][1]?"This is one of the Pythagorean or quotient identities.":"Test it with θ = 45° or θ = 90°: the two sides are not equal."}}
+let BOSS=null;
+function lvBoss(){panel().onkeydown=null;BOSS=null;SC={type:"play",big:"Shadow Duel",head:"Boss",col:"#ff6b8a",ink:"#a8173a",level:0,levelT:0,n:10};
+  readout(`<b>Mission 5 · Shadow Duel</b><br>3 minutes, 3 shields. Each right answer scores 100 × your streak bonus (up to ×3). A wrong answer breaks a shield.`);
+  panel().innerHTML=`<h4>Shadow Duel</h4><div class="q">A shadow wizard challenges you. Answer as many as you can in 3 minutes, with spells from the whole of Chapter 4. One try each.</div>
+    <button class="big" id="bgo" style="margin-top:10px;font-size:22px">Begin the duel ▶</button><div class="q" style="margin-top:24px;font-size:17px;color:#b9b0d8">Best score so far: ${S.boss}</div>`;
+  $("bgo").onclick=()=>{SFX.click();BOSS={t0:performance.now(),dur:180000,lives:3,streak:0,score:0,n:0,right:0,over:false};nextBoss()}}
+function nextBoss(){if(!BOSS||BOSS.over)return;const it=genBoss();BOSS.it=it;const mult=BOSS.streak>=6?3:BOSS.streak>=3?2:1;
+  renderItem(it,{head:`Shadow Duel · streak ×${mult}`,page:"Duel",tries:1,col:"#ff6b8a",ink:"#a8173a",level:Math.min(1,BOSS.right/10),step:.1,n:10,auto:true,
+    onDone:async st=>{if(!BOSS||BOSS.over)return;BOSS.n++;
+      if(st==="first"){BOSS.streak++;BOSS.right++;const m=BOSS.streak>=6?3:BOSS.streak>=3?2:1;BOSS.score+=100*m;await new Promise(r=>setTimeout(r,900))}
+      else{BOSS.streak=0;BOSS.lives--;SFX.hit();await new Promise(r=>setTimeout(r,2400))}
+      if(!BOSS||BOSS.over)return;if(BOSS.lives<=0)return endBoss();nextBoss()}})}
+function endBoss(){if(!BOSS||BOSS.over)return;BOSS.over=true;S.boss=Math.max(S.boss,BOSS.score);save();updScore();SFX.cast();panel().onkeydown=null;
+  panel().innerHTML=`<h4>The duel is over</h4><div class="q">Score: <b style="color:#ffd77a;font-size:30px">${BOSS.score}</b><br>${BOSS.right} right out of ${BOSS.n}.<br>Best: ${S.boss}</div>
+   <div class="row"><button class="btn" id="again">Duel again</button><button class="btn alt" id="rep">Wizard report</button></div>`;
+  $("again").onclick=()=>{SFX.click();lvBoss()};$("rep").onclick=()=>{SFX.click();showReport()}}
+
+/* ================= report ================= */
+function rank(t){const Mx=MAXES.reduce((a,b)=>a+b,0);return t>=.85*Mx+1500?"Archmage":t>=.7*Mx?"Master Wizard":t>=.5*Mx?"Wizard":t>=.25*Mx?"Apprentice":"Novice"}
+function showReport(){show("report");SC={type:"none"};const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>${i+1}. ${l.sec} ${l.nm}</td><td>${i<BOSSL?S.lv[i].score+" / "+MAXES[i]:"best "+S.boss}</td><td style="color:#ffd77a">${"★".repeat(stars(i))}${"☆".repeat(3-stars(i))}</td></tr>`).join("");
+  const rev=[];S.lv.slice(0,BOSSL).forEach((lv,L)=>Object.keys(lv.res).sort((a,b)=>a-b).forEach(k=>{const r=lv.res[k];if(r.status!=="first")rev.push(`Mission ${L+1} · ${r.tag} · ${r.txt} <span style="color:${r.status==="missed"?"#ff8fb3":"#ffd77a"}">(${r.status==="missed"?"missed":"needed a second try"})</span>`)}));
+  $("repbox").innerHTML=`<h3>Wizard report</h3><table><tr><th>Mission</th><th>Score</th><th>Stars</th></tr>${rows}<tr><th>Total</th><th>${t}</th><th></th></tr></table>
+   <div class="rank">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join("<br>"):"Nothing yet: every spell so far was right on the first try."}</div>
+   <div class="row" style="margin-top:14px"><button class="btn" id="rmap">Spell pages</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";b.style.background="#d9537a";return}
+    S.lv=fixLv([]);S.boss=0;save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();load();
+try{const Hh=window.claude&&window.claude.hot;if(Hh){Hh.snapshot(()=>({lv:S.lv,boss:S.boss}));const apply=d=>{if(d&&d.lv){S.lv=fixLv(d.lv);S.boss=d.boss||0}updScore()};Hh.ready?Hh.ready(apply):apply(Hh.data)}}catch(e){}
+updScore();
+$("start").onclick=()=>{SFX.click();showMap()};$("tomap").onclick=()=>{SFX.click();if(BOSS&&!BOSS.over)endBoss();BOSS=null;showMap()};$("torep").onclick=()=>{SFX.click();showReport()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+requestAnimationFrame(frame);
+window.CL={MX,MAXES,LEVELS,checkTpl,genBoss,parseExact,F,TF,TP,ANG,RADL,IDF,chipList,S,startLevel,showMap,showReport,lvM,levelEnd,sc:()=>SC,boss:()=>BOSS};
+</script>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Railway Junction · Chapter 3 Algebraic relationships</title>
+<meta name="claude:search" content="A railway network maths game for Year 12 Mathematics Standard 2 Chapter 3: solving equations, formulas, changing the subject, linear functions, direct variation, intersection of lines and simultaneous equations, with a Peak Hour boss round.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0a1718;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#f4efe0;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;background:#123033;border-radius:10px}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 20px;gap:14px;background:#0d2325;border-bottom:4px solid #c8973f;z-index:5}
+#top .logo{font-family:Georgia,"Times New Roman",serif;font-weight:bold;letter-spacing:3px;font-size:22px;color:#ffd27a}
+#top .sub{font-size:14px;color:#b9cfc9}
+.grow{flex:1}
+#score{font-size:18px;font-weight:700;color:#ffd27a;min-width:150px;text-align:right}
+.tbtn{background:#1d4246;border:1px solid #6e9a94;color:#f4efe0;border-radius:6px;padding:7px 12px;font-size:14px;cursor:pointer}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#b9cfc9;display:flex;align-items:center;padding:0 20px;background:#0a1718;z-index:5}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+#title{background:linear-gradient(#16363b,#24504c)}
+#title .box{position:absolute;left:190px;top:56px;width:900px;text-align:center}
+#title h1{font-family:Georgia,"Times New Roman",serif;font-size:72px;letter-spacing:5px;color:#ffd27a;text-shadow:0 4px 0 #6b4a18}
+#title h2{font-size:23px;color:#f4efe0;margin-top:8px}
+#title p{font-size:20px;line-height:1.55;color:#dce8e2;margin:22px auto 0;max-width:780px}
+.big{display:inline-block;margin-top:28px;font-size:23px;font-weight:700;padding:15px 44px;border-radius:8px;border:3px solid #6b4a18;cursor:pointer;color:#23170a;background:#ffd27a}
+.big:hover,.btn:hover{filter:brightness(1.08)}
+#title svg{position:absolute;left:0;bottom:0}
+#map{background:#102b2e}
+#map h3{position:absolute;left:30px;top:14px;font-family:Georgia,serif;font-size:28px;color:#ffd27a}
+#map .hint{position:absolute;left:30px;top:52px;font-size:15px;color:#b9cfc9}
+#netsvg{position:absolute;left:0;top:0;pointer-events:none}
+.stop{position:absolute;width:280px;height:128px;border-radius:12px;background:#f3ead6;color:#1c2b2c;border:5px solid var(--c);cursor:pointer;padding:9px 14px;transition:transform .15s;font:inherit;text-align:left}
+.stop:hover{transform:translateY(-4px)}
+.stop .sc{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--c);border-radius:5px;padding:2px 8px}
+.stop .nm{font-family:Georgia,serif;font-size:19px;font-weight:bold;margin-top:6px}
+.stop .ds{font-size:13px;color:#44595a;margin-top:2px;height:32px;line-height:1.2}
+.stop .st{font-size:13px;font-weight:700;color:#8a5a12}
+#torep{position:absolute;left:1055px;top:14px;width:195px}
+#gfx{position:absolute;left:20px;top:14px;width:760px;height:570px;border-radius:10px;border:3px solid #c8973f;background:#16363b;touch-action:none}
+#readout{position:absolute;left:20px;top:594px;width:760px;height:110px;border-radius:10px;background:#0d2325;border:1px solid #48706b;padding:12px 16px;font-size:17px;line-height:1.5;overflow:hidden}
+#readout b{color:#ffd27a}
+#panel{position:absolute;left:800px;top:14px;width:460px;height:690px;border-radius:10px;background:#f3ead6;color:#1c2b2c;padding:14px 18px;overflow-y:auto;border:3px solid #c8973f}
+#panel h4{font-size:14px;color:#56696a;letter-spacing:1px;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;border-bottom:2px dashed #b7a77f;padding-bottom:8px}
+#panel .tag{font-size:13px;color:#7a4d0c;text-transform:none;letter-spacing:0;text-align:right}
+#panel .q{font-size:19px;line-height:1.55;margin:10px 0 10px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.2}
+.fr .nu{border-bottom:2px solid currentColor;padding:0 4px 2px}
+.fr .de{padding:2px 4px 0}
+.rt{border-top:2px solid currentColor;padding:0 3px}
+.tb{border-collapse:collapse;margin:6px 0 8px;font-size:15px}
+.tb td,.tb th{border:1px solid #8a7a50;padding:3px 9px;text-align:center}
+.tb th{background:#e2d3a9}
+.tpl{font-size:19px;line-height:2.3;margin:4px 0 10px;padding:8px 12px;border-radius:8px;background:#fffaf0;border:1px solid #b7a77f}
+.bx{width:96px;font-size:18px;padding:5px 6px;border-radius:6px;border:2px solid #5d7f7c;background:#fff;color:#111;text-align:center;vertical-align:middle}
+.bx.ex{width:220px}
+.keys{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 8px}
+.keys button{min-width:38px;font-size:17px;padding:5px 5px;border-radius:6px;border:1px solid #5d7f7c;background:#dfe9e4;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-size:17px;font-weight:700;padding:10px 18px;border-radius:8px;border:2px solid #6b4a18;cursor:pointer;background:#ffd27a;color:#23170a}
+.btn.alt{background:#dfe9e4;border-color:#5d7f7c}
+.fb{margin-top:10px;font-size:16px;line-height:1.45;padding:9px 12px;border-radius:8px;display:none;border:2px solid}
+.fb.on{display:block}
+.fb.good{background:#d8f2df;border-color:#1d8f5c}
+.fb.bad{background:#fbdcd6;border-color:#c0392b}
+.fb.info{background:#fdf0c8;border-color:#b8860b}
+.opt{display:block;width:100%;text-align:left;font-size:18px;padding:11px 14px;margin:7px 0;border-radius:8px;border:2px solid #5d7f7c;background:#fffaf0;color:#1c2b2c;cursor:pointer;line-height:1.35;font-family:inherit}
+.opt.right{background:#d8f2df;border-color:#1d8f5c}
+.opt.wrong{background:#fbdcd6;border-color:#c0392b}
+.wk{font-size:17px;line-height:1.6;margin:6px 0;padding:6px 12px;border-left:4px solid #c8973f;background:#fffaf0}
+#report .box{position:absolute;left:230px;top:8px;width:820px;height:696px;padding:14px 30px;border-radius:12px;background:#f3ead6;color:#1c2b2c;border:3px solid #c8973f}
+#report h3{font-family:Georgia,serif;font-size:27px;color:#7a4d0c}
+#report table{width:100%;border-collapse:collapse;margin-top:6px;font-size:16px}
+#report td,#report th{padding:4px 6px;border-bottom:1px solid #c9bb95;text-align:left}
+#report .rank{font-size:21px;color:#1d7a50;margin-top:8px;font-weight:700}
+#report .rev{margin-top:6px;font-size:14px;line-height:1.45;height:150px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div id="top">
+  <div class="logo">RAILWAY JUNCTION</div><div class="sub">Chapter 3 Algebraic relationships</div>
+  <div class="grow"></div>
+  <div id="score">Fares 0</div>
+  <button class="tbtn" id="snd" aria-pressed="false">Sound: off</button>
+  <button class="tbtn" id="tomap">Network map</button>
+</div>
+<div class="screen on" id="title"><div class="box">
+  <h1>RAILWAY JUNCTION</h1>
+  <h2>Year 12 Mathematics Standard 2 · Chapter 3: equations, formulas and linear functions</h2>
+  <p>You are the new network controller. Tracks are straight lines and junctions are where they cross.
+  Each job opens a new line: solve it correctly and your train reaches the next station; get it wrong and the signal stays red.
+  When all seven lines are running, survive <b>Peak Hour</b>.</p>
+  <button class="big" id="start">Start your shift</button>
+</div><svg width="1280" height="190" viewBox="0 0 1280 190" id="titleart" aria-hidden="true"></svg></div>
+<div class="screen" id="map">
+  <svg id="netsvg" width="1280" height="716" viewBox="0 0 1280 716"></svg>
+  <h3>The network</h3>
+  <div class="hint">One line for each section, 3.01 to 3.07, plus Peak Hour in the middle. A line lights up once you have run it.</div>
+  <button class="btn alt" id="torep">Shift report</button>
+  <div id="cards"></div>
+</div>
+<div class="screen" id="play">
+  <canvas id="gfx" width="760" height="570"></canvas>
+  <div id="readout"></div>
+  <div id="panel"></div>
+</div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 12 Mathematics Standard 2</div>
+</div></div>
+<script>
+"use strict";
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+/* ================= number and algebra checking ================= */
+function norm(s){return String(s).replace(/[−–—]/g,"-").replace(/[×·]/g,"*").replace(/÷/g,"/").replace(/²/g,"^2").replace(/³/g,"^3")
+  .replace(/∛/g,"cbrt").replace(/√/g,"sqrt").replace(/π/g,"pi").replace(/\$/g,"").replace(/(\d)[, \u00a0](?=\d{3}(?!\d))/g,"$1").replace(/[\[{]/g,"(").replace(/[\]}]/g,")").trim()}
+function parseNum(s){
+  s=norm(s).toLowerCase().replace(/^[a-z]\w?\s*=\s*/,"").replace(/\s*(%|°[cf]?|cm|km|kg|mm|ml|kl|min|years?|months?|m|n|h|s|l)$/,"").trim();
+  let m=s.match(/^([-+])?\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(m)return(m[1]==="-"?-1:1)*(+m[2]+m[3]/m[4]);
+  s=s.replace(/\s+/g,"");
+  if(/^[-+]?(\d+(\.\d*)?|\.\d+)$/.test(s))return parseFloat(s);
+  m=s.match(/^([-+]?)\(?([-+]?\d*\.?\d+)\)?\/\(?([-+]?\d*\.?\d+)\)?$/);
+  if(m&&parseFloat(m[3])!==0)return(m[1]==="-"?-1:1)*parseFloat(m[2])/parseFloat(m[3]);
+  return NaN}
+function tokens(s,vars){const T=[];let i=0;while(i<s.length){const c=s[i];
+  if(/\s/.test(c)){i++;continue}
+  let m=s.slice(i).match(/^(\d+(\.\d*)?|\.\d+)/);if(m){T.push({n:parseFloat(m[0])});i+=m[0].length;continue}
+  if("+-*/^()".includes(c)){T.push({o:c});i++;continue}
+  m=s.slice(i).match(/^(sqrt|cbrt)/i);if(m){T.push({fn:m[0].toLowerCase()});i+=4;continue}
+  if(s.slice(i,i+2).toLowerCase()==="pi"){T.push({n:Math.PI});i+=2;continue}
+  if(/[a-z]/i.test(c)){let v=vars.includes(c)?c:null;if(!v){const alt=vars.filter(x=>x.toLowerCase()===c.toLowerCase());if(alt.length===1)v=alt[0]}
+    if(!v)throw new Error("The letter "+c+" is not in this formula.");T.push({v});i++;continue}
+  throw new Error("I cannot read the symbol "+c+".")}
+  return T}
+// tight: implicit multiplication binds before division, as in 3V/pi r^2
+function compile(src,vars,tight){const T=tokens(src,vars);let p=0;const isOp=o=>T[p]&&T[p].o===o;
+  const starts=()=>T[p]&&(T[p].n!==undefined||T[p].v||T[p].fn||T[p].o==="(");
+  function expr(){let a=term();while(isOp("+")||isOp("-")){const op=T[p++].o,A=a,B=term();a=op==="+"?e=>A(e)+B(e):e=>A(e)-B(e)}return a}
+  function mul(a,b){return e=>a(e)*b(e)}
+  function juxt(){let a=unary();if(tight)while(starts())a=mul(a,power());return a}
+  function term(){let a=juxt();for(;;){if(isOp("*")){p++;a=mul(a,juxt())}else if(isOp("/")){p++;const A=a,B=juxt();a=e=>A(e)/B(e)}else if(!tight&&starts())a=mul(a,power());else return a}}
+  function unary(){if(isOp("-")){p++;const a=unary();return e=>-a(e)}if(isOp("+")){p++;return unary()}return power()}
+  function power(){const a=primary();if(isOp("^")){p++;const b=unary();return e=>Math.pow(a(e),b(e))}return a}
+  function primary(){const t=T[p++];if(!t)throw new Error("The expression is not finished.");
+    if(t.n!==undefined)return()=>t.n;if(t.v)return e=>e[t.v];
+    if(t.fn){const a=primary();return t.fn==="sqrt"?e=>Math.sqrt(a(e)):e=>Math.cbrt(a(e))}
+    if(t.o==="("){const a=expr();if(isOp(")"))p++;else throw new Error("A bracket is not closed.");return a}
+    throw new Error("Check the order of your symbols.")}
+  const f=expr();if(p<T.length)throw new Error("Check your brackets and symbols.");return f}
+function samples(E){return Array.from({length:6},(_,k)=>{const o={};E.v.forEach((v,j)=>{const[lo,hi]=(E.r&&E.r[v])||[1.2,4.8];o[v]=lo+((k*0.6180339+j*0.4142135+0.137)%1)*(hi-lo)});return o})}
+// returns "ok" | "wrong" | "pm" (right size but missing plus-minus); throws if unreadable
+function checkExpr(E,raw){let s=norm(raw);const eq=s.lastIndexOf("=");if(eq>=0)s=s.slice(eq+1).trim();
+  let pm=false;const m=s.match(/^(±|\+\/-|\+-)\s*/);if(m){pm=true;s=s.slice(m[0].length)}
+  if(s.includes("±"))throw new Error("Put ± at the very front.");
+  if(!s)throw new Error("Type an expression.");
+  const pts=samples(E);let good=false;
+  for(const tight of[true,false]){const f=compile(s,E.v,tight);
+    if(pts.every(e=>{const a=f(e),b=E.f(e);return isFinite(a)&&Math.abs(a-b)<=1e-7*(1+Math.abs(b))}))good=true}
+  if(!good)return"wrong";
+  if(E.pm&&!pm)return"pm";if(!E.pm&&pm)return"wrong";return"ok"}
+function checkTpl(it,vals){
+  if(vals.some(v=>v===""))return{state:"blank"};
+  let ok=true,form=false;
+  for(let i=0;i<it.ans.length;i++){const a=it.ans[i];
+    if(typeof a==="number"){const v=parseNum(vals[i]);if(Number.isNaN(v))return{state:"bad",msg:"Type a number such as 12, −2.5, 11/4 or 3 2/3."};
+      const tol=(it.tol&&it.tol[i])||0;if(!(Math.abs(v-a)<=tol+1e-9*(1+Math.abs(a))))ok=false}
+    else{try{const r=checkExpr(a,vals[i]);if(r==="wrong")ok=false;if(r==="pm")form=true}catch(e){return{state:"bad",msg:e.message}}}}
+  if(ok&&form)return{state:"form",msg:"Right size, but nothing says the value is positive. Give both square roots: start with ±."};
+  return{state:ok?"ok":"wrong"}}
+function checkLay(it,P){if(P.length<2||Math.abs(P[0][0]-P[1][0])<1e-9)return false;return P.every(([x,y])=>Math.abs(y-(it.m*x+it.c))<1e-9)}
+const checkTap=(it,P)=>P.length===1&&Math.abs(P[0][0]-it.pt[0])<1e-9&&Math.abs(P[0][1]-it.pt[1])<1e-9;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ================= levels, state, sound ================= */
+const NL=8,BOSSL=7;
+const LEVELS=[
+ {sec:"3.01",nm:"Equation Express",ds:"Solving equations",c:"#d9453b"},
+ {sec:"3.02",nm:"Formula Freight",ds:"Formulas and equations",c:"#e0861f"},
+ {sec:"3.03",nm:"Switching Yard",ds:"Changing the subject of a formula",c:"#8a54c4"},
+ {sec:"3.04",nm:"Straight Line",ds:"Linear functions",c:"#2f7fd1"},
+ {sec:"3.05",nm:"Proportion Branch",ds:"Direct linear variation",c:"#1d9a6c"},
+ {sec:"3.06",nm:"Junction Loop",ds:"Intersection of lines",c:"#c8437f"},
+ {sec:"3.07",nm:"Double Track",ds:"Simultaneous equations",c:"#3b9aa6"},
+ {sec:"3.01–3.07",nm:"Peak Hour",ds:"Boss: mixed jobs, 3 signal faults",c:"#b8860b"}];
+/* ================= MISSION DATA: 12 Standard 2 Chapter 3 ================= */
+const FR=(n,d)=>`<span class="fr"><span class="nu">${n}</span><span class="de">${d}</span></span>`;
+const RT=x=>`&radic;<span class="rt">${x}</span>`;
+const TB=rows=>`<table class="tb">${rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+// number item: ans = list of numbers; tol = list of allowed absolute errors (rounding)
+const N=(tag,q,big,t,ans,show,w,ex)=>Object.assign({k:"tpl",tag,q,big,t,ans,show,w},ex||{});
+const MC=(tag,q,big,o,a,w,ex)=>Object.assign({k:"mc",tag,q,big,o,a,w},ex||{});
+// algebra box: checked by value at sample points. f = true expression, v = variables allowed, r = sample ranges, pm = needs plus/minus
+const E=(f,v,o)=>Object.assign({f,v:v.split(" ")},o||{});
+const LAY=(tag,q,gr,m,c,show,w)=>({k:"lay",tag,q,gr,m,c,show,w});
+const TAP=(tag,q,gr,pt,show,w,ex)=>Object.assign({k:"tap",tag,q,gr,pt,show,w},ex||{});
+const G=(xr,yr,o)=>Object.assign({xr,yr},o||{});
+const BL="#3b6fd6",OR="#d9622b",GN="#1d8f5c";
+const PI=Math.PI,sq=Math.sqrt;
+const GF=G([-2,8],[-4,12],{});
+const MX=[
+/* ---- 3.01 Solving equations ---- */
+[MC("Book 3.01 Q1","What is the solution to the equation 7 + 5w = 4?","7 + 5w = 4",["w = −3/5","w = −12/3","w = 2.2","w = 6"],0,"Subtract 7: 5w = −3, so w = −3/5."),
+ MC("Book 3.01 Q2",`In which line was an error made?<div class="wk">&nbsp;&nbsp;&nbsp;&nbsp;8c + 16 = c − 12 &nbsp;(Line 1)<br>&nbsp;&nbsp;&nbsp;&nbsp;9c + 16 = −12 &nbsp;(Line 2)<br>&nbsp;&nbsp;&nbsp;&nbsp;9c = −28 &nbsp;(Line 3)<br>&nbsp;&nbsp;&nbsp;&nbsp;c = −28/9 &nbsp;(Line 4)<br>&nbsp;&nbsp;&nbsp;&nbsp;c = −31/9 &nbsp;(Line 5)</div>`,"Faulty signal:\nfind the bad line",["Line 2","Line 3","Line 4","Line 5"],0,"c must be subtracted from both sides: 8c − c = 7c, so Line 2 should be 7c + 16 = −12.",{fix:1}),
+ N("Book 3.01 Example 1(b)",`Solve ${FR("b","2")} − 6 = 1.`,"b ÷ 2 − 6 = 1","b = [0]",[14],"b = 14","Add 6: b/2 = 7. Multiply by 2: b = 14."),
+ N("Book 3.01 Q3(e)","Solve 12b + 19 = 1 + 3b.","12b + 19 = 1 + 3b","b = [0]",[-2],"b = −2","Subtract 3b: 9b + 19 = 1. Then 9b = −18, so b = −2."),
+ N("Book 3.01 Q3(j)",`Solve −${FR("2x","5")} = 8.`,"−2x ÷ 5 = 8","x = [0]",[-20],"x = −20","Multiply by 5: −2x = 40. Divide by −2: x = −20."),
+ N("Book 3.01 Q3(k)",`Solve ${FR("y + 2","−3")} = 1.`,"(y + 2) ÷ (−3) = 1","y = [0]",[-5],"y = −5","Multiply by −3: y + 2 = −3, so y = −5."),
+ N("Book 3.01 Q3(o)",`Solve ${FR("z","3")} − 11 = 9.`,"z ÷ 3 − 11 = 9","z = [0]",[60],"z = 60","Add 11: z/3 = 20. Multiply by 3: z = 60."),
+ N("Book 3.01 Example 2(c)","Solve 7(1 − 2t) = 28.","7(1 − 2t) = 28","t = [0]",[-1.5],"t = −3/2","Expand: 7 − 14t = 28, so −14t = 21 and t = −3/2."),
+ N("Book 3.01 Q4(b)",`Solve ${FR("2r − 3","5")} = −4.`,"(2r − 3) ÷ 5 = −4","r = [0]",[-8.5],"r = −17/2","Multiply by 5: 2r − 3 = −20, so 2r = −17 and r = −17/2."),
+ N("Book 3.01 Q4(c)","Solve −4(2 − 3y) = 0. Give a fraction.","−4(2 − 3y) = 0","y = [0]",[2/3],"y = 2/3","Expand: −8 + 12y = 0, so 12y = 8 and y = 2/3.",{tol:[0.0006]}),
+ N("Book 3.01 Q4(d)","Solve 3k + 8 = 2(k − 10).","3k + 8 = 2(k − 10)","k = [0]",[-28],"k = −28","Expand: 3k + 8 = 2k − 20, so k = −28."),
+ N("Book 3.01 Q4(j)","Solve 13y − 9 = 46 − 2y. Give a fraction or mixed number.","13y − 9 = 46 − 2y","y = [0]",[11/3],"y = 11/3 (3 2/3)","Add 2y and 9: 15y = 55, so y = 11/3.",{tol:[0.0006]}),
+ N("Book 3.01 Q4(l)",`Solve ${FR("5a + 8","6")} = −4.`,"(5a + 8) ÷ 6 = −4","a = [0]",[-6.4],"a = −32/5","Multiply by 6: 5a + 8 = −24, so 5a = −32 and a = −32/5."),
+ MC("Book 3.01 Q5",`What is the solution to ${FR("7 − 3p","5")} = −9?`,"(7 − 3p) ÷ 5 = −9",["p = 7/3","p = 7","p = 52/3","p = 38/3"],2,"Multiply by 5: 7 − 3p = −45, so −3p = −52 and p = 52/3.")],
+/* ---- 3.02 Formulas and equations ---- */
+[N("Book 3.02 Example 3",`The mean of three numbers is M = ${FR("x + y + z","3")}. The mean is 22 and two of the numbers are 25 and 26. Find the third.`,"22 = (25 + 26 + z) ÷ 3","z = [0]",[15],"z = 15","22 × 3 = 66, and 66 − 25 − 26 = 15."),
+ N("Book 3.02 Q1",`C = ${FR("5","9")}(F − 32) converts °F to °C. Convert 38°C to °F.`,"C = 5/9 (F − 32)\nC = 38","F = [0] °F",[100.4],"F = 100.4°F","38 = 5/9 (F − 32), so F − 32 = 68.4 and F = 100.4.",{tol:[0.05]}),
+ N("Book 3.02 Q2",`Fresh milk keeps D = ${FR("6","T + 1")} days at T°C. A carton lasted 4 days. At what temperature was it stored?`,"D = 6 ÷ (T + 1)\nD = 4","T = [0] °C",[0.5],"T = 0.5°C","4(T + 1) = 6, so T + 1 = 1.5 and T = 0.5."),
+ N("Book 3.02 Q3","A cylinder (V = &pi;r<sup>2</sup>h) has volume 904.78 cm<sup>3</sup> and base radius 8 cm. Find h to 1 decimal place.","V = πr²h","h = [0] cm",[4.5],"h = 4.5 cm","h = 904.78 ÷ (π × 64) = 4.499..., so 4.5 cm.",{tol:[0.02]}),
+ N("Book 3.02 Q4",`M = ${FR("5k","18")} converts k km/h to M m/s. Convert 12 m/s to km/h.`,"M = 5k ÷ 18\nM = 12","k = [0] km/h",[43.2],"43.2 km/h","12 × 18 = 216 = 5k, so k = 43.2."),
+ MC("Book 3.02 Q5",`The distance to the horizon is d = 8${RT(FR("h","5"))} km from a height of h m. Which height gives a horizon 100 km away?`,"d = 8√(h/5)\nd = 100",["358 m","390 m","625 m","782 m"],3,"√(h/5) = 12.5, so h/5 = 156.25 and h = 781.25. About 782 m."),
+ N("Book 3.02 Q6","Simple interest is I = Prn. For how many years must $2300 be invested at 6.5% p.a. to earn $1196?","I = Prn","n = [0] years",[8],"n = 8 years","1196 = 2300 × 0.065 × n = 149.5n, so n = 8."),
+ N("Book 3.02 Q7",`Average speed S = ${FR("D","T")}.<br>(a) How far does a car go in 3 hours at 90.2 km/h?<br>(b) How long (to the nearest minute) for a cyclist to ride 250 km at 17.5 km/h?`,"S = D ÷ T","(a) [0] km<br>(b) [1] h [2] min",[270.6,14,17],"(a) 270.6 km (b) 14 h 17 min","(a) 90.2 × 3 = 270.6. (b) 250 ÷ 17.5 = 14.2857... h, and 0.2857 × 60 = 17 min.",{tol:[0.05,0,0]}),
+ N("Book 3.02 Q8",`Young’s rule for an infant’s dose is D = ${FR("yA","y + 12")} (age y years, adult dose A). Libby’s dose is 0.6 mL and the adult dose 15 mL. How old is she?`,"D = yA ÷ (y + 12)","y = [0] years",[0.5],"0.5 years (6 months)","0.6(y + 12) = 15y, so 7.2 = 14.4y and y = 0.5."),
+ N("Book 3.02 Q12",`The area of a trapezium is A = ${FR("h","2")}(a + b). This trapezium has area 220 cm<sup>2</sup>. Find b.`,"","b = [0] cm",[22],"b = 22 cm","220 = 11/2 (18 + b), so 40 = 18 + b and b = 22.",{dg:"trap"}),
+ N("Book 3.02 Q14","The air temperature outside a plane is T = 15 − 0.006h (h in metres). Find the height when T = −39°C.","T = 15 − 0.006h\nT = −39","h = [0] m",[9000],"h = 9000 m","−39 = 15 − 0.006h, so 0.006h = 54 and h = 9000.",{tol:[0.5]}),
+ N("Book 3.02 Q16",`Resistance: ${FR("1","R<sub>total</sub>")} = ${FR("1","R<sub>1</sub>")} + ${FR("1","R<sub>2</sub>")}. Find R<sub>1</sub> if R<sub>total</sub> = 15 and R<sub>2</sub> = 20.`,"1/15 = 1/R1 + 1/20","R<sub>1</sub> = [0]",[60],"R1 = 60","1/R1 = 1/15 − 1/20 = 1/60, so R1 = 60.")],
+/* ---- 3.03 Changing the subject ---- */
+[N("Book 3.03 Example 4(a)","Make c the subject of y = mx + c.","y = mx + c","c = [0]",[E(s=>s.y-s.m*s.x,"y m x")],"c = y − mx","Subtract mx from both sides."),
+ N("Book 3.03 Example 4(b)","Make m the subject of y = mx + c.","y = mx + c","m = [0]",[E(s=>(s.y-s.c)/s.x,"y c x")],"m = (y − c)/x","mx = y − c, then divide both sides by x."),
+ N("Book 3.03 Example 5(a)",`The volume of a cone is V = ${FR("1","3")}&pi;r<sup>2</sup>h. Make h the subject.`,"V = (1/3)πr²h","h = [0]",[E(s=>3*s.V/(PI*s.r*s.r),"V r")],"h = 3V/(πr²)","Multiply by 3: 3V = πr²h. Divide by πr²."),
+ N("Book 3.03 Example 5(b)",`Make r the subject of V = ${FR("1","3")}&pi;r<sup>2</sup>h, where r is a radius (r &gt; 0).`,"V = (1/3)πr²h","r = [0]",[E(s=>sq(3*s.V/(PI*s.h)),"V h")],"r = √(3V/(πh))","r² = 3V/(πh), and r is positive, so take the positive square root."),
+ N("Book 3.03 Q1(a)","Make x the subject of y = 3x − 5.","y = 3x − 5","x = [0]",[E(s=>(s.y+5)/3,"y")],"x = (y + 5)/3","Add 5: y + 5 = 3x. Divide by 3."),
+ N("Book 3.03 Q1(i)","Make x the subject of z = 12y − ax.","z = 12y − ax","x = [0]",[E(s=>(12*s.y-s.z)/s.a,"z y a")],"x = (12y − z)/a","ax = 12y − z, then divide by a."),
+ N("Book 3.03 Q3","The angle sum of a shape with n sides is A = 180(n − 2).<br>(a) Find the angle sum of a decagon.<br>(b) Make n the subject.<br>(c) How many sides has a polygon with angle sum 2340°?","A = 180(n − 2)","(a) [0]°<br>(b) n = [1]<br>(c) [2] sides",[1440,E(s=>s.A/180+2,"A"),15],"(a) 1440° (b) n = A/180 + 2 (c) 15","(a) 180 × 8 = 1440. (b) A/180 = n − 2. (c) 2340/180 + 2 = 15."),
+ MC("Book 3.03 Q4",`The volume of a pyramid is V = ${FR("1","3")}Ah. Which formula for A is correct?`,"V = (1/3)Ah\nA = ?",["A = Vh/3","A = Vh − 3","A = 3Vh","A = 3V/h"],3,"3V = Ah, so A = 3V/h."),
+ N("Book 3.03 Q5(b)",`Make a the subject of A = ${FR("h","2")}(a + b).`,"A = h/2 (a + b)","a = [0]",[E(s=>2*s.A/s.h-s.b,"A h b")],"a = 2A/h − b","2A/h = a + b, then subtract b."),
+ N("Book 3.03 Q6(c)","Make a the subject of v<sup>2</sup> = u<sup>2</sup> + 2as.","v² = u² + 2as","a = [0]",[E(s=>(s.v*s.v-s.u*s.u)/(2*s.s),"v u s")],"a = (v² − u²)/(2s)","v² − u² = 2as, then divide by 2s."),
+ N("Book 3.03 Q6(f)",`Make v the subject of K = ${FR("1","2")}mv<sup>2</sup>. (Nothing says v is positive.)`,"K = (1/2)mv²","v = [0]",[E(s=>sq(2*s.K/s.m),"K m",{pm:1})],"v = ±√(2K/m)","v² = 2K/m, so v = ±√(2K/m): both roots."),
+ N("Book 3.03 Q6(j)",`Make l the subject of T = 2&pi;${RT(FR("l","g"))}.`,"T = 2π√(l/g)","l = [0]",[E(s=>s.g*s.T*s.T/(4*PI*PI),"T g")],"l = gT²/(4π²)","T/(2π) = √(l/g). Square: T²/(4π²) = l/g, then multiply by g."),
+ N("Book 3.03 Q6(n)",`Make u the subject of s = ut + ${FR("1","2")}at<sup>2</sup>.`,"s = ut + (1/2)at²","u = [0]",[E(x=>(x.s-x.a*x.t*x.t/2)/x.t,"s a t")],"u = (2s − at²)/(2t)","ut = s − ½at², then divide by t."),
+ N("Book 3.03 Q7",`Body mass index is B = ${FR("m","h<sup>2</sup>")}. Make h the subject (h is a height), then find h to 2 decimal places when B = 25 and m = 60 kg.`,"B = m ÷ h²","h = [0]<br>height = [1] m",[E(s=>sq(s.m/s.B),"m B"),1.55],"h = √(m/B), 1.55 m","h² = m/B. h = √(60/25) = 1.549..., so 1.55 m.",{tol:[0,0.005]})],
+/* ---- 3.04 Linear functions ---- */
+[MC("Book 3.04 Q1","Which of these is a linear function?","Which track is\nperfectly straight?",["y = −1/x","y = 12 − x","y = 2x² + 9","y = 2ˣ"],1,"y = 12 − x = −x + 12 has the form y = mx + c."),
+ N("Book 3.04 Q4(a)(c)",`Write down the gradient m and y-intercept c.<br>(a) y = −3x + 7<br>(c) y = ${FR("1","2")}x − 3`,"y = mx + c","(a) m = [0], c = [1]<br>(c) m = [2], c = [3]",[-3,7,0.5,-3],"(a) m = −3, c = 7 (c) m = 1/2, c = −3","m is the coefficient of x and c is the constant term."),
+ LAY("Book 3.04 Q5(a)","Lay the track y = −3x + 7: tap two different grid points on the line.",G([-2,6],[-4,10]),-3,7,"e.g. (0, 7) and (1, 4)","Start at (0, 7), then go 1 right and 3 down."),
+ LAY("Book 3.04 Q5(c)",`Lay the track y = ${FR("1","2")}x − 3: tap two different grid points on the line.`,G([-2,8],[-6,4]),0.5,-3,"e.g. (0, −3) and (2, −2)","Start at (0, −3), then go 2 right and 1 up."),
+ MC("Book 3.04 Q6","Which is the linear function for this table?"+TB([["x",4,7,12,20],["y",10,31,66,122]]),"m = rise ÷ run",["y = x/7 − 18","y = x/7 + 10","y = 7x − 1","y = 7x − 18"],3,"m = (31 − 10) ÷ 3 = 7, and 10 = 7 × 4 + c gives c = −18."),
+ N("Book 3.04 Example 7","Find the linear function for this table."+TB([["x",-4,-1,5,10],["y",-23,-8,22,47]]),"Table to equation","y = [0]",[E(s=>5*s.x-3,"x")],"y = 5x − 3","m = (−8 + 23) ÷ 3 = 5, and 47 = 5(10) + c gives c = −3."),
+ N("Book 3.04 Q7(a)","Find the linear function."+TB([["k",6,10,13,15],["C",152,120,96,80]]),"Table to equation","C = [0]",[E(s=>-8*s.k+200,"k")],"C = −8k + 200","m = (120 − 152) ÷ 4 = −8, and c = 152 + 48 = 200."),
+ N("Book 3.04 Q7(d)","Find the linear function."+TB([["x",2,5,11,18],["t",-2,13,43,78]]),"Table to equation","t = [0]",[E(s=>5*s.x-12,"x")],"t = 5x − 12","m = (13 + 2) ÷ 3 = 5, and c = −2 − 10 = −12."),
+ N("Book 3.04 Q8","Quarterly water cost:"+TB([["V (kL)",16,25,48,60],["C ($)","168.24",183,"220.72","240.40"]])+"(b) Find C in terms of V.<br>(e) Cost of 54 kL?<br>(f) Volume costing $265?","Water charges","(b) C = [0]<br>(e) $[1]<br>(f) [2] kL",[E(s=>1.64*s.V+142,"V"),230.56,75],"(b) C = 1.64V + 142 (e) $230.56 (f) 75 kL","m = 14.76 ÷ 9 = 1.64 and c = 142. 1.64(54) + 142 = 230.56. (265 − 142) ÷ 1.64 = 75.",{tol:[0,0.005,0.05]}),
+ N("Book 3.04 Q9","The graph converts Celsius to Fahrenheit.<br>(a) Find F in terms of C.<br>(d) Convert 12°C to °F and 86°F to °C.","","(a) F = [0]<br>(d) [1] °F, [2] °C",[E(s=>1.8*s.C+32,"C"),53.6,30],"(a) F = 1.8C + 32 (d) 53.6°F, 30°C","m = (95 − 68) ÷ 15 = 1.8 and c = 68 − 36 = 32.",{gr:G([0,50],[0,120],{xl:"Celsius, C",yl:"Fahrenheit, F",sx:5,sy:10,lines:[{m:1.8,c:32,col:BL}],pts:[[20,68,"(20, 68)"],[35,95,"(35, 95)"]]}),tol:[0,0.05,0.05]}),
+ N("Book 3.04 Q10","The value V ($) of Lizzie’s computer after m months.<br>(a) Find V in terms of m.<br>(d) Value after 20 months?","","(a) V = [0]<br>(d) $[1]",[E(s=>-82*s.m+3760,"m"),2120],"(a) V = −82m + 3760 (d) $2120","m = (480 − 3760) ÷ 40 = −82. V = −82(20) + 3760 = 2120.",{gr:G([0,48],[0,4000],{xl:"months, m",yl:"value, V ($)",sx:6,sy:400,lines:[{m:-82,c:3760,col:OR,x1:45.85}],pts:[[0,3760,"(0, 3760)"],[40,480,"(40, 480)"]]})}),
+ N("Book 3.04 Q11","Shoe length L (inches) and size s:"+TB([["s",2,5,7,8],["L",9,10,"10 2/3",11]])+"(b) Find L in terms of s.<br>(d) What size is 13 inches long?","Shoe sizes","(b) L = [0]<br>(d) size [1]",[E(s=>s.s/3+25/3,"s"),14],"(b) L = s/3 + 25/3 (d) 14","m = 1/3 and c = 8 1/3. 13 = s/3 + 25/3 gives s = 14."),
+ N("Book 3.04 Q12","Weekly cost of making notebooks:"+TB([["n",50,85,120],["C ($)",21900,31350,40800]])+"(a) Find C in terms of n.<br>(b) Cost of 200?<br>(d) 44 more computers are made. How much does cost rise?","Factory costs","(a) C = [0]<br>(b) $[1]<br>(d) $[2]",[E(s=>270*s.n+8400,"n"),62400,11880],"(a) C = 270n + 8400 (b) $62 400 (d) $11 880","m = 9450 ÷ 35 = 270, c = 8400. 270(200) + 8400 = 62 400. 44 × 270 = 11 880.")],
+/* ---- 3.05 Direct linear variation ---- */
+[N("Book 3.05 Example 9","D varies directly as t, and D = 240 km when t = 3 h.<br>(b) Find D in terms of t.<br>(c) Time for 550 km, to the nearest minute?","D = kt","(b) D = [0]<br>(c) [1] h [2] min",[E(s=>80*s.t,"t"),6,53],"(b) D = 80t (c) 6 h 53 min","k = 240 ÷ 3 = 80. 550 ÷ 80 = 6.875 h = 6 h 52.5 min, about 6 h 53 min.",{tol:[0,0,0]}),
+ N("Book 3.05 Example 10","The mass of petrol varies directly as its volume. 60 L has a mass of 42 kg.<br>(a) Find M (kg) in terms of V (L).<br>(b) Mass of 35 L?<br>(c) Volume with a mass of 80 kg, to the nearest litre?","M = kV","(a) M = [0]<br>(b) [1] kg<br>(c) [2] L",[E(s=>0.7*s.V,"V"),24.5,114],"(a) M = 0.7V (b) 24.5 kg (c) 114 L","k = 42 ÷ 60 = 0.7. 0.7 × 35 = 24.5. 80 ÷ 0.7 = 114.28...",{tol:[0,0.05,0.5]}),
+ N("Book 3.05 Q1","Weight on the Moon M (kg) varies directly as weight on Earth E (kg). The point (60, 9.9) is on the graph.<br>(c) Find the gradient.<br>(e) Sienna weighs 8.6 kg on the Moon. Her weight on Earth, to 1 decimal place?","","(c) [0]<br>(e) [1] kg",[0.165,52.1],"(c) 0.165 (e) 52.1 kg","9.9 ÷ 60 = 0.165. 8.6 ÷ 0.165 = 52.12...",{gr:G([0,100],[0,16],{xl:"Earth weight E",yl:"Moon weight M",sx:10,sy:2,lines:[{m:0.165,c:0,col:BL,x1:90}],pts:[[60,9.9,"(60, 9.9)"]]}),tol:[0.0006,0.06]}),
+ N("Book 3.05 Q2","A small car uses 3 L to travel 50 km. D varies directly as f.<br>(b) Find D in terms of f.<br>(c) Fuel used for 680 km?",`D = kf\n(3 L, 50 km)`,"(b) D = [0]<br>(c) [1] L",[E(s=>50*s.f/3,"f"),40.8],"(b) D = 50f/3 (c) 40.8 L","k = 50 ÷ 3. 680 × 3 ÷ 50 = 40.8.",{tol:[0,0.05]}),
+ N("Book 3.05 Q3","Steel: 3 cm<sup>3</sup> has mass 23.4 g, and mass varies directly as volume.<br>(a) Find M (g) in terms of V (cm<sup>3</sup>).<br>(b) Mass of 180 cm<sup>3</sup>?<br>(d) Mass of 1 m<sup>3</sup> in kg?","M = kV","(a) M = [0]<br>(b) [1] g<br>(d) [2] kg",[E(s=>7.8*s.V,"V"),1404,7800],"(a) M = 7.8V (b) 1404 g (d) 7800 kg","k = 23.4 ÷ 3 = 7.8. 1 m³ = 1 000 000 cm³, so 7 800 000 g = 7800 kg."),
+ N("Book 3.05 Q4","The graph converts kilometres k to miles m.<br>(a) Find m in terms of k.<br>(b) 115 km in miles?<br>(c) 160 miles in km?","","(a) m = [0]<br>(b) [1] miles<br>(c) [2] km",[E(s=>5*s.k/8,"k"),71.875,256],"(a) m = 5k/8 (b) 71.875 (c) 256 km","Gradient 50 ÷ 80 = 5/8. 5/8 × 115 = 71.875. 160 × 8 ÷ 5 = 256.",{gr:G([0,120],[0,80],{xl:"kilometres, k",yl:"miles, m",sx:10,sy:10,lines:[{m:0.625,c:0,col:GN}],pts:[[80,50,"(80, 50)"]]}),tol:[0,0.05,0.5]}),
+ N("Book 3.05 Q5","Fuel F (L) for distance D (km).<br>(a) Find F for each car.<br>(c) How much further can the RAV4 go than the LandCruiser on 50 L (nearest km)?","","LandCruiser F = [0]<br>RAV4 F = [1]<br>(c) [2] km",[E(s=>0.13*s.D,"D"),E(s=>0.058*s.D,"D"),477],"LandCruiser F = 0.13D, RAV4 F = 0.058D, 477 km","52 ÷ 400 = 0.13 and 29 ÷ 500 = 0.058. 50/0.058 − 50/0.13 = 477.45.",{gr:G([0,600],[0,60],{xl:"distance D (km)",yl:"fuel F (L)",sx:100,sy:10,lines:[{m:0.13,c:0,col:BL,lab:"LandCruiser",x1:440,at:270},{m:0.058,c:0,col:OR,lab:"RAV4"}],pts:[[400,52,"(400, 52)"],[500,29,"(500, 29)"]]}),tol:[0,0,0.6]}),
+ N("Book 3.05 Q6",`Download time T (s) is directly proportional to file size S (MB). 1800 MB takes 36 s.<br>(a) Find T in terms of S.<br>(b) Time for 3000 MB?<br>(c) File size taking 80 s?`,"T = kS","(a) T = [0]<br>(b) [1] s<br>(c) [2] MB",[E(s=>s.S/50,"S"),60,4000],"(a) T = S/50 (b) 60 s (c) 4000 MB","k = 36 ÷ 1800 = 0.02. 0.02 × 3000 = 60. 80 ÷ 0.02 = 4000."),
+ MC("Book 3.05 Q7","The time between lightning and thunder varies directly as distance. 8 s means 42 km. How far is the storm if the time is 12 s?","d = kt",["2 km","60 km","63 km","180 km"],2,"k = 42 ÷ 8 = 5.25, and 5.25 × 12 = 63 km."),
+ N("Book 3.05 Q8","A diver’s pressure increase P (kPa) is directly proportional to depth D (m). At 40 m it is 235 kPa.<br>(a) Find P in terms of D.<br>(b) Increase at 60 m?<br>(c) Depth for 830 kPa, nearest metre?","P = kD","(a) P = [0]<br>(b) [1] kPa<br>(c) [2] m",[E(s=>5.875*s.D,"D"),352.5,141],"(a) P = 5.875D (b) 352.5 kPa (c) 141 m","k = 235 ÷ 40 = 5.875. 5.875 × 60 = 352.5. 830 ÷ 5.875 = 141.3.",{tol:[0,0.05,0.5]}),
+ N("Book 3.05 Q9","Car running cost varies directly with distance: $355.20 for 500 km. What is the cost for 15 000 km in a year?","C = kd","$[0]",[10656],"$10 656","k = 355.20 ÷ 500 = 0.7104, and 0.7104 × 15 000 = 10 656.",{tol:[0.5]}),
+ N("Book 3.05 Q10","The force F (N) on a spring varies directly with its stretch x (m); the graph passes through (0.6, 47).<br>(b)(i) Force to stretch 0.35 m (2 decimal places)?<br>(c) Stretch for 30 N, nearest 0.01 m?","","(b) [0] N<br>(c) [1] m",[27.42,0.38],"(b) 27.42 N (c) 0.38 m","k = 47 ÷ 0.6 = 235/3. 235/3 × 0.35 = 27.42. 30 ÷ (235/3) = 0.38.",{gr:G([0,0.7],[0,55],{xl:"distance x (m)",yl:"force F (N)",sx:0.1,sy:10,lines:[{m:235/3,c:0,col:OR,x1:0.64}],pts:[[0.6,47,"(0.6, 47)"]]}),tol:[0.005,0.005]}),
+ N("Book 3.05 Q12","Shadow length is directly proportional to height. A 250 cm tree casts a 325 cm shadow.<br>(a) Shadow of a 320 cm lamp post?<br>(b) Height of a letterbox with a 111 cm shadow, nearest cm?","s = kh","(a) [0] cm<br>(b) [1] cm",[416,85],"(a) 416 cm (b) 85 cm","k = 325 ÷ 250 = 1.3. 1.3 × 320 = 416. 111 ÷ 1.3 = 85.4.",{tol:[0.5,0.5]})],
+/* ---- 3.06 Intersection of lines ---- */
+[N("Book 3.06 Q1(a)","Find the equations of both lines and their point of intersection.","","blue: y = [0]<br>red: y = [1]<br>point ([2], [3])",[E(s=>2*s.x+4,"x"),E(s=>-3*s.x-1,"x"),-1,2],"y = 2x + 4, y = −3x − 1, (−1, 2)","Read gradient and y-intercept: blue m = 2, c = 4; red m = −3, c = −1. They cross at (−1, 2).",{gr:G([-5,5],[-5,5],{lines:[{m:2,c:4,col:BL},{m:-3,c:-1,col:OR}]})}),
+ N("Book 3.06 Q1(b)","Find the equations of both lines and their point of intersection.","","blue: y = [0]<br>red: y = [1]<br>point ([2], [3])",[E(s=>3+0*s.x,"x"),E(s=>1.5*s.x-3,"x"),4,3],"y = 3, y = 1.5x − 3, (4, 3)","The blue line is flat at y = 3. Red: m = 1.5, c = −3. They cross at (4, 3).",{gr:G([-3,7],[-5,5],{lines:[{m:0,c:3,col:BL},{m:1.5,c:-3,col:OR}]})}),
+ TAP("Book 3.06 Q2","Solve graphically: y = 2x − 1 and y = −x + 5. Tap the junction where the lines cross.",G([-2,7],[-3,8],{lines:[{m:2,c:-1,col:BL,lab:"y = 2x − 1"},{m:-1,c:5,col:OR,lab:"y = −x + 5"}]}),[2,3],"x = 2, y = 3","At x = 2: 2(2) − 1 = 3 and −2 + 5 = 3.",{snap:[1,1]}),
+ TAP("Book 3.06 Example 11","A morning tea costs C = 9.3n + 174 and earns R = 18n. Tap the break-even point.",G([0,70],[0,1300],{xl:"number of guests n",yl:"amount ($)",sx:10,sy:100,lines:[{m:9.3,c:174,col:BL,lab:"Cost"},{m:18,c:0,col:OR,lab:"Revenue"}]}),[20,360],"n = 20, $360","18n = 9.3n + 174 gives n = 20, and 18 × 20 = 360.",{snap:[5,20]}),
+ N("Book 3.06 Q3(b)","Printing: CopyCat Express C = 0.13x, own printer C = 0.05x + 1200. Find the cost of 5000 copies for each.","5000 copies","CopyCat $[0]<br>Own printer $[1]",[650,1450],"CopyCat $650, own $1450","0.13 × 5000 = 650 and 0.05 × 5000 + 1200 = 1450."),
+ N("Book 3.06 Q3(d)","CopyCat C = 0.13x and own printer C = 0.05x + 1200. What number of copies x is the break-even point?","break-even","x = [0]",[15000],"x = 15 000","0.13x = 0.05x + 1200, so 0.08x = 1200 and x = 15 000.",{gr:G([0,20000],[0,2750],{xl:"copies x",yl:"cost C ($)",sx:2000,sy:250,lines:[{m:0.13,c:0,col:BL,lab:"CopyCat"},{m:0.05,c:1200,col:OR,lab:"Own printer"}]})}),
+ N("Book 3.06 Q4(b)",`Elijah’s rule F = 2C + 30 is compared with F = ${FR("9","5")}C + 32. For what value of C are they equal?`,"rule of thumb","C = [0] °C",[10],"C = 10","2C + 30 = 1.8C + 32 gives 0.2C = 2, so C = 10."),
+ N("Book 3.06 Q4(d)","Elijah’s rule F = 2C + 30, actual F = 1.8C + 32. Starting at C = 0, up to what C is the difference no more than 5°F?","difference ≤ 5°F","up to C = [0]",[35],"C = 35","(2C + 30) − (1.8C + 32) = 0.2C − 2 = 5 gives C = 35."),
+ N("Book 3.06 Q5","A consultation costs $32. A fund pays 85% of fees and costs $680 per year.<br>(a) Cost C for n visits with no insurance?<br>(b) Cost with insurance?<br>(d) At how many visits are they equal?","Insurance or not?","(a) C = [0]<br>(b) C = [1]<br>(d) n = [2]",[E(s=>32*s.n,"n"),E(s=>680+4.8*s.n,"n"),25],"C = 32n, C = 680 + 4.8n, n = 25","15% of $32 is $4.80. 32n = 680 + 4.8n gives 27.2n = 680, so n = 25."),
+ TAP("Book 3.06 Q6(a)","Internet cafés: QuickByte C = 0.6t + 8, Game Hunters C = t. Tap the break-even point.",G([0,50],[0,50],{xl:"hours t",yl:"cost C ($)",sx:5,sy:5,lines:[{m:0.6,c:8,col:BL,lab:"QuickByte"},{m:1,c:0,col:OR,lab:"Game Hunters"}]}),[20,20],"(20, 20)","0.6t + 8 = t gives 0.4t = 8, so t = 20 and C = 20.",{snap:[5,5]}),
+ N("Book 3.06 Q7(a)","Yellow Taxis C = 0.9k + 4.6 and Purple Cabs C = 1.2k + 2.5. Find their point of intersection (k, C).","taxi fares","(k, C) = ([0], [1])",[7,10.9],"(7, 10.9)","0.9k + 4.6 = 1.2k + 2.5 gives k = 7, and C = 10.90."),
+ N("Book 3.06 Q7(d)","Pierre takes an 11 km taxi each way. Yellow: C = 0.9k + 4.6. Purple: C = 1.2k + 2.5. Using the cheaper one, how much does he save over 5 days?","10 trips","saves $[0]",[12],"$12 (Yellow Taxis)","Yellow $14.50, Purple $15.70: $1.20 less per trip, × 10 trips = $12.")],
+/* ---- 3.07 Simultaneous equations ---- */
+[N("Book 3.07 Example 12(a)","Solve by substitution:<br>y = x + 5<br>y = 5x − 3","y = x + 5\ny = 5x − 3","x = [0], y = [1]",[2,7],"x = 2, y = 7","x + 5 = 5x − 3 gives x = 2, then y = 7."),
+ N("Book 3.07 Example 12(b)","Solve:<br>5x + 3y = 18<br>y = 5 − x","5x + 3y = 18\ny = 5 − x","x = [0], y = [1]",[1.5,3.5],"x = 1 1/2, y = 3 1/2","5x + 3(5 − x) = 18 gives 2x = 3, so x = 1.5 and y = 3.5."),
+ N("Book 3.07 Q1(c)","Solve by substitution:<br>3m + 4k = 8<br>m = 2k","3m + 4k = 8\nm = 2k","k = [0], m = [1]",[0.8,1.6],"k = 4/5, m = 8/5","3(2k) + 4k = 8 gives 10k = 8, so k = 4/5 and m = 8/5."),
+ N("Book 3.07 Q1(e)","Solve by substitution:<br>4w − 2p = 5<br>w = 2p + 3<br>Give fractions.","4w − 2p = 5\nw = 2p + 3","p = [0], w = [1]",[-7/6,2/3],"p = −7/6, w = 2/3","4(2p + 3) − 2p = 5 gives 6p = −7, then w = 2/3.",{tol:[0.0006,0.0006]}),
+ N("Book 3.07 Q1(f)","Solve by substitution:<br>n = 3x + 5<br>n = 5x − 3","n = 3x + 5\nn = 5x − 3","x = [0], n = [1]",[4,17],"x = 4, n = 17","3x + 5 = 5x − 3 gives x = 4, then n = 17."),
+ N("Book 3.07 Example 13(a)","Solve by elimination:<br>2x + 5y = 12<br>3x − 5y = 8","2x + 5y = 12\n3x − 5y = 8","x = [0], y = [1]",[4,0.8],"x = 4, y = 4/5","Add: 5x = 20, so x = 4. Then 5y = 4."),
+ N("Book 3.07 Example 13(b)","Solve by elimination:<br>3x + 2y = 10<br>3x − 4y = 4","3x + 2y = 10\n3x − 4y = 4","x = [0], y = [1]",[8/3,1],"x = 2 2/3, y = 1","Subtract: 6y = 6, so y = 1. Then 3x = 8.",{tol:[0.0006,0]}),
+ N("Book 3.07 Q2(g)","Solve by elimination:<br>7x − 4y = 20<br>5x + 4y = 4","7x − 4y = 20\n5x + 4y = 4","x = [0], y = [1]",[2,-1.5],"x = 2, y = −1 1/2","Add: 12x = 24, so x = 2. Then 4y = −6."),
+ N("Book 3.07 Q2(h)","Solve:<br>4a + c = 8<br>a − c = 5","4a + c = 8\na − c = 5","a = [0], c = [1]",[2.6,-2.4],"a = 2 3/5, c = −2 2/5","Add: 5a = 13, so a = 2.6. Then c = a − 5 = −2.4."),
+ N("Book 3.07 Q2(i)","Solve:<br>3k + 5e = 16<br>2k − 5e = 5","3k + 5e = 16\n2k − 5e = 5","k = [0], e = [1]",[4.2,0.68],"k = 4 1/5, e = 17/25","Add: 5k = 21, so k = 4.2. Then 5e = 3.4."),
+ N("Book 3.07 Q3","Sarah earns C = 0.04n + 450 and Alla earns C = 0.24n on sales of $n.<br>(a) Solve the equations.<br>(b) Alla earns more when sales are more than what?","two pay plans","(a) n = $[0], C = $[1]<br>(b) n &gt; $[2]",[2250,540,2250],"(a) n = $2250, C = $540 (b) n > $2250","0.2n = 450 gives n = 2250 and C = 540. Above that, Alla earns more."),
+ N("Book 3.07 Q4","A breakfast costs the caterer D = 4N + 180 and earns D = 22N.<br>(a) People needed to break even?<br>(b) Profit if 60 attend?","D = 22N\nD = 4N + 180","(a) N = [0]<br>(b) $[1]",[10,900],"(a) 10 people (b) $900","22N = 4N + 180 gives N = 10. At 60: 1320 − 420 = 900.")],
+/* ---- boss: Peak Hour ---- */
+[N("Book Test yourself Q1(b)","Solve −5(y − 8) = 5.","−5(y − 8) = 5","y = [0]",[7],"y = 7","y − 8 = −1, so y = 7."),
+ N("Book Test yourself Q1(f)","Solve 2(4x − 11) = 5x. Give a fraction or mixed number.","2(4x − 11) = 5x","x = [0]",[22/3],"x = 22/3 (7 1/3)","8x − 22 = 5x, so 3x = 22.",{tol:[0.0006]}),
+ N("Book Test yourself Q1(i)","Solve 16d + 5 = 3d − 14. Give a fraction.","16d + 5 = 3d − 14","d = [0]",[-19/13],"d = −19/13","13d = −19, so d = −19/13.",{tol:[0.0006]}),
+ N("Book Test yourself Q2","Eve’s height is h = 5.5a + 68 (cm, age a). At what age, to the nearest year, was she 155 cm?","h = 5.5a + 68","[0] years",[16],"16 years","5.5a = 87, so a = 15.8..., about 16.",{tol:[0.25]}),
+ N("Book Test yourself Q3(a)",`Make y the subject of P = 110 + ${FR("y","2")}.`,"P = 110 + y/2","y = [0]",[E(s=>2*s.P-220,"P")],"y = 2P − 220","y/2 = P − 110, so y = 2P − 220."),
+ N("Book Test yourself Q3(c)","Make I the subject of V = IR − E.","V = IR − E","I = [0]",[E(s=>(s.V+s.E)/s.R,"V E R")],"I = (V + E)/R","IR = V + E, then divide by R."),
+ N("Book Test yourself Q4","Find the linear function for this table."+TB([["x",12,20,36,44,60],["y",15,17,21,23,27]]),"Table to equation","y = [0]",[E(s=>s.x/4+12,"x")],"y = x/4 + 12","m = 2 ÷ 8 = 1/4 and c = 15 − 3 = 12."),
+ N("Book Test yourself Q5","Bacteria per mL, B, on day d:"+TB([["d",0,1,2,3],["B",3000,15727,28454,41181]])+"(a) Find B in terms of d.<br>(c) B on day 7?<br>(d) At the start of which day is B first over 100 000?","linear growth","(a) B = [0]<br>(c) [1]<br>(d) day [2]",[E(s=>12727*s.d+3000,"d"),92089,8],"B = 12 727d + 3000, 92 089, day 8","m = 12 727, c = 3000. B(7) = 92 089. 100 000 is passed at d = 7.6..."),
+ N("Book Test yourself Q6","Fuel consumption F (L/100 km) varies directly with car mass M (kg). A 1200 kg car uses 13.2.<br>(a) F for 870 kg?<br>(b) Mass with F = 11.9, nearest kg?","F = kM","(a) [0]<br>(b) [1] kg",[9.57,1082],"9.57 L/100 km, 1082 kg","k = 13.2 ÷ 1200 = 0.011. 0.011 × 870 = 9.57. 11.9 ÷ 0.011 = 1081.8.",{tol:[0.005,0.5]}),
+ N("Book Test yourself Q7(b)","Laptops: cost C = 270p + 8400, revenue R = 410p. Find p and the amount at break-even.","break-even","p = [0]<br>C = R = $[1]",[60,24600],"p = 60, $24 600","140p = 8400, so p = 60 and R = 410 × 60 = 24 600."),
+ N("Book Test yourself Q8(b)","Solve:<br>2w + 5p = 15<br>2w − p = 3","2w + 5p = 15\n2w − p = 3","p = [0], w = [1]",[2,2.5],"p = 2, w = 2 1/2","Subtract: 6p = 12, so p = 2 and w = 2.5."),
+ N("Book Test yourself Q8(c)","Solve:<br>3k + 4m = 9<br>2k − 4m = 6","3k + 4m = 9\n2k − 4m = 6","k = [0], m = [1]",[3,0],"k = 3, m = 0","Add: 5k = 15, so k = 3 and m = 0."),
+ N("Book Sample HSC (a)(c)","A company makes cubby houses. Cost starts at $800 and reaches $10 800 at 20 houses. Revenue is $12 000 for 20 houses.<br>(a) Cost C for n houses?<br>(c) Revenue R?","","(a) C = [0]<br>(c) R = [1]",[E(s=>500*s.n+800,"n"),E(s=>600*s.n,"n")],"C = 500n + 800, R = 600n","Cost gradient 10 000 ÷ 20 = 500, c = 800. Each house sells for 12 000 ÷ 20 = 600.",{gr:G([0,20],[0,12000],{xl:"cubby houses n",yl:"amount ($)",sx:5,sy:2000,lines:[{m:500,c:800,col:BL,lab:"Cost"},{m:600,c:0,col:OR,lab:"Revenue"}],pts:[[0,800,"(0, 800)"],[20,10800,"(20, 10800)"],[20,12000,"(20, 12000)"]]})}),
+ N("Book Sample HSC (d)","Cubby houses: C = 500n + 800 and R = 600n. How many must be sold in a month to break even?","break-even","n = [0]",[8],"n = 8","600n = 500n + 800, so n = 8."),
+ N("Book Sample HSC (e)","Cubby houses: C = 500n + 800 and R = 600n. Find the profit on 15 houses.","15 sold","$[0]",[700],"$700","R = 9000 and C = 8300, so the profit is $700.")]];
+
+const bonus=k=>Math.min(100,20*k);
+const MAXES=MX.map((l,L)=>L===BOSSL?l.reduce((s,_,i)=>s+100+bonus(i),0):l.length*100);
+const S={lv:Array.from({length:NL},()=>({score:0,res:{}})),sound:false};
+function fixLv(lv){const out=Array.from({length:NL},()=>({score:0,res:{}}));(lv||[]).forEach((l,i)=>{if(i<NL&&l&&typeof l.score==="number")out[i]=l});return out}
+function save(){try{localStorage.setItem("railway12s3",JSON.stringify({lv:S.lv}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem("railway12s3")||"null");if(o)S.lv=fixLv(o.lv)}catch(e){}}
+const total=()=>S.lv.reduce((s,l)=>s+l.score,0);
+const $=id=>document.getElementById(id);
+function updScore(){$("score").textContent="Fares "+total()}
+let AC=null;
+function tone(f,dur,type,vol,when){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+const SFX={click:()=>tone(620,.05,"triangle",.05),good:()=>{tone(392,.35,"triangle",.09);tone(494,.35,"triangle",.09);tone(587,.6,"triangle",.09,.3)},
+  bad:()=>{tone(160,.3,"square",.05);tone(130,.4,"square",.05,.28)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,"triangle",.1,i*.12))};
+
+/* ================= canvas ================= */
+const gc=$("gfx"),g=gc.getContext("2d");const W=760,H=570;
+let SC={type:"none"};const PARTS=[];
+function burst(x,y,cols){for(let i=0;i<50;i++){const a=Math.random()*6.3,s=1+Math.random()*4;PARTS.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,l:60+Math.random()*40,c:cols[i%cols.length],sz:5})}}
+function drawParts(){for(let i=PARTS.length-1;i>=0;i--){const p=PARTS[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l--;g.globalAlpha=Math.max(0,p.l/80);g.fillStyle=p.c;g.fillRect(p.x,p.y,p.sz,p.sz);if(p.l<=0)PARTS.splice(i,1)}g.globalAlpha=1}
+// side view locomotive, origin at rail level under the middle
+function train(x,y,ang,col,s){g.save();g.translate(x,y);g.rotate(ang);g.scale(s,s);
+  g.fillStyle=col;g.beginPath();g.roundRect(-30,-30,40,24,4);g.fill();g.beginPath();g.roundRect(8,-24,24,18,[2,8,2,2]);g.fill();
+  g.fillStyle="#222";g.fillRect(-32,-33,44,4);g.fillRect(20,-33,7,10);g.fillRect(-31,-8,66,4);
+  g.fillStyle="#ffe9a8";g.fillRect(-24,-25,10,9);g.fillRect(-9,-25,10,9);g.beginPath();g.arc(31,-13,2.6,0,6.3);g.fill();
+  for(const w of[-21,-5,11,25]){g.fillStyle="#141414";g.beginPath();g.arc(w,-3,6,0,6.3);g.fill();g.fillStyle="#cfcfcf";g.beginPath();g.arc(w,-3,2,0,6.3);g.fill()}
+  g.restore()}
+function board(txt,x,y,w,h){g.fillStyle="#111416";g.beginPath();g.roundRect(x,y,w,h,8);g.fill();g.strokeStyle="#c8973f";g.lineWidth=4;g.stroke();
+  g.fillStyle="#c8973f";g.font="bold 13px Arial";g.textAlign="left";g.fillText("DEPARTURE BOARD",x+14,y+22);
+  const lines=String(txt||"").split("\n");let fs=38;g.font=`bold ${fs}px "Courier New",monospace`;
+  while(fs>15&&(lines.some(l=>g.measureText(l).width>w-40)||lines.length*fs*1.3>h-40)){fs-=2;g.font=`bold ${fs}px "Courier New",monospace`}
+  g.fillStyle="#ffc24a";g.textAlign="center";const lh=fs*1.3,y0=y+h/2-(lines.length-1)*lh/2+fs*.33+9;lines.forEach((l,i)=>g.fillText(l,x+w/2,y0+i*lh))}
+function signal(x,y,state){g.fillStyle="#222";g.fillRect(x-3,y,6,70);g.beginPath();g.roundRect(x-13,y-50,26,54,8);g.fill();
+  [["#ff4136",state==="bad"],["#ffb52e",state==="wait"],["#2ee36b",state==="good"]].forEach(([c,on],i)=>{g.fillStyle=on?c:"#4a4a4a";g.beginPath();g.arc(x,y-39+i*16,6.5,0,6.3);g.fill()})}
+function lineScene(t){const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#8fc6d6");sky.addColorStop(1,"#e8efd9");g.fillStyle=sky;g.fillRect(0,0,W,H);
+  const hill=(y,a,f,c,ph)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=10)g.lineTo(x,y+a*Math.sin(x*f+ph));g.lineTo(W,H);g.fill()};
+  hill(345,34,.012,"#93b584",SC.L);hill(390,22,.02,"#6f9a63",SC.L*2+1);g.fillStyle="#5c7f4f";g.fillRect(0,420,W,150);
+  g.fillStyle="#8b7b66";g.fillRect(0,448,W,30);g.fillStyle="#5a4129";for(let x=4;x<W;x+=22)g.fillRect(x,450,9,26);g.fillStyle="#c9ced1";g.fillRect(0,455,W,4);g.fillRect(0,469,W,4);
+  const N=SC.n,X=i=>70+i*(620/Math.max(1,N));
+  for(let i=0;i<=N;i++){g.fillStyle="#fff";g.fillRect(X(i)-2,492,4,20);g.fillStyle=i<=SC.at?SC.col:"#ddd";g.beginPath();g.arc(X(i),516,8,0,6.3);g.fill();g.strokeStyle="#22332f";g.lineWidth=2;g.stroke()}
+  g.fillStyle="#fff";g.font="bold 16px Arial";g.textAlign="left";g.fillText(SC.lap||"",20,552);
+  SC.pos=(SC.pos===undefined?SC.at:SC.pos+(SC.at-SC.pos)*.06);const moving=Math.abs(SC.at-SC.pos)>.02;
+  train(X(SC.pos),459,0,SC.col,1.6);
+  if(moving){g.fillStyle="#ffffffaa";for(let i=0;i<4;i++){const k=((t/400)+i/4)%1;g.beginPath();g.arc(X(SC.pos)+36-k*55,395-k*45,5+k*9,0,6.3);g.fill()}}
+  signal(718,350,SC.sig);board(SC.big,70,50,620,240)}
+function trapScene(t){lineScene(t);g.fillStyle="#f3ead6";g.beginPath();g.roundRect(70,50,620,290,10);g.fill();g.strokeStyle="#c8973f";g.lineWidth=4;g.stroke();
+  g.fillStyle="#c5cbe8";g.strokeStyle="#2f4a9a";g.lineWidth=3;g.beginPath();g.moveTo(200,100);g.lineTo(440,100);g.lineTo(560,285);g.lineTo(200,285);g.closePath();g.fill();g.stroke();
+  g.lineWidth=2;g.strokeRect(200,100,14,14);g.strokeRect(200,271,14,14);
+  for(const[x,y]of[[320,100],[380,285]]){g.beginPath();g.moveTo(x-6,y-7);g.lineTo(x+6,y);g.lineTo(x-6,y+7);g.stroke()}
+  g.fillStyle="#1c2b2c";g.font="bold 22px Arial";g.textAlign="center";g.fillText("18 cm",320,86);g.fillText("11 cm",160,198);g.fillText("b cm",380,318);g.fillText("Area = 220 cm²",340,200)}
+const PB={x:84,y:30,w:646,h:474};
+const fmt=v=>{const s=String(+v.toFixed(4)).replace("-","−");return Math.abs(v)>=10000?s.replace(/\B(?=(\d{3})+$)/g," "):s};
+const stepOf=r=>r<=12?1:r<=24?2:r<=60?5:10;
+function gmap(G){const[x0,x1]=G.xr,[y0,y1]=G.yr;return{X:x=>PB.x+(x-x0)/(x1-x0)*PB.w,Y:y=>PB.y+PB.h-(y-y0)/(y1-y0)*PB.h,
+  ix:px=>x0+(px-PB.x)/PB.w*(x1-x0),iy:py=>y0+(PB.y+PB.h-py)/PB.h*(y1-y0)}}
+function seg(G,L){const[x0,x1]=G.xr,[y0,y1]=G.yr;let a=L.x0!==undefined?L.x0:x0,b=L.x1!==undefined?L.x1:x1;
+  if(L.m){const p=(y0-L.c)/L.m,q=(y1-L.c)/L.m;a=Math.max(a,Math.min(p,q));b=Math.min(b,Math.max(p,q))}return[a,b]}
+function graphScene(t){const G=SC.gr,M=gmap(G),[x0,x1]=G.xr,[y0,y1]=G.yr,sx=G.sx||stepOf(x1-x0),sy=G.sy||stepOf(y1-y0);
+  g.fillStyle="#f7f1e0";g.fillRect(0,0,W,H);
+  g.strokeStyle="#c3d3cd";g.lineWidth=1;g.fillStyle="#33494a";g.font="14px Arial";
+  for(let k=Math.ceil(x0/sx-1e-9);k*sx<=x1+1e-9;k++){const x=k*sx;g.beginPath();g.moveTo(M.X(x),PB.y);g.lineTo(M.X(x),PB.y+PB.h);g.stroke();g.textAlign="center";g.fillText(fmt(x),M.X(x),PB.y+PB.h+19)}
+  for(let k=Math.ceil(y0/sy-1e-9);k*sy<=y1+1e-9;k++){const y=k*sy;g.beginPath();g.moveTo(PB.x,M.Y(y));g.lineTo(PB.x+PB.w,M.Y(y));g.stroke();g.textAlign="right";g.fillText(fmt(y),PB.x-8,M.Y(y)+5)}
+  g.strokeStyle="#22393a";g.lineWidth=2;
+  if(x0<=0&&x1>=0){g.beginPath();g.moveTo(M.X(0),PB.y);g.lineTo(M.X(0),PB.y+PB.h);g.stroke()}
+  if(y0<=0&&y1>=0){g.beginPath();g.moveTo(PB.x,M.Y(0));g.lineTo(PB.x+PB.w,M.Y(0));g.stroke()}
+  g.font="bold 16px Arial";g.textAlign="center";g.fillText(G.xl||"x",PB.x+PB.w/2,PB.y+PB.h+44);
+  g.save();g.translate(18,PB.y+PB.h/2);g.rotate(-Math.PI/2);g.fillText(G.yl||"y",0,0);g.restore();
+  const track=(L,col)=>{const[a,b]=seg(G,L);const p=[M.X(a),M.Y(L.m*a+L.c)],q=[M.X(b),M.Y(L.m*b+L.c)];
+    g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();return[p,q]};
+  const ends=(G.lines||[]).map(L=>track(L,L.col));
+  (G.lines||[]).forEach((L,i)=>{if(!L.lab)return;const q=ends[i][1];g.font="bold 16px Arial";const w=g.measureText(L.lab).width;let tx,ty;
+    if(L.at!==undefined){tx=M.X(L.at)-10;ty=M.Y(L.m*L.at+L.c)-8}else{tx=Math.min(q[0]-12,PB.x+PB.w-6);ty=Math.max(q[1]+(L.m>=0?18:-14),PB.y+18)+(i?14:0)}
+    g.fillStyle="#f7f1e0";g.fillRect(tx-w-4,ty-14,w+8,19);g.fillStyle=L.col;g.textAlign="right";g.fillText(L.lab,tx,ty)});
+  (G.pts||[]).forEach(([x,y,lab])=>{g.fillStyle="#22393a";g.beginPath();g.arc(M.X(x),M.Y(y),5.5,0,6.3);g.fill();if(lab){g.font="bold 15px Arial";const right=M.X(x)>PB.x+PB.w-110;g.textAlign=right?"right":"left";g.fillText(lab,M.X(x)+(right?-9:9),Math.max(PB.y+14,M.Y(y)-8))}});
+  const it=SC.it,P=SC.picks||[];
+  if(it&&it.k==="lay"){if(SC.rev)track({m:it.m,c:it.c},"#1d8f5c");
+    if(P.length===2&&!SC.rev&&P[0][0]!==P[1][0]){const m=(P[1][1]-P[0][1])/(P[1][0]-P[0][0]);g.setLineDash([9,7]);track({m,c:P[0][1]-m*P[0][0]},"#7a4d0c");g.setLineDash([])}}
+  P.forEach(([x,y])=>{g.fillStyle="#ffb52e";g.strokeStyle="#22393a";g.lineWidth=3;g.beginPath();g.arc(M.X(x),M.Y(y),9,0,6.3);g.fill();g.stroke()});
+  if(it&&it.k==="tap"&&SC.rev){g.strokeStyle="#1d8f5c";g.lineWidth=4;g.beginPath();g.arc(M.X(it.pt[0]),M.Y(it.pt[1]),14,0,6.3);g.stroke()}
+  const run=it&&it.k==="lay"?{m:it.m,c:it.c}:(G.lines||[])[0];
+  if(SC.sig==="good"&&run){const[a,b]=seg(G,run),k=Math.min(1,(t-SC.t0)/2200),x=a+(b-a)*(.08+.8*k),px=M.X(x),py=M.Y(run.m*x+run.c);
+    train(px,py,Math.atan2(M.Y(run.m*b+run.c)-M.Y(run.m*a+run.c),M.X(b)-M.X(a)),SC.col,1)}
+  signal(742,66,SC.sig)}
+function frame(t){
+  if($("play").classList.contains("on")){g.fillStyle="#16363b";g.fillRect(0,0,W,H);
+    if(SC.type==="graph")graphScene(t);else if(SC.type==="trap")trapScene(t);else if(SC.type==="line")lineScene(t);
+    if(BOSS&&!BOSS.over&&SC.type!=="none"){g.fillStyle="#0d2325ee";g.fillRect(0,0,W,30);g.font="bold 17px Arial";g.textAlign="left";g.fillStyle="#ffd27a";g.fillText("Signal faults left: "+BOSS.lives,14,21);g.textAlign="right";g.fillText("Score "+BOSS.score,W-14,21)}
+    drawParts()}
+  requestAnimationFrame(frame)}
+function gridPick(px,py){const it=SC.it;if(!it||SC.rev||(it.k!=="lay"&&it.k!=="tap"))return;
+  if(px<PB.x-12||px>PB.x+PB.w+12||py<PB.y-12||py>PB.y+PB.h+12)return;
+  const M=gmap(SC.gr),[sx,sy]=it.snap||[1,1],p=[Math.round(M.ix(px)/sx)*sx,Math.round(M.iy(py)/sy)*sy];
+  if(it.k==="tap")SC.picks=[p];else{const P=SC.picks;if(P.some(q=>q[0]===p[0]&&q[1]===p[1]))return;P.push(p);if(P.length>2)P.shift()}
+  SFX.click();const el=$("picked");if(el)el.innerHTML=SC.picks.length?"Chosen: "+SC.picks.map(q=>`(${fmt(q[0])}, ${fmt(q[1])})`).join(" and "):""}
+gc.addEventListener("pointerdown",e=>{const r=gc.getBoundingClientRect();gridPick((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
+
+/* ================= screens ================= */
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id)}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{f.scrollIntoView({block:"nearest"})}catch(e){}}
+const panel=()=>$("panel");
+const readout=h=>{$("readout").innerHTML=h};
+function record(L,i,score,status,tag,txt){const lv=S.lv[L],old=lv.res[i];if(old&&old.score>=score)return;lv.res[i]={score,status,tag,txt};
+  lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0);save();updScore()}
+const renderTpl=it=>it.t.replace(/\[(\d+)\]/g,(_,i)=>`<input class="bx${typeof it.ans[+i]==="number"?"":" ex"}" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="answer box ${+i+1}">`);
+
+/* ================= one question ================= */
+// o: {head, tries, col, L, at, n, lap, onDone(status,plain), next, correctWord}
+function renderItem(it,o){panel().onkeydown=null;PARTS.length=0;
+  const plain=(it.q.replace(/<table.*?<\/table>/g," ").replace(/<span class="fr"><span class="nu">(.*?)<\/span><span class="de">(.*?)<\/span><\/span>/g,"($1)/($2)").replace(/<sup>(.*?)<\/sup>/g,"^$1").replace(/<br>/g," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim());
+  const graphic=it.gr?"graph":it.dg==="trap"?"trap":"line";
+  const prevPos=SC.L===o.L?SC.pos:undefined;
+  SC={type:graphic,gr:it.gr,it,big:it.big,col:o.col,L:o.L,at:o.at,n:o.n,pos:prevPos,lap:o.lap,sig:"wait",rev:false,picks:[]};
+  const hasExpr=it.ans&&it.ans.some(a=>typeof a!=="number");
+  let body="";
+  if(it.k==="tpl")body=`<div class="tpl">${renderTpl(it)}</div>`+(hasExpr?`<div class="keys">${["√(","∛(","±","π","^","²","/","(",")"].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div>`:"");
+  if(it.k==="mc")body=`<div id="opts"></div>`;
+  if(it.k==="lay"||it.k==="tap")body=`<div class="wk">${it.k==="lay"?"Tap two grid points on the survey map, then press Go.":"Tap the grid point on the survey map, then press Go."}<div id="picked" style="font-weight:700"></div></div>`;
+  panel().innerHTML=`<h4><span>${o.head}</span><span class="tag">${it.tag}</span></h4><div class="q">${it.q}</div>${body}
+    <div class="row">${it.k!=="mc"?`<button class="btn" id="chk">Go</button>`:""}<button class="btn alt" id="nxt" style="display:none">Next</button></div>
+    <div class="fb" id="fbk"></div>`;
+  panel().scrollTop=0;
+  let tries=0,done=false;
+  const finish=status=>{done=true;panel().querySelectorAll("input,.opt,.keys button").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+    SC.rev=true;SC.t0=performance.now();SC.sig=status==="missed"?"bad":"good";if(status!=="missed")SC.at=Math.min(o.n,o.at+1);
+    o.onDone(status,plain);const n=$("nxt");n.style.display="";n.focus({preventScroll:true});n.onclick=()=>{SFX.click();o.next()}};
+  const good=()=>{SFX.good();burst(SC.type==="graph"?380:600,SC.type==="graph"?120:320,["#ffd27a","#2ee36b","#fff",o.col]);fb("good",`<b>Green signal. Correct!</b> ${it.w}`)};
+  const reveal=()=>{SFX.bad();fb("info",`<b>Answer:</b> ${it.show}. ${it.w}`)};
+  if(it.k==="mc"){const ord=it.fix?it.o.map((_,j)=>j):shuffle(it.o.map((_,j)=>j)),btns=[];
+    ord.forEach(j=>{const b=document.createElement("button");b.className="opt";b.innerHTML=it.o[j];btns[j]=b;$("opts").appendChild(b);
+      b.onclick=()=>{if(done)return;const ok=j===it.a;b.classList.add(ok?"right":"wrong");btns[it.a].classList.add("right");
+        if(ok)good();else{SFX.bad();fb("bad",`<b>Red signal.</b> ${it.w}`)}finish(ok?"first":"missed")}});return}
+  const boxes=[...panel().querySelectorAll(".bx")];let cur=boxes[0];if(cur)cur.focus({preventScroll:true});
+  boxes.forEach(b=>b.onfocus=()=>cur=b);
+  panel().querySelectorAll(".keys button").forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{if(done||!cur)return;
+    const ex=cur.classList.contains("ex")?cur:panel().querySelector(".bx.ex");const k=b.dataset.k,a=ex.selectionStart,z=ex.selectionEnd;ex.value=ex.value.slice(0,a)+k+ex.value.slice(z);ex.focus();ex.setSelectionRange(a+k.length,a+k.length)}});
+  $("chk").onclick=()=>{if(done)return;let r;
+    if(it.k==="tpl"){const vals=boxes.slice().sort((a,b)=>a.dataset.i-b.dataset.i).map(e=>e.value.trim());r=checkTpl(it,vals);
+      if(r.state==="blank"){fb("info","Fill in every box first.");return}
+      if(r.state==="bad"||r.state==="form"){fb("info",r.msg);return}}
+    else{if(SC.picks.length<(it.k==="lay"?2:1)){fb("info",it.k==="lay"?"Tap two points on the grid first.":"Tap a point on the grid first.");return}
+      r={state:(it.k==="lay"?checkLay(it,SC.picks):checkTap(it,SC.picks))?"ok":"wrong"}}
+    tries++;
+    if(r.state==="ok"){good();finish(tries===1?"first":"later");return}
+    if(tries<o.tries){SFX.bad();SC.sig="bad";fb("bad",`<b>Red signal.</b> Check your working and try once more.`);return}
+    reveal();finish("missed")};
+  let lastEnter=0;panel().onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const now=performance.now();if(now-lastEnter<350)return;lastEnter=now;
+    const n=$("nxt");if(n&&n.style.display!=="none")n.click();else if($("chk")&&!done)$("chk").click()}}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&$("play").classList.contains("on")&&!panel().contains(e.target)){const n=$("nxt"),c=$("chk");if(n&&n.style.display!=="none"){e.preventDefault();n.click()}else if(c&&c.style.display!=="none"){e.preventDefault();c.click()}}});
+
+/* ================= missions ================= */
+function lvM(L,i){show("play");BOSS=null;const list=MX[L],it=list[i],N=list.length,lv=LEVELS[L];
+  readout(`<b>Line ${L+1}: ${lv.nm}</b> · ${lv.sec} ${lv.ds} · station ${i+1} of ${N}<br>${it.k==="mc"?"Choose one answer. One try only.":"Two tries. Fractions like 11/4 and mixed numbers like 3 2/3 are fine."}`);
+  renderItem(it,{head:`${lv.sec} · station ${i+1} of ${N}`,tries:2,col:lv.c,L,at:i,n:N,lap:`Station ${i} of ${N}`,
+    onDone:(st,txt)=>{SC.lap=`Station ${i+1} of ${N}`;record(L,i,st==="first"?100:st==="later"?50:0,st,it.tag,txt.length>75?txt.slice(0,73)+"…":txt)},
+    next:()=>i+1<N?lvM(L,i+1):levelEnd(L)})}
+const stars=L=>{const p=S.lv[L].score/MAXES[L];return p>=.9?3:p>=.6?2:p>0?1:0};
+const rating=L=>["Not yet run","Running","On time","Express service"][stars(L)];
+const CARD=[[30,90],[350,90],[650,90],[970,90],[120,520],[500,520],[880,520],[500,292]];
+function drawNet(){const hub=[640,356];let h="";
+  for(let x=0;x<=1280;x+=64)h+=`<path d="M${x} 0V716" stroke="#ffffff08"/>`;
+  for(let i=0;i<7;i++){const[x,y]=CARD[i],ex=x+140,ey=y+64,on=S.lv[i].score>0,midY=i<4?262:450,
+      d=`M${hub[0]+(i<4?(i-1.5)*60:(i-5)*90)} ${hub[1]} V${midY+(i%2)*14} H${ex} V${ey}`;
+    h+=`<path d="${d}" fill="none" stroke="#0a1718" stroke-width="16" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${on?LEVELS[i].c:"#5d7275"}" stroke-width="9" stroke-linejoin="round" ${on?"":'stroke-dasharray="14 8"'}/>`;}
+  $("netsvg").innerHTML=h}
+function showMap(){show("map");SC={type:"none"};BOSS=null;drawNet();const P=$("cards");P.innerHTML="";
+  LEVELS.forEach((l,i)=>{const[x,y]=CARD[i],d=document.createElement("button");d.className="stop";d.style.cssText=`left:${x}px;top:${y}px;--c:${l.c}`;
+    d.innerHTML=`<span class="sc">${i<BOSSL?"Line "+(i+1)+" · "+l.sec:"Central Junction"}</span><div class="nm">${l.nm}</div><div class="ds">${l.ds}</div><div class="st">${S.lv[i].score} / ${MAXES[i]} · ${rating(i)}</div>`;
+    d.onclick=()=>{SFX.click();startLevel(i)};P.appendChild(d)})}
+function startLevel(i){if(i===BOSSL)lvBoss();else lvM(i,0)}
+function endPanel(L,head,body,nextLabel,nextFn){panel().onkeydown=null;
+  panel().innerHTML=`<h4><span>${head}</span></h4><div class="q">${body}</div><div class="row"><button class="btn" id="nx">${nextLabel}</button><button class="btn alt" id="rp">Run it again</button><button class="btn alt" id="mp">Network map</button></div>`;
+  $("nx").onclick=()=>{SFX.click();nextFn()};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()};$("nx").focus({preventScroll:true})}
+function levelEnd(L){SFX.win();const N=MX[L].length;SC={type:"line",big:LEVELS[L].nm+"\nTERMINUS",col:LEVELS[L].c,L,at:N,pos:N-.6,n:N,sig:"good",lap:"End of the line"};
+  burst(380,300,["#ffd27a","#fff",LEVELS[L].c]);readout(`<b>Line ${L+1} complete.</b> ${LEVELS[L].nm} is open for service.`);
+  endPanel(L,`Line ${L+1} · ${LEVELS[L].nm}`,`Fares collected:<br><b style="font-size:34px;color:#7a4d0c">${S.lv[L].score} / ${MAXES[L]}</b><br>Rating: <b>${rating(L)}</b>`,L+1<BOSSL?"Next line":"Peak Hour",()=>startLevel(L+1))}
+
+/* ================= boss ================= */
+let BOSS=null;
+function lvBoss(){show("play");panel().onkeydown=null;BOSS=null;const lv=LEVELS[BOSSL],N=MX[BOSSL].length;
+  SC={type:"line",big:"PEAK HOUR\nall lines busy",col:lv.c,L:BOSSL,at:0,n:N,sig:"wait"};
+  readout(`<b>Peak Hour</b><br>${N} mixed jobs from the whole chapter, one try each. Each right answer scores 100 plus a streak bonus of up to 100. Three wrong answers close the network.`);
+  panel().innerHTML=`<h4><span>Central Junction</span></h4><div class="q">Every line runs into the junction at once. Keep the trains moving.</div>
+    <button class="btn" id="bgo">Open the junction</button><div class="q">Best score so far: ${S.lv[BOSSL].score} / ${MAXES[BOSSL]}</div>`;
+  $("bgo").onclick=()=>{SFX.click();BOSS={order:shuffle(MX[BOSSL].map((_,i)=>i)),k:0,lives:3,streak:0,score:0,right:0,res:{},over:false};nextBoss()}}
+function nextBoss(){const N=MX[BOSSL].length;if(BOSS.lives<=0||BOSS.k>=N)return endBoss();
+  const idx=BOSS.order[BOSS.k],it=MX[BOSSL][idx];BOSS.it=it;
+  renderItem(it,{head:`Peak Hour · job ${BOSS.k+1} of ${N}`,tries:1,col:LEVELS[BOSSL].c,L:BOSSL,at:BOSS.right,n:N,lap:`Trains through: ${BOSS.right}`,
+    onDone:(st,txt)=>{if(st==="first"){BOSS.score+=100+bonus(BOSS.streak);BOSS.streak++;BOSS.right++}else{BOSS.streak=0;BOSS.lives--}
+      BOSS.res[idx]={score:st==="first"?100:0,status:st,tag:it.tag,txt:txt.slice(0,73)};BOSS.k++;
+      const lv=S.lv[BOSSL];if(BOSS.score>lv.score){lv.score=BOSS.score;lv.res=Object.assign({},BOSS.res);save();updScore()}},
+    next:nextBoss})}
+function endBoss(){const b=BOSS;b.over=true;SFX.win();const N=MX[BOSSL].length;
+  SC={type:"line",big:b.lives>0?"ALL TRAINS\nHOME":"NETWORK\nCLOSED",col:LEVELS[BOSSL].c,L:BOSSL,at:b.right,n:N,sig:b.lives>0?"good":"bad"};
+  readout("<b>Peak Hour over.</b>");
+  endPanel(BOSSL,"Peak Hour",`Score:<br><b style="font-size:34px;color:#7a4d0c">${b.score} / ${MAXES[BOSSL]}</b><br>${b.right} right out of ${b.k}.<br>Best: ${S.lv[BOSSL].score}`,"Shift report",showReport)}
+
+/* ================= report ================= */
+function rank(t){const p=t/MAXES.reduce((a,b)=>a+b,0);return p>=.9?"Network Director":p>=.75?"Station Master":p>=.5?"Senior Signaller":p>=.25?"Train Driver":"Trainee Porter"}
+function showReport(){show("report");SC={type:"none"};BOSS=null;const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>${l.sec} ${l.nm}</td><td>${S.lv[i].score} / ${MAXES[i]}</td><td>${rating(i)}</td></tr>`).join("");
+  const rev=[];S.lv.forEach(lv=>Object.values(lv.res).forEach(r=>{if(r.status!=="first")rev.push(`${r.tag}: ${r.txt} <b style="color:${r.status==="missed"?"#b02a1c":"#8a5a12"}">(${r.status==="missed"?"missed":"second try"})</b>`)}));
+  $("repbox").innerHTML=`<h3>Shift report</h3><table><tr><th>Line</th><th>Fares</th><th>Rating</th></tr>${rows}<tr><th>Total</th><th>${t} / ${MAXES.reduce((a,b)=>a+b,0)}</th><th></th></tr></table>
+   <div class="rank">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join("<br>"):"Nothing yet."}</div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="rmap">Network map</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";b.style.background="#f0a9a0";return}
+    S.lv=fixLv([]);save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function titleArt(){let h=`<path d="M0 90Q200 30 420 80T860 70T1280 60V190H0Z" fill="#3f6b58"/><rect y="150" width="1280" height="40" fill="#5a4a38"/>`;
+  for(let x=0;x<1280;x+=24)h+=`<rect x="${x}" y="152" width="10" height="30" fill="#3a2a1a"/>`;
+  h+=`<rect y="158" width="1280" height="4" fill="#cfd4d6"/><rect y="172" width="1280" height="4" fill="#cfd4d6"/>`;
+  const car=(x,c)=>`<rect x="${x}" y="108" width="140" height="46" rx="8" fill="${c}"/>`+[0,1,2,3].map(i=>`<rect x="${x+12+i*32}" y="117" width="22" height="18" fill="#ffe9a8"/>`).join("")+`<circle cx="${x+25}" cy="156" r="10" fill="#141414"/><circle cx="${x+115}" cy="156" r="10" fill="#141414"/>`;
+  h+=car(330,"#2f7fd1")+car(478,"#1d9a6c")+car(626,"#e0861f")+`<rect x="774" y="100" width="90" height="54" rx="6" fill="#d9453b"/><rect x="860" y="118" width="56" height="36" rx="10" fill="#d9453b"/><rect x="884" y="92" width="16" height="28" fill="#222"/><rect x="786" y="110" width="30" height="20" fill="#ffe9a8"/>`+[792,832,878,904].map(x=>`<circle cx="${x}" cy="156" r="10" fill="#141414"/>`).join("");
+  $("titleart").innerHTML=h}
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);fit();load();titleArt();updScore();
+$("start").onclick=()=>{SFX.click();showMap()};$("tomap").onclick=()=>{SFX.click();showMap()};$("torep").onclick=()=>{SFX.click();showReport()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+requestAnimationFrame(frame);
+window.CL={MX,MAXES,LEVELS,checkTpl,checkLay,checkTap,checkExpr,parseNum,samples,S,startLevel,showMap,showReport,lvM,levelEnd,gmap,sc:()=>SC,boss:()=>BOSS};
+</script>
+</body>
+</html>
