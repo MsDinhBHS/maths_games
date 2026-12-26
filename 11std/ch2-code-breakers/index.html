@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Breakers · Chapter 2 Formulas and equations</title>
+<meta name="claude:search" content="A vault-cracking maths game for Chapter 2 Formulas and equations, Year 11 Mathematics Standard: simplifying and expanding algebra, substituting into formulas, solving equations, changing the subject of a formula.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#0d141c;overflow:hidden;font-family:"Trebuchet MS",Verdana,Arial,sans-serif;color:#203040;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:800px;transform-origin:center center;overflow:hidden;background:linear-gradient(#243446,#101a26);border-radius:10px}
+#top{position:absolute;left:0;top:0;width:1280px;height:56px;display:flex;align-items:center;padding:0 18px;gap:12px;background:#10202e;color:#fff}
+#top .logo{font-weight:900;font-size:24px;letter-spacing:3px;color:#f2c14e}
+#top .sub{font-size:15px;color:#cfe4f2}
+#top .grow{flex:1}
+#score{font-size:18px;font-weight:700;color:#f2c14e;margin-right:8px}
+.tbtn{background:#24506e;border:1px solid #5b8fb2;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+#credit{position:absolute;left:0;bottom:0;width:1280px;height:28px;font-size:12px;color:#cfe4f2;background:#10202e;display:flex;align-items:center;padding:0 18px}
+.screen{position:absolute;left:0;top:56px;width:1280px;height:716px;display:none}
+.screen.on{display:block}
+.big{display:inline-block;font:inherit;font-size:24px;font-weight:700;padding:14px 46px;border-radius:40px;border:3px solid #fff;cursor:pointer;color:#fff;background:#e4572e;box-shadow:0 5px 0 #9c3a1c}
+#title .box{position:absolute;left:190px;top:34px;width:900px;text-align:center}
+#title h1{font-size:92px;letter-spacing:8px;color:#fff;text-shadow:0 6px 0 #e4572e,0 12px 0 #10202e33}
+#title h2{font-size:23px;color:#10202e;margin-top:12px}
+#title p{font-size:20px;line-height:1.55;margin:14px auto 22px;max-width:780px;background:#fffdf5e8;border-radius:14px;padding:14px 22px}
+#title svg{position:absolute;left:0;bottom:0}
+#map h3{position:absolute;left:0;top:12px;width:1280px;text-align:center;font-size:30px;color:#10202e}
+#map .hint{position:absolute;left:0;top:52px;width:1280px;text-align:center;font-size:17px}
+#map>svg{position:absolute;left:0;top:0}
+.card{position:absolute;width:270px;height:234px;border-radius:16px;background:#fffdf5;border:4px solid var(--c);text-align:center;cursor:pointer;padding:8px;box-shadow:0 7px 0 #0002;transition:transform .15s;font:inherit;color:inherit}
+.card:hover{transform:translateY(-5px)}
+.card .sc{display:inline-block;background:#1f7a68;color:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #1f7a68;border-radius:6px;font-weight:700;font-size:15px;padding:2px 12px;margin-top:4px}
+.card .nm{font-size:20px;font-weight:700;margin-top:10px;line-height:1.2;height:50px;display:flex;align-items:center;justify-content:center}
+.card .ds{font-size:14px;color:#566;height:36px;line-height:1.25}
+.card svg{display:block;margin:0 auto}
+.card .st{font-size:24px;color:#e8a100;letter-spacing:4px}
+#torep{position:absolute;left:545px;top:664px;width:190px}
+#view{position:absolute;left:16px;top:12px;width:764px;height:506px;border-radius:14px;overflow:hidden;background:#fffdf5;border:3px solid #10202e}
+#road{position:absolute;left:16px;top:528px;width:764px;height:176px;border-radius:14px;overflow:hidden;border:3px solid #10202e;background:#bfe6f8}
+#panel{position:absolute;left:794px;top:12px;width:470px;height:692px;border-radius:14px;background:#fffdf5;border:3px solid #10202e;padding:14px 18px;overflow-y:auto}
+#panel h4{font-size:15px;color:#2e6f8e;text-transform:uppercase;letter-spacing:1px}
+#panel .tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;background:#1f7a68;border-radius:6px;padding:2px 9px}
+#panel .q{font-size:19px;line-height:1.45;margin:9px 0 10px}
+.tpl{font-size:19px;line-height:2.3;margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:#fdf0d0;border:2px dashed #c98f2c}
+.bx{width:104px;font:inherit;font-size:19px;padding:4px 6px;border-radius:7px;border:2px solid #56708a;background:#fff;color:#123;text-align:center;vertical-align:middle}
+sup .bx{width:56px;font-size:16px}
+.sl{font:inherit;font-size:18px;padding:3px;border-radius:7px;border:2px solid #56708a;background:#fff;color:#123}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:17px;font-weight:700;padding:10px 18px;border-radius:9px;border:0;cursor:pointer;background:#e4572e;color:#fff}
+.btn.alt{background:#24506e}
+.fb{margin-top:10px;font-size:16px;line-height:1.45;padding:9px 12px;border-radius:9px;display:none}
+.fb.on{display:block}
+.fb.good{background:#dff5e4;border:2px solid #2e9e57}
+.fb.bad{background:#fde2dc;border:2px solid #d0442a}
+.fb.info{background:#fdf0d0;border:2px solid #c98f2c}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:18px;padding:10px 14px;margin:6px 0;border-radius:9px;border:2px solid #56708a;background:#fff;color:#123;cursor:pointer}
+.opt:hover{background:#e6f2fa}
+.opt.right{background:#dff5e4;border-color:#2e9e57}
+.opt.wrong{background:#fde2dc;border-color:#d0442a}
+table.bk{border-collapse:collapse;margin:0 auto;font-size:20px;background:#fff}
+table.bk caption{font-weight:700;font-size:22px;padding:8px}
+table.bk th,table.bk td{border:2px solid #56708a;padding:9px 14px;text-align:center}
+table.bk th{background:#cfe8f5}
+.center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:12px}
+#view svg{display:block}
+#report .box{position:absolute;left:220px;top:10px;width:840px;padding:14px 30px;border-radius:16px;background:#fffdf5;border:3px solid #10202e;height:696px}
+#report h3{font-size:28px}
+#report table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+#report td,#report th{padding:3px 6px;border-bottom:1px solid #ccd;text-align:left}
+#report .rank{font-size:21px;color:#1f7a68;margin-top:8px;font-weight:700}
+#report .rev{margin-top:6px;font-size:13.5px;line-height:1.4;height:130px;overflow-y:auto}
+#map h3,#map .hint{color:#fff}
+#title h1{font-size:76px;white-space:nowrap}
+#title h2{color:#f2c14e}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 3px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr>span:last-child{padding:0 4px}
+.rt{white-space:nowrap}.rt>span{display:inline-block;border-top:2px solid currentColor;padding:2px 3px 0;vertical-align:middle}
+.mx{font-size:23px;line-height:1.7;text-align:center;margin:8px 0 2px;font-weight:700}
+.opt .fr{font-size:17px}
+.xrow{display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:700;line-height:1.3}
+.xrow .bx{width:300px}
+.stack{display:flex;flex-direction:column;gap:5px}
+.stack .bx+.bx{border-top:5px solid #10202e}
+.pad{display:flex;gap:5px;justify-content:center;margin-top:9px;flex-wrap:wrap}
+.pad button{font:inherit;font-size:18px;min-width:42px;padding:5px 8px;border-radius:7px;border:2px solid #56708a;background:#fff;color:#123;cursor:pointer}
+.help{font-size:13px;line-height:1.35;color:#566;text-align:center;margin-top:5px}
+@keyframes turn{to{transform:rotate(360deg)}}
+.spin{animation:turn 1.2s ease-in-out}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div id="top"><div class="logo">CODE BREAKERS</div><div class="sub">Chapter 2 · Formulas and equations</div><div class="grow"></div>
+  <div id="score">Points 0</div><button class="tbtn" id="snd" aria-pressed="false">Sound: off</button><button class="tbtn" id="tomap">Vault map</button></div>
+<div class="screen on" id="title"></div>
+<div class="screen" id="map"></div>
+<div class="screen" id="play"><div id="view"></div><div id="road"></div><div id="panel"></div></div>
+<div class="screen" id="report"><div class="box" id="repbox"></div></div>
+<div id="credit">This game was created by Ms Dinh, Bonnyrigg High School, NSW, adapted from Maths in Focus 11 Mathematics Standard (Pathway 2)</div>
+</div></div>
+<script>
+"use strict";
+/* ================= CODE BREAKERS DATA: 11 Standard Chapter 2 Formulas and equations ================= */
+/* x() expression answer: f "mono" (one simplest term, top/bottom boxes) | "terms" (expanded, like terms collected) | "sub" (subject of a formula)
+   tpl() number boxes [i]; mc() multiple choice */
+const x=(tag,q,lhs,ans,show,w,ex)=>Object.assign({k:"x",tag,q,lhs,ans,show,w},ex||{});
+const tpl=(tag,q,t,ans,show,w,ex)=>Object.assign({k:"tpl",tag,q,t,ans,show,w},ex||{});
+const mc=(tag,q,o,a,w,ex)=>Object.assign({k:"mc",tag,q,o,a,w},ex||{});
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const R=s=>`<span class="rt">√<span>${s}</span></span>`;
+const M=s=>`<div class="mx">${s}</div>`;
+const mono=(tag,q,ans,show,w,lhs)=>x(tag,"Simplify."+M(q),lhs||"=",ans,show,w,{f:"mono",frac:1});
+const terms=(tag,verb,q,ans,show,w)=>x(tag,verb+M(q),"=",ans,show,w,{f:"terms"});
+const sub=(tag,q,lhs,ans,show,w,ex)=>x(tag,q,lhs+" =",ans,show,w,Object.assign({f:"sub",v:lhs},ex||{}));
+const SIMP="Simplify.",EXP="Expand.",EXS="Expand and simplify.";
+
+/* ---------- diagrams (758 x 500) ---------- */
+const svg=(b,cap)=>`<svg width="758" height="500" viewBox="0 0 758 500"><rect width="758" height="500" fill="#f4f7fb"/>${cap?`<text x="379" y="62" text-anchor="middle" font-size="24" font-weight="700" fill="#10202e">${cap}</text>`:""}${b}</svg>`;
+const L=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="#2b5da8" stroke-width="5" fill="none"/><circle cx="${a+(c-a)*.12}" cy="${b+(d-b)*.12}" r="7" fill="#e2622a"/>`;
+const TRI=svg([0,1,2].map(i=>{const a=170+i*140;return L(a,320,a+140,320)}).join("")+L(170,320,240,190)+L(240,190,310,320)+L(310,320,380,190)+L(380,190,450,320)+L(450,320,520,190)+L(520,190,590,320)+L(240,190,380,190)+L(380,190,520,190)
+  +[[240,285,1],[310,240,2],[380,285,3],[450,240,4],[520,285,5]].map(p=>`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" font-size="26" font-weight="700">${p[2]}</text>`).join("")
+  +`<text x="379" y="410" text-anchor="middle" font-size="22">The pattern keeps going: m = 2t + 1 matches for t triangles</text>`,"Matchstick triangles");
+const SQ=svg([0,1,2,3,4].map(i=>{const a=154+i*90;return L(a,200,a+90,200)+L(a+90,320,a,320)+L(a+90,200,a+90,320)+`<text x="${a+45}" y="270" text-anchor="middle" font-size="26" font-weight="700">${i+1}</text>`}).join("")+L(154,320,154,200)
+  +`<text x="379" y="410" text-anchor="middle" font-size="22">m = 3s + 1 matches for s squares</text>`,"Matchstick squares");
+const CH=svg([[1,90],[2,270],[3,510]].map(([n,a])=>{let t="";for(let i=0;i<n;i++)t+=`<rect x="${a+i*60}" y="210" width="60" height="60" fill="#aab3da" stroke="#10202e" stroke-width="2"/><text x="${a+30+i*60}" y="249" text-anchor="middle" font-size="22">${i+1}</text>`+[180,300].map(y=>`<circle cx="${a+30+i*60}" cy="${y}" r="19" fill="#dfe3f4" stroke="#10202e" stroke-width="2"/>`).join("");
+  return t+[a-28,a+n*60+28].map(cx=>`<circle cx="${cx}" cy="240" r="19" fill="#dfe3f4" stroke="#10202e" stroke-width="2"/>`).join("")}).join("")
+  +`<text x="379" y="400" text-anchor="middle" font-size="22">Circle = chair, square = table.  c = 2t + 2</text>`,"Square tables joined together");
+const CYL=(r,h,cap)=>svg(`<path d="M270 160V380A110 32 0 0 0 490 380V160" fill="#cfe0f7" stroke="#2b5da8" stroke-width="4"/><ellipse cx="380" cy="160" rx="110" ry="32" fill="#e8f0fc" stroke="#2b5da8" stroke-width="4"/>
+  <path d="M380 160H490" stroke="#10202e" stroke-width="3"/><circle cx="380" cy="160" r="5"/><text x="432" y="151" text-anchor="middle" font-size="21">${r}</text><path d="M530 160V380M520 160H540M520 380H540" stroke="#10202e" stroke-width="3"/><text x="548" y="276" font-size="21">${h}</text>`,cap);
+const ERR=svg(["Line 1:","Line 2:","Line 3:","Line 4:"].map((s,i)=>`<text x="210" y="${158+i*84}" font-size="26" font-weight="700">${s}</text>`).join("")
+  +`<g font-size="28" text-anchor="middle"><text x="380" y="140">c − 4</text><path d="M340 150H420" stroke="#10202e" stroke-width="2.5"/><text x="380" y="180">8</text><text x="485" y="160">+ 2 = 6</text>
+  <text x="380" y="224">c − 4</text><path d="M340 234H420" stroke="#10202e" stroke-width="2.5"/><text x="380" y="264">8</text><text x="470" y="244">= 8</text>
+  <text x="398" y="328">c − 4 = 64</text><text x="430" y="412">c = 68</text></g>`,"Someone tried to crack this lock");
+
+const MX=[
+/* ---- 2.01 Simplifying ---- */
+[terms("Book 2.01 Q1(a)",SIMP,"2x² + 3x + x² + 2x","3x^2+5x","3x² + 5x","2x² + x² = 3x² and 3x + 2x = 5x."),
+ terms("Book 2.01 Q1(b)",SIMP,"2ab + a + 5ab + b","7ab+a+b","7ab + a + b","Only the ab terms are like terms: 2ab + 5ab = 7ab."),
+ terms("Book 2.01 Q1(h)",SIMP,"3de − 6ed + 2d","-3de+2d","−3de + 2d","ed is the same as de, so 3de − 6de = −3de."),
+ terms("Book 2.01 Q1(j)",SIMP,"−5 + 7u − 10 − 3u","4u-15","4u − 15","7u − 3u = 4u and −5 − 10 = −15."),
+ mono("Book 2.01 Q2(a)","4ak × 4am","16a^2km","16a²km","4 × 4 = 16 and a × a = a²."),
+ mono("Book 2.01 Q2(d)","(5x³)²","25x^6","25x⁶","Square the 5 and double the power: 25x⁶."),
+ mono("Book 2.01 Q2(j)","10ab × (−2ab)","-20a^2b^2","−20a²b²","10 × (−2) = −20, a × a = a², b × b = b²."),
+ mono("Book 2.01 Q3(b)",F("14x²y","2xy"),"7x","7x","14 ÷ 2 = 7, x² ÷ x = x and y cancels."),
+ mono("Book 2.01 Q3(g)",F("12g²h","20gh"),"3g/5",F("3g","5"),"12/20 = 3/5, g² ÷ g = g and h cancels."),
+ mono("Book 2.01 Q3(i)",F("15m⁴n","9m²n²"),"5m^2/(3n)",F("5m²","3n"),"15/9 = 5/3, m⁴ ÷ m² = m², n ÷ n² = 1/n."),
+ mc("Book 2.01 Q4","Which is the simplified form?"+M(F("2xy","5")+" × "+F("−3","10y")),["−"+F("3x","25"),"−"+F("3x","25y²"),"−"+F("6x","50"),"−"+F("3","25y")],0,"−6xy ÷ 50y = −3x/25."),
+ mono("Book 2.01 Q5(b)",F("4a","5")+" × "+F("2h","7"),"8ah/35",F("8ah","35"),"Multiply tops and bottoms: 8ah over 35."),
+ mono("Book 2.01 Q5(g)",F("4a","5")+" ÷ "+F("2h","7"),"14a/(5h)",F("14a","5h"),"Flip and multiply: 4a/5 × 7/(2h) = 28a/(10h).")],
+/* ---- 2.02 Expanding ---- */
+[terms("Book 2.02 Q1(a)",EXP,"3(a + 2)","3a+6","3a + 6","Multiply both terms by 3."),
+ terms("Book 2.02 Q1(d)",EXP,"−6(b − 2)","-6b+12","−6b + 12","−6 × −2 = +12."),
+ terms("Book 2.02 Q1(h)",EXP,"2t(3 − 4t)","6t-8t^2","6t − 8t²","2t × 3 = 6t and 2t × (−4t) = −8t²."),
+ mc("Book 2.02 Q2","Expand −3m(2m − 9).",["−6m² − 27m","−m² + 27m","−5m² − 27m","−6m² + 27m"],3,"−3m × 2m = −6m² and −3m × −9 = 27m."),
+ mc("Book 2.02 Q3","Expand 4k − 5(2k − 3).",["6k − 15","−6k + 15","14k + 15","14k − 8"],1,"4k − 10k + 15 = −6k + 15."),
+ terms("Book 2.02 Q4(a)",EXP,"−6n(4 − n)","-24n+6n^2","−24n + 6n²","−6n × 4 = −24n and −6n × −n = 6n²."),
+ terms("Book 2.02 Q4(e)",EXP,"−(x² − 4x + 10)","-x^2+4x-10","−x² + 4x − 10","A minus in front changes every sign."),
+ terms("Book 2.02 Q4(h)",EXP,"de(d² − 2 + e²)","d^3e-2de+de^3","d³e − 2de + de³","Multiply each of the three terms by de."),
+ terms("Book 2.02 Q5(a)",EXS,"5(x + 4) − 2(x + 3)","3x+14","3x + 14","5x + 20 − 2x − 6."),
+ terms("Book 2.02 Q5(b)",EXS,"3(d − 4) − 2(d + 5)","d-22","d − 22","3d − 12 − 2d − 10."),
+ terms("Book 2.02 Q5(e)",EXS,"3(2x − 4) − 5(3x + 4)","-9x-32","−9x − 32","6x − 12 − 15x − 20."),
+ terms("Book 2.02 Q5(h)",EXS,"4w(w − 7) − w(w + 1)","3w^2-29w","3w² − 29w","4w² − 28w − w² − w."),
+ terms("Book 2.02 Q5(m)",EXS,"e(3e + 5) − (2e − e²)","4e^2+3e","4e² + 3e","3e² + 5e − 2e + e²."),
+ mc("Book 2.02 Q6","Expand and simplify 4(2 − 4y) − 3(2 + 5y).",["14 − 31y","2 − 7y","2 − 31y","14 − y"],2,"8 − 16y − 6 − 15y = 2 − 31y.")],
+/* ---- 2.03 Formulas ---- */
+[tpl("Book 2.03 Q1(a), (h)","a = −3, b = 10, c = 6. Evaluate:"+M("(a) b² − a²<br>(h) "+R(F("9b","c + 4"))),"(a) [0]<br>(h) [1]",[91,3],"(a) 91 (h) 3","(a) 100 − 9 = 91. (h) √(90 ÷ 10) = √9 = 3."),
+ tpl("Book 2.03 Q1(b)","a = −3, b = 10, c = 6. Evaluate, as a fraction:"+M(F("b + c","ac")),"[0]",[-8/9],"−8/9","(10 + 6) ÷ (−3 × 6) = 16 ÷ (−18) = −8/9.",{tol:.001}),
+ tpl("Book 2.03 Q4","A cylinder has radius 4.07 cm and height 11.58 cm. Use V = πr²h to find its volume, to 2 decimal places.","V = [0] cm³",[602.63],"602.63 cm³","π × 4.07² × 11.58 = 602.63.",{tol:.005,dg:CYL("4.07 cm","11.58 cm","V = πr²h")}),
+ tpl("Book 2.03 Q5(a), (b)","A kettle's water temperature after t minutes is T = 18t + 28 (°C). Find T after:<br>(a) 4 minutes<br>(b) 1½ minutes","(a) [0] °C<br>(b) [1] °C",[100,55],"(a) 100°C (b) 55°C","18 × 4 + 28 = 100 and 18 × 1.5 + 28 = 55.",{big:"T = 18t + 28"}),
+ tpl("Book 2.03 Q6(b)","US = 0.722A converts Australian dollars to US dollars. Convert $89.50, to the nearest cent.","US $[0]",[64.62],"US$64.62","0.722 × 89.50 = 64.619, so $64.62.",{u:["$"],tol:.005,big:"US = 0.722A"}),
+ tpl("Book 2.03 Q8","The pattern uses m = 2t + 1 matches. How many matches make:","8 triangles: [0]<br>40 triangles: [1]<br>150 triangles: [2]",[17,81,301],"17, 81, 301","2 × 8 + 1, 2 × 40 + 1, 2 × 150 + 1.",{dg:TRI}),
+ tpl("Book 2.03 Q9","A ball's height after t seconds is h = 20t − 4.9t² metres. Find the height after 4 seconds.","h = [0] m",[1.6],"1.6 m","20 × 4 − 4.9 × 16 = 80 − 78.4 = 1.6.",{big:"h = 20t − 4.9t²"}),
+ tpl("Book 2.03 Q11","A swing takes T = 2π√(l/g) seconds to go back and forth. Find T if l = 2.35 and g = 10, to 2 decimal places.","T = [0] s",[3.05],"3.05 s","2π × √0.235 = 3.05.",{tol:.005,big:"l = 2.35, g = 10"}),
+ tpl("Book 2.03 Q12","Use A = P(1 + r)<sup>n</sup> to find what $5600 grows to at 9.4% p.a. for 5 years, to the nearest cent.","A = $[0]",[8775.56],"$8775.56","5600 × 1.094⁵ = 8775.56.",{u:["$"],tol:.005,big:"$5600 at 9.4% p.a."}),
+ tpl("Book 2.03 Q14(b)","B = m/h² gives body mass index. Zoe is 1.7 m tall and has mass 60 kg. Find her BMI to 1 decimal place.","B = [0]",[20.8],"20.8","60 ÷ 1.7² = 20.76, so 20.8.",{tol:.05,big:"m = 60 kg, h = 1.7 m"}),
+ tpl("Book 2.03 Q17","Mia is 2 years old and weighs 11 kg. The adult dose is 900 mg. Find her dose to the nearest mg.<br><small>Fried: age in months/150 × adult dose<br>Young: age/(age + 12) × adult dose<br>Clark: mass in kg/70 × adult dose</small>","Fried [0] mg<br>Young [1] mg<br>Clark [2] mg",[144,129,141],"144 mg, 129 mg, 141 mg","24/150 × 900 = 144, 2/14 × 900 = 128.6, 11/70 × 900 = 141.4.",{big:"adult dose 900 mg"}),
+ tpl("Book 2.03 Q20(b)","Elena is 1½ years old and the adult dose is 1000 mg. Use Fried's rule (age in months/150 × adult dose) to the nearest mg.","[0] mg",[120],"120 mg","18 months: 18/150 × 1000 = 120. (The book's key has a misprint here.)",{big:"Fried's rule"}),
+ tpl("Book 2.03 Q22","Liam's weekly pay is P = 450 + 0.11(V − 900). Find his pay for selling $2310 of phonecards.","$[0]",[605.10],"$605.10","450 + 0.11 × 1410 = 605.10.",{u:["$"],tol:.005,big:"P = 450 + 0.11(V − 900)"})],
+/* ---- 2.04 Solving equations ---- */
+[tpl("Book 2.04 Q1(a)","Solve."+M("3d + 2 = 20"),"d = [0]",[6],"d = 6","3d = 18."),
+ tpl("Book 2.04 Q1(b)","Solve."+M("2p − 3 = 2"),"p = [0]",[2.5],"p = 2½","2p = 5."),
+ tpl("Book 2.04 Q1(e)","Solve. Give a fraction."+M("12b + 8 = 4"),"b = [0]",[-1/3],"b = −1/3","12b = −4.",{tol:.001}),
+ tpl("Book 2.04 Q1(f)","Solve."+M("3 − 2a = −6"),"a = [0]",[4.5],"a = 4½","−2a = −9."),
+ tpl("Book 2.04 Q1(g)","Solve."+M("3m = m − 10"),"m = [0]",[-5],"m = −5","2m = −10."),
+ tpl("Book 2.04 Q1(h)","Solve."+M(F("3h","4")+" = 9"),"h = [0]",[12],"h = 12","3h = 36."),
+ tpl("Book 2.04 Q1(j)","Solve."+M("−"+F("2x","5")+" = 8"),"x = [0]",[-20],"x = −20","−2x = 40."),
+ tpl("Book 2.04 Q1(k)","Solve."+M(F("y + 2","−3")+" = 1"),"y = [0]",[-5],"y = −5","y + 2 = −3."),
+ tpl("Book 2.04 Q3(a)","Solve."+M("5k − 13 = 3k + 9"),"k = [0]",[11],"k = 11","2k = 22."),
+ tpl("Book 2.04 Q3(b)","Solve."+M("8e = 2(e − 6)"),"e = [0]",[-2],"e = −2","8e = 2e − 12, so 6e = −12."),
+ tpl("Book 2.04 Q3(g)","Solve."+M(F("4n + 7","9")+" = 2"),"n = [0]",[2.75],"n = 2¾","4n + 7 = 18, so 4n = 11."),
+ tpl("Book 2.04 Q3(l)","Solve."+M("6(2 − 3q) = −24"),"q = [0]",[2],"q = 2","2 − 3q = −4, so −3q = −6."),
+ mc("Book 2.04 Q4","In which line was an error made?",["Line 2","Line 3","Line 4"],0,"Subtract 2 from both sides: (c − 4)/8 = 4, not 8.",{dg:ERR}),
+ mc("Book 2.04 Q5","Solve."+M(F("2k + 3","5")+" + k = 7"),["k = 4"+F("4","7"),"k = 10"+F("2","3"),"k = "+F("4","5"),"k = "+F("3","4")],0,"2k + 3 + 5k = 35, so 7k = 32.")],
+/* ---- 2.05 Formulas and equations ---- */
+[tpl("Book 2.05 Q1","m = 3s + 1.<br>(a) Matches for 10 squares?<br>(b) Squares made from 55 matches?","(a) [0] matches<br>(b) [1] squares",[31,18],"(a) 31 (b) 18","(a) 3 × 10 + 1 = 31. (b) 3s = 54.",{dg:SQ}),
+ tpl("Book 2.05 Q2","A triangle has area 90 cm² and height 15 cm. Use A = ½bh to find the base b.","b = [0] cm",[12],"12 cm","90 = 7.5b, so b = 12.",{big:"A = ½bh"}),
+ tpl("Book 2.05 Q3(b)","Speed s = d/t. A cyclist rides 250 m at 4.2 m/s. Find the time to the nearest second.","t = [0] s",[60],"60 s","4.2 = 250/t, so t = 250 ÷ 4.2 = 59.5.",{big:"s = d ÷ t"}),
+ tpl("Book 2.05 Q4","A trapezium has area A = (h/2)(a + b). A = 22.5 m², h = 5 m and b = 7 m. Find a.","a = [0] m",[2],"2 m","22.5 = 2.5(a + 7), so a + 7 = 9.",{big:"A = 22.5, h = 5, b = 7"}),
+ tpl("Book 2.05 Q5","Three numbers have mean 17. Two of them are 10 and 20. Find the third, using M = (x + y + z)/3.","z = [0]",[21],"21","51 = 30 + z.",{big:"10, 20, ? have mean 17"}),
+ tpl("Book 2.05 Q7","What principal grows to $6000 in 3 years at 11% p.a.? Use A = P(1 + r)<sup>n</sup>, to the nearest cent.","P = $[0]",[4387.15],"$4387.15","P = 6000 ÷ 1.11³.",{u:["$"],tol:.005,big:"A = $6000, n = 3"}),
+ tpl("Book 2.05 Q10(b)","How many square tables are needed to seat:","24 chairs: [0] tables<br>40 chairs: [1] tables",[11,19],"11 and 19","2t + 2 = 24 gives t = 11; 2t + 2 = 40 gives t = 19.",{dg:CH}),
+ tpl("Book 2.05 Q11","Rhianna's pay is P = 540 + 0.12(V − 2000). Her pay was $852. Find the value V of cosmetics sold.","V = $[0]",[4600],"$4600","312 = 0.12(V − 2000), so V − 2000 = 2600.",{u:["$"],big:"P = $852"}),
+ tpl("Book 2.05 Q15","Kirstie charges C = 18 + 14(h − 1) dollars. She earned $46. How many hours did she work?","h = [0] hours",[3],"3 hours","28 = 14(h − 1).",{big:"C = 18 + 14(h − 1)"}),
+ tpl("Book 2.05 Q16(b)","A lift passes floor F = 32 − 2t after t seconds. After how many seconds does it pass:","the 18th floor: [0] s<br>the 8th floor: [1] s",[7,12],"7 s and 12 s","18 = 32 − 2t gives 7; 8 = 32 − 2t gives 12.",{big:"F = 32 − 2t"}),
+ tpl("Book 2.05 Q20","3 added to N, then times 5, equals N subtracted from 33. Write the equation and solve it.","N = [0]",[3],"N = 3","5(N + 3) = 33 − N, so 6N = 18.",{big:"A number code: N"}),
+ mc("Book 2.05 Q22","4 more than a number p, halved, is 5 more than 3 times p. Which equation says this?",[F("p","2")+" + 4 = 3p + 5",F("p + 4","2")+" + 5 = 3p",F("p + 4","2")+" = 5p + 3",F("p + 4","2")+" = 3p + 5"],3,"Add 4 first, then halve the whole thing."),
+ tpl("Book 2.05 Q24","A rectangle's length is 3w and its width is w. Its perimeter is 84 cm more than 5w. Find w, then the area.","w = [0] cm<br>area = [1] cm²",[28,2352],"w = 28 cm, area 2352 cm²","8w = 5w + 84 gives w = 28; area = 84 × 28.",{big:"length 3w, width w"})],
+/* ---- 2.06 Changing the subject ---- */
+[sub("Book 2.06 Q1(a)","Make x the subject."+M("y = 2x + 4"),"x","(y-4)/2",F("y − 4","2"),"Subtract 4, then divide by 2.",{frac:1}),
+ sub("Book 2.06 Q1(c)","Make x the subject."+M("d = "+F("x + 1","3")),"x","3d-1","3d − 1","Multiply by 3, then subtract 1."),
+ sub("Book 2.06 Q1(i)","Make x the subject."+M("z = 12 − ax"),"x","(12-z)/a",F("12 − z","a"),"ax = 12 − z, then divide by a.",{frac:1}),
+ sub("Book 2.06 Q2(b)","Make t the subject."+M("S = "+F("d","t")),"t","d/S",F("d","S"),"St = d, then divide by S.",{frac:1}),
+ mc("Book 2.06 Q3","Make y the subject."+M("A = "+F("4y + m","3")),["y = "+F("A − m","4"),"y = "+F("3A","4")+" − 3m","y = "+F("3A","4")+" − m","y = "+F("3A − m","4")],3,"3A = 4y + m, so 4y = 3A − m."),
+ sub("Book 2.06 Q5(b)","The angle sum of an n-sided shape is A = 180(n − 2). Make n the subject.","n","A/180+2",F("A","180")+" + 2","Divide by 180, then add 2.",{big:"A = 180(n − 2)"}),
+ sub("Book 2.06 Q7(b)","Make b the subject."+M("A = "+F("h","2")+" (a + b)"),"b","2A/h-a",F("2A","h")+" − a","2A/h = a + b."),
+ sub("Book 2.06 Q8(c)","Make s the subject."+M("v² = u² + 2as"),"s","(v^2-u^2)/(2a)",F("v² − u²","2a"),"Subtract u², then divide by 2a.",{frac:1}),
+ sub("Book 2.06 Q8(a)","Make r the subject. Give both solutions of the formula."+M("A = πr²"),"r","±sqrt(A/pi)","±"+R(F("A","π")),"Divide by π, then take ± the square root. (A radius itself is the positive one.)",{rng:{A:[2,9]}}),
+ sub("Book 2.06 Q8(l)","Make Q the subject."+M("e = ir + "+F("Q","C")),"Q","C(e-ir)","C(e − ir)","Subtract ir, then multiply by C."),
+ sub("Book 2.06 Q14","Make m the subject."+M("y = 3m² + d"),"m","±sqrt((y-d)/3)","±"+R(F("y − d","3")),"3m² = y − d, and m can be positive or negative.",{rng:{y:[6,12],d:[1,5]}}),
+ tpl("Book 2.06 Q9","B = m/h². Make h the subject, then find the height of a person with BMI 25 and mass 85 kg, to the nearest centimetre.","h = [0] cm",[184],"184 cm","h = √(m/B) = √(85/25) = 1.844 m.",{big:"B = 25, m = 85 kg"}),
+ sub("Book 2.06 Q11","Make F the subject."+M("C = "+F("5","9")+" (F − 32)"),"F","9C/5+32",F("9C","5")+" + 32","Multiply by 9/5, then add 32."),
+ sub("Book 2.06 Q16(a)","The cables of a bridge follow h = 15 + 0.008d², where d is the distance from the centre. Make d the subject.","d","sqrt((h-15)/0.008)",R(F("h − 15","0.008")),"Subtract 15, divide by 0.008, take the root (d is a distance).",{rng:{h:[20,50]},big:"h = 15 + 0.008d²"})],
+/* ---- boss ---- */
+[mono("Book 2.01 Q6(d)",F("−32f³g²","4f²g"),"-8fg","−8fg","−32 ÷ 4 = −8, f³ ÷ f² = f, g² ÷ g = g."),
+ terms("Book 2.01 Q1(c)",SIMP,"10 − 4m² + 6m² − 5","2m^2+5","2m² + 5","−4m² + 6m² = 2m² and 10 − 5 = 5."),
+ terms("Book 2.02 Q5(k)",EXS,"x(2v + 4) − x(v + 1)","vx+3x","vx + 3x","2vx + 4x − vx − x."),
+ terms("Book 2.02 Q5(o)",EXS,"p(p − q) − q(q − p)","p^2-q^2","p² − q²","p² − pq − q² + pq."),
+ tpl("Book 2.03 Q1(l)","a = −3 and b = 10. Evaluate (a − b)².","[0]",[169],"169","(−13)² = 169.",{big:"(a − b)²"}),
+ tpl("Book 2.03 Q10","The volume of a sphere is V = (4/3)πr³. Find V for r = 14.5 cm, to 1 decimal place.","V = [0] cm³",[12770.1],"12 770.1 cm³","4/3 × π × 14.5³.",{tol:.06,big:"V = (4/3)πr³"}),
+ tpl("Book 2.03 Q19(b)","Cowling's rule: child dose = (age at next birthday)/24 × adult dose. The adult dose is 100 mg. Find Patrick's dose (aged 6), to 1 decimal place.","[0] mg",[29.2],"29.2 mg","7/24 × 100 = 29.17.",{tol:.05,big:"Cowling's rule"}),
+ tpl("Book 2.04 Q3(e)","Solve."+M(F("w","5")+" − 8 = 6"),"w = [0]",[70],"w = 70","w/5 = 14."),
+ tpl("Book 2.04 Q3(j)","Solve."+M(F("5z + 8","6")+" = −3"),"z = [0]",[-5.2],"z = −5.2","5z + 8 = −18."),
+ mc("Book 2.05 Q12","S = 2lw + 2lh + 2wh. A rectangular prism has l = 4 cm, w = 2 cm and S = 58 cm². What is its height?",["3.5 cm","4"+F("1","6")+" cm","5.5 cm","7.25 cm"],0,"58 = 16 + 12h, so h = 3.5.",{big:"S = 2lw + 2lh + 2wh"}),
+ sub("Book 2.06 Q8(f)","Make v the subject. Give both solutions of the formula."+M("K = "+F("1","2")+" mv²"),"v","±sqrt(2K/m)","±"+R(F("2K","m")),"v² = 2K/m, then ± the square root."),
+ tpl("Book 2.06 Q10","A cone has V = (1/3)πr²h, so h = 3V/(πr²). Find h to the nearest cm if V = 3539.53 cm³ and r = 13 cm.","h = [0] cm",[20],"20 cm","3 × 3539.53 ÷ (π × 169) = 20.",{big:"h = 3V ÷ (πr²)"}),
+ tpl("Book 2.06 Q15(b)","A dropped stone has height h = 100 − 4.9t². At what time, to 1 decimal place, is it at:","80 m: [0] s<br>10 m: [1] s",[2.0,4.3],"2.0 s and 4.3 s","t = √((100 − h)/4.9).",{tol:.05,big:"h = 100 − 4.9t²"})]];
+
+const LEVELS=[
+ {sec:"2.01",nm:"Signal Room",ds:"Simplifying algebraic expressions",c:"#e2622a"},
+ {sec:"2.02",nm:"Unpacking Bay",ds:"Expanding algebraic expressions",c:"#2e9e57"},
+ {sec:"2.03",nm:"Formula Lab",ds:"Substituting into formulas",c:"#c9921c"},
+ {sec:"2.04",nm:"Lock Room",ds:"Solving equations",c:"#2b7bd6"},
+ {sec:"2.05",nm:"Evidence Office",ds:"Formulas and equations",c:"#8a4fbf"},
+ {sec:"2.06",nm:"Mirror Vault",ds:"Changing the subject of a formula",c:"#d6336c"},
+ {sec:"2.01–2.06",nm:"The Master Vault",ds:"Boss round: the whole chapter",c:"#b98a1b"}];
+const BOSS=6,SPARES=4;
+const MAXES=MX.map(l=>l.length*100);
+const $=id=>document.getElementById(id);
+const S={lv:LEVELS.map(()=>({score:0,res:{}})),sound:false};
+const KEYNAME="codebreakers_std11_ch2";
+function fixLv(a){return LEVELS.map((_,i)=>a&&a[i]&&typeof a[i].score==="number"?a[i]:{score:0,res:{}})}
+function save(){try{localStorage.setItem(KEYNAME,JSON.stringify(S.lv))}catch(e){}}
+function load(){try{S.lv=fixLv(JSON.parse(localStorage.getItem(KEYNAME)||"null"))}catch(e){}}
+const total=()=>S.lv.reduce((s,l)=>s+l.score,0);
+function updScore(){$("score").textContent="Points "+total()}
+
+/* ================= checking ================= */
+function parseAns(raw,unit){
+  let s=String(raw).trim().toLowerCase().replace(/[−–]/g,"-").replace(/\u00a0/g," ");
+  const dollar=/\$/.test(s);
+  s=s.replace(/^(au|us|a)?\s*\$\s*/,"").replace(/^-\$/,"-");
+  let m=s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)\s*[a-z\/ ]*$/);
+  if(m&&+m[3])return +m[1]+m[2]/m[3];
+  s=s.replace(/[\s,]+/g,"");
+  const cents=/\d(c|cents?)(\/[a-z0-9]+)?$/.test(s);
+  s=s.replace(/(?:[a-z°%²³\/]+(?:100(?:km|g|ml))?[²]?)$/,"");
+  let v=NaN;
+  if(/^-?(\d+(\.\d*)?|\.\d+)$/.test(s))v=parseFloat(s);
+  else if((m=s.match(/^(-?\d*\.?\d+)\/(\d*\.?\d+)$/))&&+m[2])v=m[1]/m[2];
+  else if(/^-?\d*\.?\d+e-?\d+$/.test(s))v=parseFloat(s);
+  if(unit==="$"&&cents&&!dollar)v/=100;
+  if(unit==="c"&&dollar)v*=100;
+  return v}
+function checkTpl(it,vals){
+  if(vals.some(v=>v===""))return{state:"blank"};
+  const v=vals.map((x,i)=>parseAns(x,it.u&&it.u[i]));
+  if(v.some(Number.isNaN))return{state:"bad"};
+  const near=(a,b,t)=>Math.abs(a-b)<=t+1e-9*(1+Math.abs(b));
+  return{state:it.ans.every((a,i)=>near(v[i],a,it.tol||0))?"ok":"wrong"}}
+
+/* ---------- algebra: typed expressions are compared by value at many points ---------- */
+const SUPS={"⁰":0,"¹":1,"²":2,"³":3,"⁴":4,"⁵":5,"⁶":6,"⁷":7,"⁸":8,"⁹":9};
+function clean(raw){return String(raw).trim().replace(/[−–]/g,"-").replace(/[×·*]/g,"*").replace(/÷/g,"/").replace(/[⁰¹²³⁴-⁹]+/g,m=>"^"+[...m].map(c=>SUPS[c]).join(""))
+  .replace(/sqrt|root/gi,"√").replace(/pi/gi,"π").replace(/(^|=)\s*\+\s*\/?\s*-/,"$1±")}
+function tokens(s){const out=[];let i=0;while(i<s.length){const c=s[i];let m;
+  if(/\s/.test(c)){i++;continue}
+  const prev=out.length?out[out.length-1].t:"";
+  if(prev!=="^"&&(m=s.slice(i).match(/^(\d+)\/(\d+)/))&&+m[2]){out.push({t:"n",v:m[1]/m[2],nu:+m[1],de:+m[2]});i+=m[0].length}
+  else if((m=s.slice(i).match(/^(\d+(\.\d*)?|\.\d+)/))){out.push({t:"n",v:+m[0],nu:+m[0],de:1});i+=m[0].length}
+  else if(/[a-zA-Z]/.test(c)){out.push({t:"v",v:c});i++}
+  else if("+-*/^()√π".includes(c)){out.push({t:c});i++}
+  else return null}
+  return out}
+/* grammar: sum > quotient > implicit/explicit product > signed power > atom */
+function parseX(str){const T=tokens(str);if(!T||!T.length)return null;let p=0;const peek=()=>T[p]?T[p].t:"";const starts=t=>t==="n"||t==="v"||t==="π"||t==="√"||t==="(";
+  const sum=()=>{let a=quot();while(a&&(peek()==="+"||peek()==="-")){const op=T[p++].t,b=quot();a=b&&{t:op,a,b}}return a};
+  const quot=()=>{let a=prod();while(a&&peek()==="/"){p++;const b=prod();a=b&&{t:"/",a,b}}return a};
+  const prod=()=>{let a=unary();while(a&&(peek()==="*"||starts(peek()))){if(peek()==="*")p++;const b=unary();a=b&&{t:"*",a,b}}return a};
+  const unary=()=>{if(peek()==="-"){p++;const a=unary();return a&&{t:"neg",a}}if(peek()==="+"){p++;return unary()}return pow()};
+  const pow=()=>{let a=atom();if(a&&peek()==="^"){p++;const b=unary();a=b&&{t:"^",a,b}}return a};
+  const atom=()=>{const k=T[p];if(!k)return null;p++;
+    if(k.t==="n"||k.t==="v")return k;if(k.t==="π")return{t:"pi"};
+    if(k.t==="√"){const a=pow();return a&&{t:"sqrt",a}}
+    if(k.t==="("){const a=sum();if(!a||peek()!==")")return null;p++;return a}
+    return null};
+  const r=sum();return p===T.length?r:null}
+function ev(n,v){switch(n.t){case"n":return n.v;case"v":return n.v in v?v[n.v]:NaN;case"pi":return Math.PI;case"neg":return-ev(n.a,v);case"sqrt":return Math.sqrt(ev(n.a,v));
+  case"+":return ev(n.a,v)+ev(n.b,v);case"-":return ev(n.a,v)-ev(n.b,v);case"*":return ev(n.a,v)*ev(n.b,v);case"/":return ev(n.a,v)/ev(n.b,v);case"^":return Math.pow(ev(n.a,v),ev(n.b,v))}}
+function vars(n,set){if(!n)return set;if(n.t==="v")set.add(n.v);else{if(n.a&&typeof n.a==="object")vars(n.a,set);if(n.b)vars(n.b,set)}return set}
+function same(a,b,rng){const names=[...new Set([...vars(a,new Set()),...vars(b,new Set())])];let seed=7,good=0;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let k=0;k<80&&good<8;k++){const v={};names.forEach(n=>{const r=rng&&rng[n]||[1.2,4.8];v[n]=r[0]+rnd()*(r[1]-r[0])});
+    const x=ev(a,v),y=ev(b,v);if(!isFinite(y))continue;if(!isFinite(x)||Math.abs(x-y)>1e-7*(1+Math.abs(y)))return false;good++}
+  return good>=4}
+/* one term in simplest form: a letter once, one number above and below, no common factor */
+function monoInfo(n,side,o){if(!o)o={num:[],den:[],let:{},ok:true};
+  if(n.t==="n"){if(n.de>1){(side>0?o.num:o.den).push(n.nu);(side>0?o.den:o.num).push(n.de)}else(side>0?o.num:o.den).push(n.v)}
+  else if(n.t==="v")o.let[n.v]=(o.let[n.v]||0)+1;
+  else if(n.t==="neg")monoInfo(n.a,side,o);
+  else if(n.t==="*"){monoInfo(n.a,side,o);monoInfo(n.b,side,o)}
+  else if(n.t==="/"){monoInfo(n.a,side,o);monoInfo(n.b,-side,o)}
+  else if(n.t==="^"&&n.a.t==="v"&&n.b.t==="n")o.let[n.a.v]=(o.let[n.a.v]||0)+1;
+  else o.ok=false;
+  return o}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function simplest(o){if(!o.ok||Object.values(o.let).some(c=>c>1)||o.num.length>1||o.den.length>1)return false;
+  if(o.den.length){const d=o.den[0],n=o.num.length?o.num[0]:1;if(d===1)return false;if(Number.isInteger(d)&&Number.isInteger(n)&&gcd(n,d)>1)return false;if(!Number.isInteger(d)||!Number.isInteger(n))return false}
+  return true}
+const splitTerms=(n,out)=>{if(n.t==="+"||n.t==="-"){splitTerms(n.a,out);splitTerms(n.b,out)}else out.push(n);return out};
+function checkX(it,vals){
+  let top=clean(vals[0]||""),bot=clean(vals[1]||"");
+  if(top==="")return{state:"blank"};
+  top=top.replace(/^[a-zA-Z]\s*=\s*/,"");
+  let pm=false;if(top.startsWith("±")){pm=true;top=top.slice(1)}
+  const a=parseX(top),b=bot===""?null:parseX(bot);
+  if(!a||(bot!==""&&!b))return{state:"bad"};
+  const whole=b?{t:"/",a,b}:a,want=clean(it.ans),wpm=want.startsWith("±"),w=parseX(wpm?want.slice(1):want);
+  if(it.f==="sub"&&vars(whole,new Set()).has(it.v))return{state:"form",msg:"The new subject "+it.v+" must not appear on the right side."};
+  const eq=same(whole,w,it.rng);
+  if(!eq)return{state:"wrong"};
+  if(pm!==wpm)return wpm?{state:"form",msg:"Nearly. Here the letter can be positive or negative: what goes in front of the root?"}:{state:"wrong"};
+  if(it.f==="mono"){if(/[()]/.test(top+bot)||!simplest(monoInfo(whole,1)))return{state:"form",msg:"Right value, but not fully simplified. Write it as one term with numbers and letters cancelled."}}
+  if(it.f==="terms"){const list=splitTerms(whole,[]),seen=new Set();
+    const ok=!/[()]/.test(top+bot)&&list.every(t=>{const o=monoInfo(t,1),key=JSON.stringify(Object.keys(o.let).sort().map(k=>k))+JSON.stringify(powers(t,{}));if(!simplest(o)||seen.has(key))return false;seen.add(key);return true});
+    if(!ok)return{state:"form",msg:"Right value, but remove every bracket and collect all like terms."}}
+  return{state:"ok"}}
+function powers(n,o){if(n.t==="v")o[n.v]=(o[n.v]||0)+1;else if(n.t==="^"&&n.a.t==="v")o[n.a.v]=(o[n.a.v]||0)+n.b.v;else{if(n.a&&typeof n.a==="object")powers(n.a,o);if(n.b)powers(n.b,o)}
+  return Object.fromEntries(Object.entries(o).sort())}
+
+/* ================= sound ================= */
+let AC=null;
+function tone(f,d,type,when){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const SFX={click:()=>tone(620,.06,"triangle"),good:()=>{tone(392,.15,"square");tone(392,.25,"square",.18)},bad:()=>tone(150,.35,"sawtooth"),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",i*.12))};
+
+/* ================= art ================= */
+function wheel(cx,cy,r){return `<g transform="translate(${cx},${cy})"><g class="dial">${[0,60,120].map(a=>`<path transform="rotate(${a})" d="M${-r} 0H${r}" stroke="#cfd9e3" stroke-width="${r*.11}" stroke-linecap="round"/>`).join("")}
+  ${[0,60,120,180,240,300].map(a=>`<circle cx="${(r*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(r*Math.sin(a*Math.PI/180)).toFixed(1)}" r="${r*.12}" fill="#f2c14e"/>`).join("")}<circle r="${r*.28}" fill="#8b9bac" stroke="#10202e" stroke-width="3"/></g></g>`}
+function door(cx,cy,r,open){let o=`<circle cx="${cx}" cy="${cy}" r="${r+26}" fill="#48586a" stroke="#10202e" stroke-width="5"/>`;
+  for(let i=0;i<16;i++){const a=i*Math.PI/8;o+=`<circle cx="${(cx+(r+13)*Math.cos(a)).toFixed(1)}" cy="${(cy+(r+13)*Math.sin(a)).toFixed(1)}" r="6" fill="#aab8c6"/>`}
+  if(open){o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#141b24"/>`;
+    for(let row=0;row<4;row++)for(let i=0;i<4-row;i++)o+=`<path d="M${cx-r*.62+i*r*.32+row*r*.16} ${cy+r*.55-row*r*.2}h${r*.29}l${-r*.05} ${-r*.17}h${-r*.19}z" fill="#f2c14e" stroke="#8a6414" stroke-width="2"/>`;
+    o+=`<ellipse cx="${cx+r+30}" cy="${cy}" rx="${r*.22}" ry="${r}" fill="#8b9bac" stroke="#10202e" stroke-width="5"/>`}
+  else o+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#76879a" stroke="#10202e" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="${r*.78}" fill="none" stroke="#9fb0c2" stroke-width="5"/>`+wheel(cx,cy,r*.55);
+  return o}
+function wall(w,h){let t=`<rect width="${w}" height="${h}" fill="#1b2a3a"/>`;for(let y=0;y<h;y+=62)for(let x=(y/62%2)*-60;x<w;x+=120)t+=`<rect x="${x+2}" y="${y+2}" width="116" height="58" rx="5" fill="#223448"/>`;return t}
+const code=(L,i)=>(L*7+i*i*3+i*5+4)%10;
+function lockBar(L,res,N){const w=Math.min(46,690/N),x0=(758-N*w)/2;let o=`<svg id="rsvg" width="758" height="170" viewBox="0 0 758 170">${wall(758,170)}`;
+  for(let i=0;i<N;i++){const s=res[i],x=x0+i*w;o+=`<rect x="${x+3}" y="62" width="${w-6}" height="66" rx="7" fill="${s===1?"#f2c14e":s===0?"#a8412c":"#0d141c"}" stroke="#9fb0c2" stroke-width="2"/><text x="${x+w/2}" y="106" text-anchor="middle" font-size="30" font-weight="700" fill="${s===1?"#10202e":"#fff"}">${s===1?code(L,i):s===0?"×":"?"}</text><circle cx="${x+w/2}" cy="146" r="5" fill="${s===1?"#4ee08a":s===0?"#ff6b4a":"#48586a"}"/>`}
+  $("road").innerHTML=o+`<rect x="10" y="10" width="738" height="34" rx="8" fill="#0d141cdd"/><text x="22" y="33" font-size="16" fill="#fff" font-weight="700" id="odo"></text></svg>`}
+function viewScene(it){const v=$("view");
+  if(it.dg)v.innerHTML=it.dg;else billboard(it.big||"",false)}
+function billboard(text,open){const title=text||"LOCKED";const fs=Math.min(38,Math.floor(1050/title.length));
+  $("view").innerHTML=`<svg width="758" height="500" viewBox="0 0 758 500">${wall(758,500)}
+  <rect x="69" y="18" width="620" height="78" rx="12" fill="#07130f" stroke="#4ee08a" stroke-width="3"/><text x="379" y="${57+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#4ee08a">${title}</text>
+  ${door(379,305,158,open)}</svg>`}
+
+/* ================= screens ================= */
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("on",s.id===id)}
+function showTitle(){show("title");$("title").innerHTML=`<svg width="1280" height="716" viewBox="0 0 1280 716">${wall(1280,716)}${door(150,560,100,false)}${door(1130,560,100,true)}</svg>
+  <div class="box"><h1>CODE BREAKERS</h1><h2>Year 11 Mathematics Standard · Chapter 2 Formulas and equations</h2>
+  <p>Seven vaults are sealed with algebra. Simplify, expand, substitute, solve and rearrange to find each digit of the code. Crack every lock to open the Master Vault.</p>
+  <button class="big" id="start">Start cracking</button></div>`;
+  $("start").onclick=()=>{SFX.click();showMap()}}
+const stars=i=>{const s=S.lv[i].score;return s>=.9*MAXES[i]?3:s>=.6*MAXES[i]?2:s>0?1:0};
+const starT=n=>"★".repeat(n)+"☆".repeat(3-n);
+const ICON=[
+ '<path d="M8 38a20 20 0 0 1 34 0M15 30a14 14 0 0 1 20 0"/><circle cx="25" cy="38" r="3"/><path d="M25 36V10"/>',
+ '<path d="M8 16l17-9 17 9v19l-17 9-17-9zM8 16l17 9 17-9M25 25v19"/>',
+ '<path d="M19 5h12M21 5v13L9 40a3 3 0 0 0 3 4h26a3 3 0 0 0 3-4L29 18V5M15 31h20"/>',
+ '<path d="M12 22h26v21H12zM17 22v-7a8 8 0 0 1 16 0v7M25 30v6"/>',
+ '<circle cx="21" cy="20" r="13"/><path d="M31 30l12 13M15 17h12M15 23h12"/>',
+ '<path d="M8 16h32l-8-8M42 32H10l8 8"/>',
+ '<circle cx="25" cy="24" r="19"/><circle cx="25" cy="24" r="6"/><path d="M25 5v13M25 30v13M6 24h13M31 24h13"/>'];
+function showMap(){show("map");const Mp=$("map");
+  Mp.innerHTML=`<svg width="1280" height="716" viewBox="0 0 1280 716">${wall(1280,716)}<path d="M170 227H1052V500H318" fill="none" stroke="#f2c14e" stroke-width="6" stroke-dasharray="16 12"/></svg>
+  <h3>The vault map</h3><div class="hint">Seven vaults: one for each section, then the Master Vault. Stars show how cleanly you cracked each one.</div>`;
+  LEVELS.forEach((l,i)=>{const row=i<4?0:1,col=row?i-4:i,b=document.createElement("button");b.className="card";b.style.cssText=`left:${(row?183:36)+col*312}px;top:${row?383:110}px;--c:${l.c}`;
+    b.innerHTML=`<div class="sc">${l.sec}</div><div class="nm">${l.nm}</div><svg width="52" height="48" viewBox="0 0 52 48" fill="none" stroke="${l.c}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${ICON[i]}</svg><div class="ds">${l.ds}</div><div class="st">${starT(stars(i))}</div>`;
+    b.onclick=()=>{SFX.click();startLevel(i)};Mp.appendChild(b)});
+  const r=document.createElement("button");r.className="btn alt";r.id="torep";r.textContent="Case file";r.onclick=()=>{SFX.click();showReport()};Mp.appendChild(r)}
+
+/* ================= play ================= */
+let CUR=null,RUN=null;
+function startLevel(L){show("play");RUN={L,score:0,right:0,spares:SPARES,marks:[]};ask(0)}
+function odo(){const o=$("odo");if(!o)return;const{L}=RUN,N=MX[L].length;
+  o.textContent=`${LEVELS[L].nm}: ${RUN.right} of ${N} digits cracked`+(L===BOSS?`  ·  alarms left before lock-down: ${RUN.spares}`:"")}
+const renderT=t=>t.replace(/\[(\d+)\]/g,(_,i)=>`<input class="bx" data-i="${i}" aria-label="answer ${+i+1}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
+const inp=(i,ph,lab)=>`<input class="bx" data-i="${i}" placeholder="${ph}" aria-label="${lab}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
+function answerArea(it){if(it.k==="tpl")return `<div class="tpl">${renderT(it.t)}</div>`;if(it.k==="mc")return `<div id="opts"></div>`;
+  return `<div class="tpl"><div class="xrow"><span>${it.lhs==="="?"=":it.lhs}</span>${it.frac?`<div class="stack">${inp(0,"top","top of the fraction")}${inp(1,"bottom (empty if none)","bottom of the fraction")}</div>`:inp(0,"type here","answer")}</div>
+  <div class="pad">${[["x²","^2"],["xⁿ","^"],["√","√("],["(","("],[")",")"],["π","π"],["±","±"],["/","/"]].map(k=>`<button type="button" data-ins="${k[1]}">${k[0]}</button>`).join("")}</div>
+  <div class="help">Powers: x^2 or the x² key. Times is understood: 3ab. Capital and small letters matter.</div></div>`}
+let lastBox=null;
+function ask(i){const L=RUN.L,list=MX[L],it=list[i],N=list.length,P=$("panel");
+  CUR={it,i,L,done:false,tries:0};viewScene(it);lockBar(L,RUN.marks,N);odo();
+  P.innerHTML=`<h4>${LEVELS[L].nm} · lock ${i+1} of ${N}</h4><span class="tag">${it.tag}</span><div class="q">${it.q}</div>
+   ${answerArea(it)}<div class="row">${it.k!=="mc"?'<button class="btn" id="chk">Check</button>':""}<button class="btn alt" id="nxt" style="display:none">Next</button></div><div class="fb" id="fbk" aria-live="polite"></div>`;
+  P.scrollTop=0;
+  if(it.k==="mc")it.o.forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=o;$("opts").appendChild(b);
+    b.onclick=()=>{if(CUR.done)return;const ok=j===it.a;b.classList.add(ok?"right":"wrong");$("opts").children[it.a].classList.add("right");finish(ok?100:0,ok?"first":"missed")}});
+  else{$("chk").onclick=check;const boxes=P.querySelectorAll("input");lastBox=boxes[0];boxes.forEach(e=>e.onfocus=()=>lastBox=e);
+    P.querySelectorAll(".pad button").forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{const e=lastBox;if(!e||e.disabled)return;const s=b.dataset.ins,a=e.selectionStart,z=e.selectionEnd;e.value=e.value.slice(0,a)+s+e.value.slice(z);e.focus();e.setSelectionRange(a+s.length,a+s.length)}});
+    boxes[0].focus()}}
+function fb(kind,html){const f=$("fbk");f.className="fb on "+kind;f.innerHTML=html;try{f.scrollIntoView({block:"nearest"})}catch(e){}}
+const byI=(a,b)=>a.dataset.i-b.dataset.i;
+function check(){if(CUR.done)return;const it=CUR.it,P=$("panel");
+  const vals=[...P.querySelectorAll(".bx")].sort(byI).map(e=>e.value.trim());
+  const r=it.k==="x"?checkX(it,vals):checkTpl(it,vals);
+  if(r.state==="blank")return fb("info",it.k==="x"?"Type your answer first.":"Fill in every box first.");
+  if(r.state==="bad")return fb("info",it.k==="x"?"I cannot read that. Check brackets and symbols, for example 3x^2 + 5x or √(A/π).":"Type numbers such as 12, 4.5, -3/4 or $1 250.");
+  if(r.state==="form")return fb("info",r.msg);
+  CUR.tries++;
+  if(r.state==="ok")return finish(CUR.tries===1?100:50,CUR.tries===1?"first":"later");
+  if(CUR.tries<(CUR.L===BOSS?1:2)){SFX.bad();return fb("bad","<b>Wrong code.</b> Check your working and try once more.")}
+  finish(0,"missed")}
+function finish(pts,st){CUR.done=true;const{it,i,L}=CUR,N=MX[L].length,P=$("panel");
+  P.querySelectorAll("input,.opt,.pad button").forEach(e=>e.disabled=true);if($("chk"))$("chk").style.display="none";
+  RUN.score+=pts;const lv=S.lv[L];const old=lv.res[i];
+  if(L!==BOSS){if(!old||old.score<pts)lv.res[i]={score:pts,status:st,tag:it.tag};lv.score=Object.values(lv.res).reduce((s,r)=>s+r.score,0)}
+  else{lv.res[i]={score:pts,status:st,tag:it.tag};lv.score=Math.max(lv.score,RUN.score)}
+  save();updScore();RUN.marks[i]=pts?1:0;
+  const shown=it.k==="mc"?it.o[it.a]:it.k==="x"?(it.lhs==="="?"":it.lhs+" ")+it.show:it.show;
+  if(pts){RUN.right++;SFX.good();fb("good",`<b>Digit cracked!</b> ${it.w}`)}
+  else{SFX.bad();if(L===BOSS)RUN.spares--;fb("bad",`<b>Alarm!</b> The answer is ${shown}. ${it.w}`)}
+  lockBar(L,RUN.marks,N);odo();if(pts){const d=document.querySelector("#view .dial");if(d)d.classList.add("spin")}
+  const n=$("nxt");n.style.display="";const over=L===BOSS&&RUN.spares<=0;n.textContent=over||i+1>=N?"See score":"Next";
+  n.onclick=()=>{SFX.click();over||i+1>=N?levelEnd():ask(i+1)};n.focus();try{n.scrollIntoView({block:"nearest"})}catch(e){}}
+function levelEnd(){const L=RUN.L,N=MX[L].length;const sc=RUN.score,n=sc>=.9*MAXES[L]?3:sc>=.6*MAXES[L]?2:sc>0?1:0,over=L===BOSS&&RUN.spares<=0,open=!over&&n>=2;
+  if(open)SFX.win();
+  billboard(over?"LOCK-DOWN! Try again":open?"VAULT OPEN":"STILL SEALED",open);lockBar(L,RUN.marks,N);odo();
+  $("panel").innerHTML=`<h4>${LEVELS[L].nm}</h4><div class="q" id="final">Score: <b style="font-size:34px;color:#e4572e">${sc}</b> / ${MAXES[L]}<br>${RUN.right} of ${N} correct<br><span style="font-size:44px;color:#e8a100;letter-spacing:6px">${starT(n)}</span>${open?"":"<br><small>A vault opens with 2 stars or more.</small>"}</div>
+  <div class="row">${L<BOSS?'<button class="btn" id="nx">Next vault</button>':'<button class="btn" id="nx">Case file</button>'}<button class="btn alt" id="rp">Crack it again</button><button class="btn alt" id="mp">Vault map</button></div>`;
+  CUR=null;$("nx").onclick=()=>{SFX.click();L<BOSS?startLevel(L+1):showReport()};$("rp").onclick=()=>{SFX.click();startLevel(L)};$("mp").onclick=()=>{SFX.click();showMap()};$("nx").focus()}
+
+/* ================= logbook ================= */
+function rank(t){const M=MAXES.reduce((a,b)=>a+b,0);return t>=.85*M?"Master Code Breaker":t>=.65*M?"Senior Agent":t>=.4*M?"Field Agent":"Trainee"}
+function showReport(){show("report");const t=total();
+  const rows=LEVELS.map((l,i)=>`<tr><td>${l.sec} ${l.nm}</td><td>${S.lv[i].score} / ${MAXES[i]}</td><td style="color:#e8a100">${starT(stars(i))}</td></tr>`).join("");
+  const rev=[];S.lv.forEach((lv,L)=>Object.values(lv.res).forEach(r=>{if(r.status!=="first")rev.push(`${r.tag} (${r.status==="missed"?"missed":"second try"})`)}));
+  $("repbox").innerHTML=`<h3>Case file</h3><table><tr><th>Vault</th><th>Points</th><th>Stars</th></tr>${rows}<tr><th>Total</th><th>${t} / ${MAXES.reduce((a,b)=>a+b,0)}</th><th></th></tr></table>
+  <div class="rank">Rank: ${rank(t)}</div><div class="rev"><b>Worth another look:</b><br>${rev.length?rev.join(" · "):"Nothing yet."}</div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="rmap">Vault map</button><button class="btn alt" id="rreset">Reset all scores</button></div>`;
+  $("rmap").onclick=()=>{SFX.click();showMap()};$("rreset").onclick=()=>{const b=$("rreset");if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Click again to reset every score";return}S.lv=fixLv(null);save();updScore();showReport()}}
+
+/* ================= boot ================= */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/800);$("stage").style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener("resize",fit);
+let lastEnter=0;
+addEventListener("keydown",e=>{if(e.key!=="Enter"||!$("play").classList.contains("on")||!CUR)return;
+  if(!CUR.done&&CUR.it.k==="mc")return;e.preventDefault();const now=Date.now();if(e.repeat||now-lastEnter<250)return;lastEnter=now;
+  if(CUR.done)$("nxt").click();else check()});
+$("tomap").onclick=()=>{SFX.click();CUR=null;showMap()};
+$("snd").onclick=()=>{S.sound=!S.sound;$("snd").textContent=S.sound?"Sound: on":"Sound: off";$("snd").setAttribute("aria-pressed",S.sound);SFX.good()};
+load();updScore();showTitle();fit();
+window.RT={MX,MAXES,LEVELS,S,checkTpl,checkX,parseAns,startLevel,showMap,showReport,ask,cur:()=>CUR,run:()=>RUN};
+</script>
+</body>
+</html>
